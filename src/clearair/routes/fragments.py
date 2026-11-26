@@ -7,8 +7,8 @@ and return a server-rendered, auto-escaped fragment. The AI is never called from
 """
 
 import logging
-from datetime import datetime, timedelta
-from typing import Annotated, Literal
+from datetime import date, datetime, timedelta
+from typing import Annotated, Literal, cast
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -31,12 +31,14 @@ from clearair.i18n.formatting import Formatter
 from clearair.impact import tracker
 from clearair.impact.scenarios import Context, compute_impacts, context_for
 from clearair.profile import Profile
+from clearair.ui import whatif
 from clearair.ui.templating import templates
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/fragments", default_response_class=HTMLResponse)
 
-TEMPLATE: dict[Kind, str] = {
+TEMPLATE: dict[str, str] = {
+    "today": "fragments/today.html",
     "plan": "fragments/plan.html",
     "hacks": "fragments/hacks.html",
     "alternatives": "fragments/alternatives.html",
@@ -60,10 +62,31 @@ class ChatRequest(BaseModel):
         return self
 
 
+IsoDate = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+ActionId = Annotated[str, Field(min_length=1, max_length=80)]
+
+
 class ImpactRequest(BaseModel):
     profile: Profile = Field(default_factory=Profile)
-    counts: dict[str, int] = Field(default_factory=dict, max_length=60)
-    today: list[str] = Field(default_factory=list, max_length=60)
+    # The browser's log: {action id: [local dates it was done]}, plus display names for actions
+    # that are not impact-engine ids (e.g. a plan step). Validated and capped here.
+    log: dict[ActionId, Annotated[list[IsoDate], Field(max_length=tracker.MAX_LOGS)]] = Field(
+        default_factory=dict, max_length=80
+    )
+    labels: dict[ActionId, Annotated[str, Field(max_length=120)]] = Field(
+        default_factory=dict, max_length=80
+    )
+    today: IsoDate | None = None
+
+
+def _dates(values: list[str]) -> list[date]:
+    out = []
+    for v in values:
+        try:
+            out.append(date.fromisoformat(v))
+        except ValueError:
+            continue
+    return out
 
 
 def _message(request: Request, key: str, status: int) -> HTMLResponse:
@@ -157,31 +180,62 @@ async def impact(
         return err.response
     locale = resolve_locale(request)
     t = translator(locale.code)
+    fmt = Formatter(locale.lang, t)
     impacts = compute_impacts(ctx)
+    by_id = {e.id: e for e in impacts}
+    log = {k: _dates(v) for k, v in body.log.items()}
+    today = date.fromisoformat(body.today) if body.today else ctx.day
+    week = tracker.week(log, today)
+    counts = {k: len(set(v)) for k, v in log.items()}
+
+    def describe(action_id: str) -> tuple[str, bool] | None:
+        """(title, greener?) for a logged id, or None if we can't name it."""
+        est = by_id.get(action_id)
+        if est is not None:
+            action = action_for(est, t)
+            green = bool(est.co2e_avoided_kg or est.pm25_avoided_g)
+            return (action.title, green) if action else None
+        label = body.labels.get(action_id)
+        return (label, action_id.startswith("swap:")) if label else None
+
+    span = {d for d, _ in week.days}
+    entries = []
+    for action_id, dates in log.items():
+        named = describe(action_id)
+        if named:
+            entries += [(d, named[0], named[1]) for d in set(dates) if d in span]
+    entries.sort(key=lambda e: e[0], reverse=True)
     rows = [
         {
             "est": est,
             "action": action,
-            "count": max(0, min(body.counts.get(est.id, 0), tracker.MAX_LOGS)),
-            "done_today": est.id in body.today,
+            "count": min(counts.get(est.id, 0), tracker.MAX_LOGS),
+            "done_today": today in log.get(est.id, []),
         }
         for est in impacts
         if (action := action_for(est, t)) is not None
     ]
+    peak = max((n for _, n in week.days), default=0) or 1
     return templates.TemplateResponse(
         request,
         "fragments/impact.html",
         {
             "rows": rows,
-            "totals": tracker.totals(impacts, body.counts),
-            "fmt": Formatter(locale.lang, t),
+            "totals": tracker.totals(impacts, counts),
+            "week_totals": tracker.totals(impacts, week.counts),
+            "week": week,
+            "peak": peak,
+            "entries": entries[:12],
+            "air_count": sum(1 for e in entries if not e[2]),
+            "green_count": sum(1 for e in entries if e[2]),
+            "fmt": fmt,
         },
     )
 
 
 @router.post("/{kind}", name="fragment")
 async def fragment(
-    kind: Kind,
+    kind: str,
     body: FragmentRequest,
     request: Request,
     http: Http,
@@ -201,15 +255,18 @@ async def fragment(
     impacts = compute_impacts(ctx)
     locale = resolve_locale(request)
     t = translator(locale.code)
-    result = await ai.generate(kind, ctx, impacts, t, locale.code, provider, cache)
+    ai_kind: Kind = "plan" if kind == "today" else cast(Kind, kind)  # Today: the plan's top 3
+    result = await ai.generate(ai_kind, ctx, impacts, t, locale.code, provider, cache)
     return templates.TemplateResponse(
         request,
         TEMPLATE[kind],
         {
+            "whatif": whatif.build(ctx) if kind == "alternatives" else None,
             "result": result,
             "out": result.output,
             "impacts": {e.id: e for e in impacts},
             "fmt": Formatter(locale.lang, t),
             "day": body.day,
+            "now_local": now.astimezone(ctx.tz).strftime("%H:%M") if body.day == "today" else None,
         },
     )

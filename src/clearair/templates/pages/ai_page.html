@@ -2,35 +2,32 @@
 {% from "components/ui.html" import button, page_header %}
 {% block title %}{{ t('pages.' ~ page.key ~ '.title') }} · {{ t('app.name') }}{% endblock %}
 {% block description %}{{ t('pages.' ~ page.key ~ '.description') }}{% endblock %}
-{% block head %}<script src="{{ static_url('js/profile.js') }}" defer></script><script src="{{ static_url('js/ai-page.js') }}" defer></script>{% endblock %}
+{% block head %}<script src="{{ static_url('js/ai-page.js') }}" defer></script>{% endblock %}
 
 {% block content %}
-<div class="container-page pb-10">
-  {{ page_header(t('pages.' ~ page.key ~ '.title'), t('pages.' ~ page.key ~ '.description')) }}
-  <p class="-mt-3 mb-4 flex items-center gap-1.5 text-sm text-muted-foreground">{{ icon('map-pin', 'size-4') }} {{ place.label }}
-    · <a class="underline" href="/location?next={{ page.path }}">{{ t('location.change') }}</a></p>
-
-  <nav aria-label="{{ t('pages.plan.title') }}" class="mb-5 flex flex-wrap gap-2">
-    {% for key, path in [('plan', '/plan'), ('indoor', '/indoor'), ('alternatives', '/alternatives')] %}
-    <a href="{{ path }}" class="btn {{ 'btn-primary' if key == page.key else 'btn-secondary' }}" {% if key == page.key %}aria-current="page"{% endif %}>{{ t('ai.tabs.' ~ key) }}</a>
-    {% endfor %}
-  </nav>
-
-  <div class="card mb-5 hidden flex-col items-start gap-2 p-4" data-need-profile>
-    <h2 class="font-semibold">{{ t('ai.nudge_title') }}</h2>
-    <p class="text-sm text-muted-foreground">{{ t('ai.nudge_body') }}</p>
-    {{ button(t('ai.nudge_cta'), href='/onboarding', variant='secondary', icon_name='arrow-right') }}
-  </div>
-
-  {% if kind == 'plan' %}
-  <div class="mb-5 inline-flex rounded-lg border border-border p-1" role="group" aria-label="{{ t('pages.plan.title') }}">
-    <button type="button" class="btn btn-ghost px-4" data-day="today" aria-pressed="true">{{ t('ai.today') }}</button>
-    <button type="button" class="btn btn-ghost px-4" data-day="tomorrow" aria-pressed="false">{{ t('ai.tomorrow') }}</button>
-  </div>
+<div class="container-page">
+  {% if page.key == 'plan' %}
+  <a href="/dashboard" class="mt-6 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-primary">{{ icon('arrow-right', 'size-4 rotate-180 rtl:rotate-0') }} {{ t('nav.dashboard') }}</a>
   {% endif %}
+  {% call page_header(t('pages.' ~ page.key ~ '.title'), t('pages.' ~ page.key ~ '.description')) %}
+    {% if kind == 'plan' %}
+    <div class="segmented" role="group" aria-label="{{ t('ai.which_day') }}">
+      <button type="button" data-day="today" aria-pressed="true">{{ t('ai.today') }}</button>
+      <button type="button" data-day="tomorrow" aria-pressed="false">{{ t('ai.tomorrow') }}</button>
+    </div>
+    {% endif %}
+  {% endcall %}
+
+  <div class="mb-5 hidden flex-wrap items-center justify-between gap-3 rounded-[18px] bg-primary-soft px-5 py-4 text-primary-ink" data-need-profile>
+    <div>
+      <h2 class="font-bold">{{ t('ai.nudge_title') }}</h2>
+      <p class="text-sm">{{ t('ai.nudge_body') }}</p>
+    </div>
+    {{ button(t('ai.nudge_cta'), href='/settings', variant='primary', icon_name='arrow-right') }}
+  </div>
 
   <div data-ai-fragment="{{ kind }}" aria-live="polite" aria-busy="true">
-    <p class="text-muted-foreground" data-loading>{{ t('ai.loading') }}</p>
+    <p class="card p-5 text-muted-foreground" data-loading>{{ t('ai.loading') }}</p>
   </div>
 
   <p class="hidden text-sm" data-error>{{ t('ai.error') }} <button type="button" class="underline" data-retry>{{ t('ai.retry') }}</button></p>

@@ -33,6 +33,7 @@
       });
       // Server-rendered, auto-escaped HTML from our own origin (also used for 4xx/5xx messages).
       box.innerHTML = await res.text();
+      window.ClearAir?.actions?.bind(box);
     } catch (err) {
       if (err.name === "AbortError") return;
       errorBox.classList.remove("hidden");

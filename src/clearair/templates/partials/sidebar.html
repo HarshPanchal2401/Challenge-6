@@ -1,0 +1,32 @@
+{# Web view: the left menu (lg and up). Phones get partials/header.html instead. #}
+{% from "components/ui.html" import theme_toggle %}
+<aside aria-label="{{ t('a11y.main_nav') }}" class="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col gap-5 overflow-y-auto border-e border-border bg-card px-4 py-5 lg:flex">
+  <a href="/" class="flex items-center gap-2.5 rounded-xl px-2 py-1 no-underline">
+    <span class="grid size-9 place-items-center rounded-[10px] bg-primary text-primary-foreground">{{ icon('wind', 'size-5') }}</span>
+    <span class="text-xl font-bold">{{ t('app.name') }}</span>
+  </a>
+  {% include "partials/place_card.html" %}
+  <nav aria-label="{{ t('shell.sections') }}">
+    <ul class="flex flex-col gap-0.5">
+      {% for page in nav if page.group == 'main' %}
+      <li><a href="{{ page.path }}" class="side-link"{% if current_path == page.path or (page.key == 'dashboard' and current_path == '/plan') %} aria-current="page"{% endif %}>{{ icon(page.icon, 'size-5') }} {{ t('nav.' ~ page.key) }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <div class="h-px bg-border" aria-hidden="true"></div>
+  <nav aria-label="{{ t('shell.you') }}">
+    <ul class="flex flex-col gap-0.5">
+      {% for page in nav if page.group == 'you' %}
+      <li><a href="{{ page.path }}" class="side-link"{% if current_path in (page.path, '/onboarding') %} aria-current="page"{% endif %}>{{ icon(page.icon, 'size-5') }} {{ t('nav.' ~ page.key) }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <div class="mt-auto flex flex-col gap-2">
+    <button type="button" popovertarget="emergency" class="flex min-h-11 items-center gap-2.5 rounded-xl bg-danger-muted px-3 py-2.5 text-start text-sm font-semibold text-danger">
+      {{ icon('activity', 'size-[18px]') }} {{ t('shell.unwell') }}
+    </button>
+    <div class="flex items-center justify-between px-1 text-sm text-muted-foreground">
+      <span>{{ t('theme.label') }}</span>{{ theme_toggle(t) }}
+    </div>
+  </div>
+</aside>

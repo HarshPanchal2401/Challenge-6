@@ -51,4 +51,39 @@
   });
 
   apply(read());
+  window.ClearAir = Object.assign(window.ClearAir || {}, {
+    theme: { get: read, set: (mode) => (MODES.includes(mode) ? (write(mode), apply(mode)) : null) },
+  });
+})();
+
+// The saved city's live air level in the menu card ("Moderate air · AQI 92").
+(() => {
+  "use strict";
+
+  const cards = document.querySelectorAll("[data-place-card]");
+  if (!cards.length) return;
+  const first = cards[0];
+  fetch(`/api/air-quality?lat=${first.dataset.lat}&lon=${first.dataset.lon}`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((air) => {
+      if (!air) return;
+      const level = air.current.us.level;
+      cards.forEach((card) => {
+        let names = [];
+        try {
+          names = JSON.parse(card.dataset.labels);
+        } catch {
+          /* fall back to the number only */
+        }
+        const text = (card.dataset.template || "{category} · AQI {aqi}")
+          .replace("{category}", names[level] || "")
+          .replace("{aqi}", air.current.us.display);
+        card.classList.remove("lvl-unknown");
+        card.classList.add(`lvl-${level}`);
+        card.querySelector("[data-place-text]").textContent = text;
+      });
+    })
+    .catch(() => {
+      /* offline: the card keeps its neutral look */
+    });
 })();

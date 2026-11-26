@@ -1,14 +1,14 @@
 {# City search + "use my location". Works without JS (plain GET form -> results page). Expects: query, results, next, t. #}
 <div class="flex flex-col gap-3" data-location-picker>
   <form action="/location" method="get" role="search" class="flex flex-col gap-2" data-location-search>
-    <label for="location-q" class="text-sm font-medium">{{ t('location.search_label') }}</label>
+    <label for="location-q" class="text-[15px] font-semibold">{{ t('location.search_label') }}</label>
     <div class="flex gap-2">
       <input id="location-q" name="q" type="search" value="{{ query or '' }}" required minlength="2" maxlength="80"
              autocomplete="off" spellcheck="false" placeholder="{{ t('location.search_placeholder') }}"
              aria-describedby="location-privacy" aria-controls="location-results"
-             class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-base placeholder:text-muted-foreground">
+             class="min-h-[52px] w-full min-w-0 rounded-[14px] border-[1.5px] border-input bg-card px-4 text-[17px] placeholder:text-muted-foreground">
       <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit" class="btn btn-primary shrink-0">{{ icon('search', 'size-4') }}<span class="sr-only sm:not-sr-only">{{ t('location.search_button') }}</span></button>
+      <button type="submit" class="btn btn-primary min-h-[52px] shrink-0 rounded-[14px]">{{ icon('search', 'size-4') }}<span class="sr-only sm:not-sr-only">{{ t('location.search_button') }}</span></button>
     </div>
   </form>
 

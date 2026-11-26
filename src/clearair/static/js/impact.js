@@ -1,5 +1,5 @@
-// My impact: the log of "I did this today" ticks lives in this browser; the server only adds up
-// the numbers (from its impact engine) and renders the list.
+// My impact: the log of "I did this" ticks lives in this browser; the server only adds up the
+// numbers (from its impact engine) and renders the week.
 (() => {
   "use strict";
 
@@ -9,7 +9,6 @@
   const store = window.ClearAir.log;
 
   async function load() {
-    const today = store.today();
     box.setAttribute("aria-busy", "true");
     errorBox.classList.add("hidden");
     try {
@@ -18,8 +17,9 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           profile: window.ClearAir.profile.load() || {},
-          counts: store.counts(),
-          today: store.doneOn(today),
+          log: store.all(),
+          labels: window.ClearAir.actions?.labels() || {},
+          today: store.today(),
         }),
       });
       box.innerHTML = await res.text(); // server-rendered, auto-escaped

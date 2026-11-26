@@ -19,7 +19,8 @@ from clearair.config import get_settings
 from clearair.deps import get_cache, get_http, get_now
 from clearair.i18n import resolve_locale, translator
 from clearair.i18n.formatting import Formatter
-from clearair.profile import CommuteMode, HeatingFuel
+from clearair.profile import CommuteMode, Condition, HeatingFuel
+from clearair.ui import today as today_view
 from clearair.ui.charts import build_pm_chart
 from clearair.ui.navigation import PAGES, Page, is_enabled
 from clearair.ui.templating import templates
@@ -40,6 +41,7 @@ IMPLEMENTED = {
     "alternatives",
     "chat",
     "impact",
+    "community",
     "onboarding",
     "settings",
 }
@@ -80,11 +82,13 @@ async def dashboard(request: Request, http: Http, cache: CacheDep, now: Now) -> 
             request, "pages/location.html", {"query": "", "results": None, "next": "/dashboard"}
         )
     summary, error = await _load_air(http, cache, place, now)
-    chart = build_pm_chart(summary, _formatter(request)) if summary else None
+    fmt = _formatter(request)
+    today = today_view.build(summary, now, False, fmt.t, fmt) if summary else None
+    chart = build_pm_chart(summary, fmt) if summary else None
     return templates.TemplateResponse(
         request,
         "pages/dashboard.html",
-        {"place": place, "summary": summary, "error": error, "chart": chart},
+        {"place": place, "summary": summary, "error": error, "today": today, "chart": chart},
     )
 
 
@@ -213,27 +217,29 @@ _needs_place("chat", "pages/chat.html", {"starters": chat_ai.STARTERS})
 _needs_place("impact", "pages/impact.html")
 
 
-@router.get("/onboarding", name="onboarding")
-async def onboarding(request: Request) -> HTMLResponse:
+def _family_page(request: Request, key: str) -> HTMLResponse:
+    """My family & settings (also serves /onboarding): everything optional, saved on the device."""
     return templates.TemplateResponse(
         request,
-        "pages/onboarding.html",
+        "pages/settings.html",
         {
-            "page": PAGE_BY_KEY["onboarding"],
+            "page": PAGE_BY_KEY[key],
             "place": loc.from_cookie(request),
-            "heating": [f.value for f in HeatingFuel],
+            "heating": [f.value for f in HeatingFuel if f != HeatingFuel.DISTRICT],
             "commute": [m.value for m in CommuteMode],
+            "conditions": [c.value for c in Condition],
         },
     )
 
 
+@router.get("/onboarding", name="onboarding")
+async def onboarding(request: Request) -> HTMLResponse:
+    return _family_page(request, "onboarding")
+
+
 @router.get("/settings", name="settings")
 async def settings_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request,
-        "pages/settings.html",
-        {"page": PAGE_BY_KEY["settings"], "place": loc.from_cookie(request)},
-    )
+    return _family_page(request, "settings")
 
 
 @router.post("/settings/clear", name="settings_clear")
@@ -244,6 +250,33 @@ async def settings_clear(request: Request) -> Response:
     response = Response(status_code=204)
     loc.clear(response)
     return response
+
+
+# ----------------------------------------------------------------- community --
+
+COMMUNITY_KITS = (
+    {"key": "guide", "icon": "printer"},
+    {"key": "walking_bus", "icon": "users"},
+    {"key": "school", "icon": "school"},
+    {"key": "burning", "icon": "mail"},
+)
+
+
+@router.get("/community", name="community")
+async def community(request: Request, http: Http, cache: CacheDep, now: Now) -> HTMLResponse:
+    """Toolkits to act together; the family guide uses today's live cleanest window."""
+    place = loc.from_cookie(request)
+    best = None
+    if place is not None:
+        summary, _ = await _load_air(http, cache, place, now)
+        if summary:
+            fmt = _formatter(request)
+            best = today_view.build(summary, now, False, fmt.t, fmt).best
+    return templates.TemplateResponse(
+        request,
+        "pages/community.html",
+        {"page": PAGE_BY_KEY["community"], "place": place, "best": best, "kits": COMMUNITY_KITS},
+    )
 
 
 # --------------------------------------------------------------- placeholders --

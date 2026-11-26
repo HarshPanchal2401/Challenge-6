@@ -18,6 +18,8 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("MOCK_AI", "true")
     for var in (
         "GROQ_API_KEY",
+        "GEMINI_API_KEY",
+        "AI_PROVIDER",
         "FEATURE_COMMUNITY",
         "DEBUG",
         "UPSTASH_REDIS_REST_URL",

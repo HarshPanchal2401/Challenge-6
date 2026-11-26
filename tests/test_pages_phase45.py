@@ -25,10 +25,11 @@ def test_setup_pages_render(client: TestClient, path: str) -> None:
 
 
 def test_onboarding_is_short_and_never_asks_for_names(client: TestClient) -> None:
-    html = client.get("/onboarding").text
-    assert html.count("<select") == 2 and html.count('type="checkbox"') == 6  # 5 questions
-    assert "Skip, use general advice" in html
-    assert 'name="name"' not in html and "Your name" not in html
+    for path in ("/onboarding", "/settings"):  # one "My family & settings" page
+        html = client.get(path).text
+        assert "data-family" in html and html.count("data-step=") == 6  # 3 steppers
+        assert 'data-choices="conditions"' in html and 'data-choices="commute"' in html
+        assert 'name="name"' not in html and "Your name" not in html
 
 
 @pytest.mark.parametrize("path", ["/plan", "/indoor", "/alternatives"])
@@ -68,7 +69,7 @@ def test_fragment_rejects_bad_profile_and_unknown_kind(client: TestClient) -> No
     set_location(client, *DELHI)
     bad = client.post("/fragments/plan", json={"profile": {"household": {"adults": -3}}})
     assert bad.status_code == 422
-    assert client.post("/fragments/nope", json={"profile": {}}).status_code == 422
+    assert client.post("/fragments/nope", json={"profile": {}}).status_code == 404
 
 
 def test_fragment_rejects_cross_site_posts(client: TestClient) -> None:
@@ -146,9 +147,16 @@ def test_worse_options_are_not_shown_as_negative_savings(client: TestClient) -> 
 
 def test_nav_is_short(client: TestClient) -> None:
     html = client.get("/").text
-    for label in ("Today", "My plan", "Ask ClearAir", "My impact", "Settings"):
-        assert label in html
-    assert "Indoor air" not in html.split("</header>")[0]
+    menu = html.split("<aside", 1)[1].split("</aside>", 1)[0]  # the web view's left menu
+    labels = re.findall(r'class="side-link"[^>]*>.*?</svg> ([^<]+)</a>', menu)
+    assert labels == [
+        "Today",
+        "Home air",
+        "Greener choices",
+        "My impact",
+        "Community",
+        "My family &amp; settings",
+    ]
 
 
 def _ask(question: str) -> list[dict[str, str]]:
@@ -159,8 +167,11 @@ def test_chat_and_impact_pages_render(client: TestClient) -> None:
     assert "data-chat-form" not in client.get("/chat").text  # asks for location first
     set_location(client, *DELHI)
     chat = client.get("/chat").text
-    assert "data-chat-form" in chat and chat.count("data-starter=") == 4
+    assert "data-chat-form" in chat and chat.count("data-starter=") == 3
     assert "data-basic-mode" in chat  # no AI key in tests: the page says so
+    assert "data-chat-dock" not in chat  # the page is the chat; no floating dock
+    impact = client.get("/impact").text
+    assert "data-chat-dock" in impact and "What should I try next?" in impact  # page starters
     assert "data-impact" in client.get("/impact").text
 
 
@@ -215,24 +226,35 @@ def test_impact_fragment_lists_actions_and_adds_up_logs(client: TestClient) -> N
     assert "data-log=" in empty.text
     ids = re.findall(r'data-log="([^"]+)"', empty.text)
     bus = next(i for i in ids if i.startswith("commute_"))
+    log = {bus: ["2026-11-24", "2026-11-25", "2026-11-26"], "plan:walk": ["2026-11-26"]}
     done = client.post(
         "/fragments/impact",
-        json={"profile": FULL_PROFILE, "counts": {bus: 3}, "today": [bus]},
+        json={
+            "profile": FULL_PROFILE,
+            "log": log,
+            "labels": {"plan:walk": "Walk <b>early</b>"},
+            "today": "2026-11-26",
+        },
     )
+    assert "4 actions logged" not in done.text  # plan steps have no impact numbers
     assert "3 actions logged" in done.text and "Done today" in done.text
     assert "Logged 3 times" in done.text and "Carbon pollution" in done.text
+    assert "3 days in a row" in done.text and "on 3 of 7 days" in done.text
+    assert "Walk &lt;b&gt;early&lt;/b&gt;" in done.text  # user labels are escaped
 
 
 def test_impact_without_location_and_bad_counts(client: TestClient) -> None:
     assert client.post("/fragments/impact", json={}).status_code == 400
     set_location(client, *DELHI)
-    bad = client.post("/fragments/impact", json={"counts": {"x": "many"}})
-    assert bad.status_code == 422
+    for bad in ({"log": {"x": "many"}}, {"log": {"x": ["26/11/2026"]}}, {"today": "soon"}):
+        assert client.post("/fragments/impact", json=bad).status_code == 422
 
 
 def test_impact_singular_and_exposure_only_wording(client: TestClient) -> None:
     set_location(client, *DELHI)
     first = client.post("/fragments/impact", json={"profile": FULL_PROFILE}).text
     purifier = next(i for i in re.findall(r'data-log="([^"]+)"', first) if i.startswith("purifier"))
-    res = client.post("/fragments/impact", json={"counts": {purifier: 1}, "today": [purifier]})
+    res = client.post(
+        "/fragments/impact", json={"log": {purifier: ["2026-11-26"]}, "today": "2026-11-26"}
+    )
     assert "1 action logged" in res.text and "no carbon total" in res.text

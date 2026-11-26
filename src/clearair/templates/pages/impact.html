@@ -2,12 +2,12 @@
 {% from "components/ui.html" import page_header %}
 {% block title %}{{ t('pages.impact.title') }} · {{ t('app.name') }}{% endblock %}
 {% block description %}{{ t('pages.impact.description') }}{% endblock %}
-{% block head %}<script src="{{ static_url('js/profile.js') }}" defer></script><script src="{{ static_url('js/impact.js') }}" defer></script>{% endblock %}
+{% block head %}<script src="{{ static_url('js/impact.js') }}" defer></script>{% endblock %}
 
 {% block content %}
-<div class="container-page pb-10">
+<div class="container-page">
   {{ page_header(t('pages.impact.title'), t('pages.impact.description')) }}
-  <div data-impact aria-live="polite" aria-busy="true"><p class="text-muted-foreground">{{ t('ai.loading') }}</p></div>
+  <div data-impact aria-live="polite" aria-busy="true"><p class="card p-5 text-muted-foreground">{{ t('ai.loading') }}</p></div>
   <p class="hidden text-sm" data-error>{{ t('ai.error') }} <button type="button" class="underline" data-retry>{{ t('ai.retry') }}</button></p>
 </div>
 {% endblock %}

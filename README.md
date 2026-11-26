@@ -208,13 +208,15 @@ and alternatives from these, in the same schemas the LLM will use.
 
 ## Using the app
 
-| Page | What it does |
+| Section (left menu on the web) | What it does |
 |---|---|
-| **Today** | Live air quality, forecast chart, best times, and three shortcuts |
-| **My plan** | Hour-by-hour steps, plus tabs for *Home air* fixes and *Greener swaps*. Works without any setup; personalising takes 5 quick questions |
-| **Ask ClearAir** | A multi-turn chatbot that streams answers grounded in the live forecast for your city (current pollutants, next 48 h, best times, your household's impact estimates). Without a key it runs in a clearly labelled basic mode |
-| **My impact** | Tick "I did this today" on actions; totals (carbon and smoke particles avoided) come from the impact engine. The log stays on your device |
-| **Settings** | Edit your household, change location, clear all local data |
+| **Today** | The air right now (colour-coded), quick answers (go outside? open windows? mask?), the cleanest hours as bars, 3 things to do today, and the 48-hour PM2.5 chart. **My day** (hour by hour, today or tomorrow) opens from here |
+| **Home air** | Fixes for cleaner indoor air in Free / Low cost / Bigger investment tabs, each with "I did this today" |
+| **Greener choices** | A "What if I took the metro?" calculator (numbers from the impact engine, for your saved commute or a labelled example) and swaps that fit your home |
+| **My impact** | This week: things done, cleaner-air actions, CO2 avoided, a per-day chart, a streak and the log, all on your device |
+| **Community** | Toolkits to copy or save: a family smog guide with today's cleanest window for your city, a walking-bus sign-up, a school checklist and a letter about rubbish burning |
+| **My family & settings** | Who lives here, health conditions, heating, purifier, commute, location, theme, and "clear all my data" |
+| **Ask ClearAir** | A floating chat on every page (and `/chat`), with starter questions for the page you are on |
 
 ## How the AI is used (and kept honest)
 

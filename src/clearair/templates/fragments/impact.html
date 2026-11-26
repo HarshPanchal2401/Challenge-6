@@ -1,35 +1,100 @@
+{# My impact. Every number is arithmetic on the impact engine's estimates and this browser's log. #}
 {% from "components/impact.html" import line with context %}
+{% set wt = week_totals %}
 <div class="flex flex-col gap-6">
-  <section class="card p-5" aria-labelledby="tot">
-    <h2 id="tot" class="text-lg font-semibold">{{ t('tracker.total_title') }}</h2>
-    {% if totals.actions %}
-      <p class="mt-1 text-sm text-muted-foreground">{{ t('tracker.actions_logged_one') if totals.actions == 1 else t('tracker.actions_logged', n=totals.actions) }}</p>
-      <div class="mt-3 flex flex-col gap-2 text-base">
-        {% if totals.co2e_kg %}{{ line('leaf', 'co2e', totals.co2e_kg, 1, ' kg') }}{% endif %}
-        {% if totals.pm25_g %}{{ line('flame', 'pm25', totals.pm25_g, 1, ' g') }}{% endif %}
-        {% if not totals.co2e_kg and not totals.pm25_g %}<p class="text-sm text-muted-foreground">{{ t('tracker.exposure_only') }}</p>{% endif %}
-      </div>
-    {% else %}
-      <p class="mt-1 text-muted-foreground">{{ t('tracker.empty') }}</p>
-    {% endif %}
-    <p class="mt-3 text-xs text-muted-foreground">{{ t('tracker.note') }}</p>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-base text-muted-foreground">{{ t('tracker.week_range', start=week.days[0][0].strftime('%a %d %b'), end=week.days[-1][0].strftime('%a %d %b')) }}</p>
+    {% if week.streak > 1 %}<span class="pill px-4 py-2 text-[15px]">{{ t('tracker.streak', n=week.streak) }}</span>{% endif %}
+  </div>
+
+  <section aria-label="{{ t('tracker.week_numbers') }}" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="card flex flex-col gap-1.5 p-[22px]">
+      <span class="text-sm font-semibold text-muted-foreground">{{ t('tracker.things_done') }}</span>
+      <strong class="text-[40px] leading-none">{{ week.counts.values() | sum }}</strong>
+      <span class="text-sm text-muted-foreground">{{ t('tracker.on_days', n=week.active_days) }}</span>
+    </div>
+    <div class="flex flex-col gap-1.5 rounded-[22px] bg-primary-soft p-[22px] text-primary-ink">
+      <span class="text-sm font-semibold">{{ t('tracker.air_actions') }}</span>
+      <strong class="text-[40px] leading-none">{{ air_count }}</strong>
+      <span class="text-sm">{{ t('tracker.air_actions_note') }}</span>
+    </div>
+    <div class="flex flex-col gap-1.5 rounded-[22px] bg-green-soft p-[22px] text-green-ink">
+      <span class="text-sm font-semibold">{{ t('tracker.co2_week') }}</span>
+      {% if wt.co2e_kg and wt.co2e_kg.high > 0 %}
+      <strong class="text-[40px] leading-none">{{ t('tracker.about_kg', low=fmt.number([wt.co2e_kg.low, 0]|max, 1), high=fmt.number(wt.co2e_kg.high, 1)) }}</strong>
+      <span class="text-sm">{{ t('tracker.from_swaps', n=green_count) }}</span>
+      {% else %}
+      <strong class="text-[40px] leading-none">0 kg</strong>
+      <span class="text-sm">{{ t('tracker.co2_none') }}</span>
+      {% endif %}
+    </div>
   </section>
 
-  <section aria-labelledby="acts">
-    <h2 id="acts" class="mb-3 text-xl font-semibold">{{ t('tracker.list_title') }}</h2>
+  <div class="grid gap-5 lg:grid-cols-2">
+    <section aria-labelledby="per-day" class="card flex flex-col gap-4 p-6">
+      <h2 id="per-day" class="text-[19px] font-bold">{{ t('tracker.per_day') }}</h2>
+      <ol class="flex h-40 items-end gap-3 border-b border-border">
+        {% for d, n in week.days %}
+        <li class="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+          <span class="text-[13px] font-semibold text-body">{{ n }}<span class="sr-only"> · {{ d.strftime('%A') }}</span></span>
+          <span class="block w-full max-w-11 rounded-t-lg {{ 'bg-primary' if n else 'bg-input' }}" style="height: {{ (n / peak * 100) | round | int if n else 3 }}%" aria-hidden="true"></span>
+        </li>
+        {% endfor %}
+      </ol>
+      <div class="flex gap-3" aria-hidden="true">
+        {% for d, n in week.days %}<span class="flex-1 text-center text-[13px] text-muted-foreground">{{ d.strftime('%a') }}</span>{% endfor %}
+      </div>
+    </section>
+
+    <section aria-labelledby="what-done" class="card flex flex-col gap-1 p-6">
+      <h2 id="what-done" class="mb-2 text-[19px] font-bold">{{ t('tracker.what_you_did') }}</h2>
+      {% for d, title, green in entries %}
+      <div class="flex items-center gap-3.5 border-t border-border py-2.5">
+        <span class="w-11 shrink-0 text-[13px] font-semibold text-muted-foreground">{{ d.strftime('%a') }}</span>
+        <span class="flex-1 text-[15px] leading-snug">{{ title }}</span>
+        <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ 'bg-green-soft text-green-ink' if green else 'bg-primary-soft text-primary-ink' }}">{{ t('tracker.kind_green' if green else 'tracker.kind_air') }}</span>
+      </div>
+      {% else %}
+      <p class="text-muted-foreground">{{ t('tracker.empty') }}</p>
+      {% endfor %}
+    </section>
+  </div>
+
+  <section aria-labelledby="acts" class="flex flex-col gap-3">
+    <h2 id="acts" class="text-xl font-bold">{{ t('tracker.list_title') }}</h2>
     <ul class="grid gap-3 md:grid-cols-2">
       {% for r in rows %}
-      <li class="card flex flex-col p-4">
-        <h3 class="font-semibold">{{ r.action.title }}</h3>
-        <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{{ r.action.detail }}</p>
-        <div class="mt-3 flex flex-wrap items-center gap-3">
-          <button type="button" class="btn {{ 'btn-primary' if r.done_today else 'btn-secondary' }}" data-log="{{ r.est.id }}" aria-pressed="{{ 'true' if r.done_today else 'false' }}">
-            {{ icon('shield-check', 'size-4') }} {{ t('tracker.done') if r.done_today else t('tracker.log') }}
+      <li class="card flex flex-col gap-2 p-5">
+        <h3 class="text-[17px] font-bold">{{ r.action.title }}</h3>
+        <p class="text-[15px] leading-relaxed text-body">{{ r.action.detail }}</p>
+        <div class="mt-auto flex flex-wrap items-center gap-3 pt-1">
+          <button type="button" class="btn btn-secondary done-toggle" data-log="{{ r.est.id }}" aria-pressed="{{ 'true' if r.done_today else 'false' }}">
+            {{ icon('check', 'size-4') }} {{ t('tracker.done') if r.done_today else t('tracker.log') }}
           </button>
           {% if r.count %}<span class="text-sm text-muted-foreground">{{ t('tracker.times', n=r.count) }}</span>{% endif %}
         </div>
       </li>
       {% endfor %}
     </ul>
+  </section>
+
+  <section aria-labelledby="tot" class="card flex flex-col gap-2 p-6">
+    <h2 id="tot" class="text-[19px] font-bold">{{ t('tracker.total_title') }}</h2>
+    {% if totals.actions %}
+      <p class="text-sm text-muted-foreground">{{ t('tracker.actions_logged_one') if totals.actions == 1 else t('tracker.actions_logged', n=totals.actions) }}</p>
+      <div class="flex flex-col gap-2 text-base">
+        {% if totals.co2e_kg %}{{ line('leaf', 'co2e', totals.co2e_kg, 1, ' kg') }}{% endif %}
+        {% if totals.pm25_g %}{{ line('flame', 'pm25', totals.pm25_g, 1, ' g') }}{% endif %}
+        {% if not totals.co2e_kg and not totals.pm25_g %}<p class="text-sm text-muted-foreground">{{ t('tracker.exposure_only') }}</p>{% endif %}
+      </div>
+    {% endif %}
+    <details class="mt-2 text-[15px] leading-relaxed text-body">
+      <summary class="btn btn-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden">{{ t('tracker.how_title') }}</summary>
+      <div class="mt-3 flex max-w-3xl flex-col gap-2">
+        <p>{{ t('tracker.how_air') }}</p>
+        <p>{{ t('tracker.how_co2') }}</p>
+        <p>{{ t('tracker.note') }}</p>
+      </div>
+    </details>
   </section>
 </div>

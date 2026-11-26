@@ -3,10 +3,11 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from clearair.config import get_settings
 from clearair.i18n import load_messages, translate
 from clearair.ui.icons import ICON_NAMES, icon
 from clearair.ui.navigation import PAGES
+from tests.fakes import DELHI
+from tests.test_air_routes import set_location
 
 SHELL_PATHS = ["/", *(p.path for p in PAGES if p.feature_flag is None)]
 
@@ -23,20 +24,19 @@ def test_every_page_renders_with_disclaimer_and_emergency(client: TestClient, pa
 
 
 def test_nav_marks_current_page(client: TestClient) -> None:
-    html = client.get("/plan").text
-    assert 'href="/plan" class="nav-link" aria-current="page"' in html
+    html = client.get("/impact").text
+    assert 'href="/impact" class="side-link" aria-current="page"' in html
+    # My day (/plan) lives under Today in the menu.
+    assert 'href="/dashboard" class="side-link" aria-current="page"' in client.get("/plan").text
 
 
-def test_community_is_behind_feature_flag(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    assert client.get("/community").status_code == 404
-    assert 'href="/community"' not in client.get("/").text
-
-    monkeypatch.setenv("FEATURE_COMMUNITY", "true")
-    get_settings.cache_clear()
-    assert client.get("/community").status_code == 200
+def test_community_toolkits(client: TestClient) -> None:
+    html = client.get("/community").text
     assert 'href="/community"' in client.get("/").text
+    assert html.count("data-kit-text") == 4 and "your city" in html  # no location yet
+    set_location(client, *DELHI)
+    html = client.get("/community").text
+    assert "Smog season guide for Delhi" in html and "Cleanest time to be outside in Delhi" in html
 
 
 def test_unknown_page_renders_friendly_404(client: TestClient) -> None:

@@ -1,37 +1,99 @@
 {% extends "base.html" %}
-{% from "components/aqi.html" import air_error %}
+{% from "components/aqi.html" import air_error, headline %}
+{% from "components/ui.html" import page_header %}
 
 {% block title %}{{ t('pages.dashboard.title') }} · {{ place.label }} · {{ t('app.name') }}{% endblock %}
 {% block air_band %}{{ aqi_air[summary.current.us.level] if summary else 'unknown' }}{% endblock %}
-{% block head %}{% if chart %}<script src="{{ static_url('js/chart.js') }}" defer></script>{% endif %}{% endblock %}
+{% block head %}<script src="{{ static_url('js/today.js') }}" defer></script>{% if chart %}<script src="{{ static_url('js/chart.js') }}" defer></script>{% endif %}{% endblock %}
 
 {% block content %}
-<div class="container-page flex flex-col gap-5 pb-8">
-  <header class="flex flex-wrap items-end justify-between gap-3 pt-8 sm:pt-10">
-    <div>
-      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ t('pages.dashboard.title') }}</h1>
-      <p class="mt-1 flex items-center gap-1.5 text-muted-foreground">{{ icon('map-pin', 'size-4') }} {{ place.label }}</p>
-    </div>
-    <a href="/location?next=/dashboard" class="btn btn-secondary">{{ t('location.change') }}</a>
-  </header>
-
+<div class="container-page flex flex-col gap-5">
   {% if summary %}
-    {% include "partials/aqi_hero.html" %}
-    {% if chart %}{% include "partials/pm_chart.html" %}{% endif %}
-    {% include "partials/best_windows.html" %}
-    <section aria-labelledby="next-title">
-      <h2 id="next-title" class="mb-3 text-xl font-semibold">{{ t('dash.next_title') }}</h2>
-      <div class="grid gap-3 sm:grid-cols-3">
-        {% for href, ic, key in [('/plan', 'clock', 'plan'), ('/chat', 'message-circle', 'chat'), ('/impact', 'chart-line', 'impact')] %}
-        <a href="{{ href }}" class="card flex flex-col gap-1 p-4 transition-colors hover:bg-muted">
-          <span class="flex items-center gap-2 font-semibold">{{ icon(ic, 'size-5') }} {{ t('dash.' ~ key) }}</span>
-          <span class="text-sm text-muted-foreground">{{ t('dash.' ~ key ~ '_body') }}</span>
-        </a>
+  {% set cur = summary.current %}
+  {% set tz = summary.timezone %}
+  {% call page_header(t('nav.dashboard'), t('today.subtitle', place=place.name or place.label, time=fmt.time(summary.fetched_at, tz))) %}
+    <a href="/plan" class="btn btn-soft">{{ t('today.see_day') }} {{ icon('arrow-right', 'size-[18px] rtl:-scale-x-100') }}</a>
+  {% endcall %}
+
+  <div class="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+    <div class="flex min-w-0 flex-col gap-5">
+      <section aria-labelledby="now-title" class="lvl lvl-{{ today.level }} flex flex-col gap-3 rounded-3xl p-6 lg:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+          <h2 id="now-title">{{ t('today.air_now', time=fmt.time(cur.time, tz)) }}</h2>
+          <span class="flex items-center gap-1.5"><span class="lvl-dot" aria-hidden="true"></span>{{ t('aqi.scale.us') }} {{ cur.us.display }}</span>
+        </div>
+        <p class="text-[36px] font-bold leading-tight lg:text-[44px]">{{ t('today.label.' ~ today.level) }}</p>
+        <p class="max-w-2xl text-[17px] leading-relaxed" data-testid="headline">{{ t('today.line.' ~ today.level) }} {{ headline(summary, t, fmt) }}</p>
+        <p class="text-sm">{{ t('hero.dominant', pollutant=t('pollutant.' ~ cur.dominant)) }}</p>
+        <dl class="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          <div class="flex gap-1.5"><dt>{{ t('hero.pm25_now') }}:</dt><dd class="font-semibold">{% if cur.pm2_5 is not none %}{{ fmt.number(cur.pm2_5) }} {{ t('hero.unit_ugm3') }}{% else %}–{% endif %}</dd></div>
+          <div class="flex gap-1.5"><dt>{{ t('hero.wind') }}:</dt><dd class="font-semibold">{% if cur.wind_speed_ms is not none %}{{ fmt.number(cur.wind_speed_ms * 3.6) }} {{ t('hero.unit_kmh') }}{% else %}–{% endif %}</dd></div>
+          <div class="flex gap-1.5"><dt>{{ t('hero.temperature') }}:</dt><dd class="font-semibold">{% if cur.temperature_c is not none %}{{ fmt.number(cur.temperature_c) }}°C{% else %}–{% endif %}</dd></div>
+          {% for reading in [cur.naqi, cur.eu] if reading %}
+          <div class="flex gap-1.5"><dt>{{ t('aqi.scale.' ~ reading.scale) }}:</dt><dd class="font-semibold">{{ reading.display }}</dd></div>
+          {% endfor %}
+        </dl>
+        {% if summary.stale %}
+        <p class="text-sm font-semibold" role="status">{{ t('hero.stale', time=fmt.time(summary.fetched_at, tz)) }}</p>
+        {% else %}
+        <p class="text-xs opacity-80">{{ t('hero.updated', time=fmt.time(summary.fetched_at, tz)) }} {{ t('hero.method') }}</p>
+        {% endif %}
+      </section>
+
+      <section aria-labelledby="best-title" class="card flex flex-col gap-3 p-5 lg:p-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="best-title" class="text-[19px] font-bold">{{ t('today.cleanest_title') }}</h2>
+          <span class="text-[15px] font-bold text-primary">{{ today.best }}</span>
+        </div>
+        <ol class="flex h-32 items-end gap-1" aria-label="{{ t('today.bars_label') }}">
+          {% for b in today.bars %}
+          <li class="flex h-full flex-1 items-end" title="{{ b.label }}">
+            <span class="sr-only">{{ b.label }}{% if b.best %} ({{ t('today.best_mark') }}){% endif %}</span>
+            <span class="block w-full rounded {{ 'bar-' ~ b.level if b.level is not none else 'bar-none' }}{% if b.best %} outline outline-2 outline-offset-2 outline-primary{% endif %}" style="height: {{ b.height }}%" aria-hidden="true"></span>
+          </li>
+          {% endfor %}
+        </ol>
+        <div class="flex justify-between text-xs text-muted-foreground" aria-hidden="true">
+          {% for tick in today.ticks %}<span>{{ tick }}</span>{% endfor %}
+        </div>
+        <p class="text-[13px] text-muted-foreground">{{ t('today.bars_note') }}</p>
+      </section>
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-5">
+      <section aria-label="{{ t('quick.title') }}" class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+        {% for q in today.quick %}
+        <div class="card flex items-center gap-3.5 p-4">
+          <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">{{ icon(q.icon, 'size-[22px]') }}</span>
+          <div class="flex min-w-0 flex-col">
+            <span class="text-[13px] text-muted-foreground">{{ q.question }}</span>
+            <strong class="text-base leading-snug">{{ q.answer }}</strong>
+          </div>
+        </div>
         {% endfor %}
-      </div>
-    </section>
+      </section>
+
+      <section aria-labelledby="todo-title" class="flex flex-col gap-3">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 id="todo-title" class="text-xl font-bold">{{ t('today.todo_title') }}</h2>
+          <span class="text-sm text-muted-foreground" data-done-count data-template="{{ t('today.done_count') }}"></span>
+        </div>
+        <div data-today-actions aria-live="polite" aria-busy="true" class="flex flex-col gap-2.5">
+          <p class="card p-4 text-muted-foreground">{{ t('ai.loading') }}</p>
+        </div>
+        <a href="/settings" class="hidden text-sm font-semibold text-primary underline underline-offset-4" data-need-profile>{{ t('ai.nudge_cta') }}</a>
+      </section>
+    </div>
+  </div>
+
+  {% if chart %}{% include "partials/pm_chart.html" %}{% endif %}
+
+  <button type="button" popovertarget="emergency" class="flex min-h-11 items-center gap-2.5 rounded-[14px] border border-danger-border bg-danger-muted px-4 py-3 text-start text-sm font-semibold text-danger">
+    {{ icon('activity', 'size-[18px]') }} {{ t('today.emergency') }}
+  </button>
   {% else %}
-    {{ air_error(error, t, '/dashboard') }}
+  {{ page_header(t('nav.dashboard'), place.label) }}
+  {{ air_error(error, t, '/dashboard') }}
   {% endif %}
 </div>
 {% endblock %}

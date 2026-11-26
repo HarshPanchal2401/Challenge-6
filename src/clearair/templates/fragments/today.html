@@ -1,0 +1,15 @@
+{# Today: the plan's three actions, each with "Mark as done" (saved in this browser's impact log). #}
+{% from "components/impact.html" import chip with context %}
+{% for a in out.top_three_actions %}
+{% set log_id = a.impact_ref or ('plan:' ~ (a.title | lower | replace(' ', '-'))[:40]) %}
+<div class="card flex items-start gap-3.5 p-4">
+  <button type="button" class="check-btn" data-log="{{ log_id }}" data-label="{{ a.title }}" aria-pressed="false"
+          aria-label="{{ t('today.mark_done', title=a.title) }}">{{ icon('check', 'size-[22px]') }}</button>
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <strong class="text-base leading-snug" data-title>{{ a.title }}</strong>
+    <span class="text-sm leading-relaxed text-muted-foreground">{{ a.detail }}</span>
+    {{ chip(impacts.get(a.impact_ref) if a.impact_ref else None, t, fmt) }}
+  </div>
+</div>
+{% endfor %}
+<div>{% include "fragments/_banner.html" %}</div>

@@ -1,25 +1,33 @@
+{# Cleaner air at home: Free / Low cost / Investment tabs. "I did this" ticks go to the impact log. #}
 {% from "components/impact.html" import chip with context %}
-<div class="flex flex-col gap-5">
+{% set tiers = [] %}{% for tier in ['free', 'low_cost', 'investment'] %}{% if out.hacks | selectattr('tier', 'equalto', tier) | list %}{% set _ = tiers.append(tier) %}{% endif %}{% endfor %}
+<div class="flex flex-col gap-4" data-tabs>
   {% include "fragments/_banner.html" %}
-  {% for tier in ['free', 'low_cost', 'investment'] %}
-    {% set items = out.hacks|selectattr('tier', 'equalto', tier)|list %}
-    {% if items %}
-    <section aria-labelledby="tier-{{ tier }}">
-      <h2 id="tier-{{ tier }}" class="mb-3 text-xl font-semibold">{{ t('ai.tier.' ~ tier) }}</h2>
-      <ul class="grid gap-3 md:grid-cols-2">
-        {% for h in items %}
-        <li class="card flex flex-col p-4">
-          <h3 class="font-semibold">{{ h.title }}</h3>
-          <p class="mt-1 text-sm text-muted-foreground">{{ t('ai.hack_cost') }}: {{ h.estimated_cost }}</p>
-          <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm leading-relaxed">
-            {% for s in h.steps %}<li>{{ s }}</li>{% endfor %}
-          </ol>
-          {% if h.caution %}<p class="mt-3 flex items-start gap-2 rounded-lg bg-danger-muted px-3 py-2 text-sm">{{ icon('triangle-alert', 'size-4 mt-0.5 shrink-0') }} <span><strong>{{ t('ai.caution') }}:</strong> {{ h.caution }}</span></p>{% endif %}
-          {{ chip(impacts.get(h.impact_ref) if h.impact_ref else None, t, fmt) }}
-        </li>
-        {% endfor %}
-      </ul>
-    </section>
-    {% endif %}
+  <div class="segmented self-start" role="tablist" aria-label="{{ t('ai.tier_label') }}">
+    {% for tier in tiers %}
+    <button type="button" role="tab" id="tab-{{ tier }}" aria-controls="panel-{{ tier }}" aria-selected="{{ 'true' if loop.first else 'false' }}" data-tab="{{ tier }}">{{ t('ai.tier.' ~ tier) }}</button>
+    {% endfor %}
+  </div>
+  {% for tier in tiers %}
+  <ul id="panel-{{ tier }}" role="tabpanel" aria-labelledby="tab-{{ tier }}" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3" {% if not loop.first %}hidden{% endif %} data-panel="{{ tier }}">
+    {% for h in out.hacks | selectattr('tier', 'equalto', tier) %}
+    {% set log_id = h.impact_ref or ('hack:' ~ (h.title | lower | replace(' ', '-'))[:40]) %}
+    <li class="card flex flex-col gap-2.5 p-5">
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="text-[17px] font-bold leading-snug">{{ h.title }}</h3>
+        {% set cost = h.estimated_cost | trim %}
+        <span class="badge shrink-0">{{ t('ai.tier.free') if tier == 'free' or cost in ('', '0', '0.0', '0.00', '$0') else cost }}</span>
+      </div>
+      <ol class="list-decimal space-y-1 ps-5 text-[15px] leading-relaxed text-body">
+        {% for s in h.steps %}<li>{{ s }}</li>{% endfor %}
+      </ol>
+      {{ chip(impacts.get(h.impact_ref) if h.impact_ref else None, t, fmt) }}
+      {% if h.caution %}<p class="flex items-start gap-2 text-[13px] leading-relaxed text-danger">{{ icon('triangle-alert', 'size-4 mt-0.5 shrink-0') }} <span><strong>{{ t('ai.caution') }}:</strong> {{ h.caution }}</span></p>{% endif %}
+      <button type="button" class="btn btn-secondary done-toggle mt-auto self-start" data-log="{{ log_id }}" data-label="{{ h.title }}" aria-pressed="false">
+        {{ icon('check', 'size-4') }} <span data-off>{{ t('tracker.log') }}</span><span data-on hidden>{{ t('tracker.done') }}</span>
+      </button>
+    </li>
+    {% endfor %}
+  </ul>
   {% endfor %}
 </div>

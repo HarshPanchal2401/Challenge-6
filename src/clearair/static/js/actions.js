@@ -1,0 +1,101 @@
+// Shared behaviour for server-rendered fragments: "I did this" toggles (saved in this browser's
+// impact log), tabs, and the "what if" days stepper. Call ClearAir.actions.bind(root) after
+// inserting a fragment.
+(() => {
+  "use strict";
+
+  const LABELS = "clearair-log-labels";
+  const readLabels = () => {
+    try {
+      return JSON.parse(localStorage.getItem(LABELS)) || {};
+    } catch {
+      return {};
+    }
+  };
+  const saveLabel = (id, label) => {
+    if (!label) return;
+    try {
+      const all = readLabels();
+      all[id] = label.slice(0, 120);
+      localStorage.setItem(LABELS, JSON.stringify(all));
+    } catch {
+      /* labels are a nicety; the log itself still works */
+    }
+  };
+
+  function paint(btn, on) {
+    btn.setAttribute("aria-pressed", String(on));
+    btn.querySelector("[data-on]")?.toggleAttribute("hidden", !on);
+    btn.querySelector("[data-off]")?.toggleAttribute("hidden", on);
+  }
+
+  function bindLogs(root) {
+    const log = window.ClearAir?.log;
+    if (!log) return;
+    const done = new Set(log.doneOn(log.today()));
+    root.querySelectorAll("[data-log]").forEach((btn) => {
+      paint(btn, done.has(btn.dataset.log));
+      btn.addEventListener("click", () => {
+        log.toggle(btn.dataset.log, log.today());
+        saveLabel(btn.dataset.log, btn.dataset.label);
+        const on = log.doneOn(log.today()).includes(btn.dataset.log);
+        paint(btn, on);
+        document.dispatchEvent(new CustomEvent("clearair:logged"));
+      });
+    });
+  }
+
+  function bindTabs(root) {
+    root.querySelectorAll("[data-tabs]").forEach((group) => {
+      const tabs = [...group.querySelectorAll("[data-tab]")];
+      tabs.forEach((tab) =>
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+          group.querySelectorAll("[data-panel]").forEach((p) => {
+            p.hidden = p.dataset.panel !== tab.dataset.tab;
+          });
+        }),
+      );
+    });
+  }
+
+  function bindWhatIf(root) {
+    const box = root.querySelector("[data-whatif]");
+    if (!box) return;
+    const WEEKS = 4.3;
+    const low = Number(box.dataset.low);
+    const high = Number(box.dataset.high);
+    const km = Number(box.dataset.km);
+    const daysEl = box.querySelector("[data-days]");
+    let days = Number(daysEl.textContent) || 3;
+    const out = (k) => box.querySelector(`[data-out="${k}"]`);
+    const render = () => {
+      daysEl.textContent = String(days);
+      const lo = Math.round(days * WEEKS * low);
+      const hi = Math.round(days * WEEKS * high);
+      out("co2").textContent = lo === hi ? String(lo) : box.dataset.range.replace("{low}", lo).replace("{high}", hi);
+      out("km").textContent = String(Math.round(days * WEEKS * km));
+      out("trips").textContent = String(Math.round(days * 2 * WEEKS));
+    };
+    box.querySelector("[data-days-less]").addEventListener("click", () => {
+      days = Math.max(0, days - 1);
+      render();
+    });
+    box.querySelector("[data-days-more]").addEventListener("click", () => {
+      days = Math.min(7, days + 1);
+      render();
+    });
+    render();
+  }
+
+  window.ClearAir = Object.assign(window.ClearAir || {}, {
+    actions: {
+      labels: readLabels,
+      bind(root) {
+        bindLogs(root);
+        bindTabs(root);
+        bindWhatIf(root);
+      },
+    },
+  });
+})();

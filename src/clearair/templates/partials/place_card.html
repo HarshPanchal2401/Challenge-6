@@ -1,0 +1,19 @@
+{# The saved city and its live air level. app.js fills in the level from /api/air-quality. #}
+{% if saved_place %}
+{% set labels = [] %}{% for c in us_categories %}{% set _ = labels.append(t('aqi.us.' ~ c)) %}{% endfor %}
+<a href="/location?next={{ current_path }}" data-place-card data-lat="{{ saved_place.lat }}" data-lon="{{ saved_place.lon }}"
+   data-labels='{{ labels | tojson }}'
+   data-template="{{ t('shell.place_status') }}"
+   class="lvl lvl-unknown flex flex-col gap-1 rounded-[14px] px-3.5 py-3 no-underline">
+  <span class="flex items-center justify-between gap-2 text-[15px] font-bold">
+    <span class="truncate">{{ saved_place.name or saved_place.label }}</span>
+    <span class="shrink-0 text-[13px] font-semibold underline">{{ t('location.change') }}</span>
+  </span>
+  <span class="flex items-center gap-1.5 text-[13px]" data-place-status><span class="lvl-dot" aria-hidden="true"></span><span data-place-text>{{ t('shell.place_loading') }}</span></span>
+</a>
+{% else %}
+<a href="/location?next={{ current_path }}" class="flex flex-col gap-1 rounded-[14px] bg-primary-soft px-3.5 py-3 text-primary-ink no-underline">
+  <span class="flex items-center gap-2 text-[15px] font-bold">{{ icon('map-pin', 'size-4') }} {{ t('shell.choose_city') }}</span>
+  <span class="text-[13px]">{{ t('shell.choose_city_body') }}</span>
+</a>
+{% endif %}

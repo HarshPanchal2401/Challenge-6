@@ -1,52 +1,55 @@
+{# My day, hour by hour. Blocks come from the AI (or the rule-based planner); impact numbers from code. #}
 {% from "components/impact.html" import chip with context %}
-{% set risk_cls = {'low': 'bg-aqi-good', 'moderate': 'bg-aqi-moderate', 'high': 'bg-aqi-unhealthy', 'very_high': 'bg-aqi-very-unhealthy'} %}
-{% set risk_icon = {'low': 'smile', 'moderate': 'meh', 'high': 'frown', 'very_high': 'triangle-alert'} %}
+{% set risk_lvl = {'low': 0, 'moderate': 1, 'high': 3, 'very_high': 4} %}
 {% set loc_icon = {'indoor': 'house', 'outdoor': 'sun', 'transit': 'route'} %}
-<div class="flex flex-col gap-5">
-  {% include "fragments/_banner.html" %}
-  <section class="card p-5">
-    <p class="text-lg leading-relaxed">{{ out.summary }}</p>
-  </section>
-
-  <section aria-labelledby="top3">
-    <h2 id="top3" class="mb-3 text-xl font-semibold">{{ t('ai.top3') }}</h2>
-    <ol class="grid gap-3 md:grid-cols-3">
-      {% for a in out.top_three_actions %}
-      <li class="card flex flex-col p-4">
-        <span class="mb-2 grid size-7 place-items-center rounded-full bg-accent text-sm font-semibold text-accent-foreground" aria-hidden="true">{{ loop.index }}</span>
-        <h3 class="font-semibold">{{ a.title }}</h3>
-        <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{{ a.detail }}</p>
-        {{ chip(impacts.get(a.impact_ref) if a.impact_ref else None, t, fmt) }}
-      </li>
-      {% endfor %}
-    </ol>
-  </section>
-
-  <section aria-labelledby="timeline">
-    <h2 id="timeline" class="mb-3 text-xl font-semibold">{{ t('ai.timeline') }}</h2>
-    <ol class="flex flex-col gap-3">
+<div class="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+  <div class="flex min-w-0 flex-col gap-3">
+    {% include "fragments/_banner.html" %}
+    <p class="text-[17px] leading-relaxed">{{ out.summary }}</p>
+    <h2 class="sr-only">{{ t('ai.timeline') }}</h2>
+    <ol class="flex flex-col gap-2.5">
       {% for b in out.time_blocks %}
-      <li class="card p-4">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span class="font-mono text-sm font-semibold tabular-nums">{{ b.start }}–{{ b.end }}</span>
-          <h3 class="font-semibold">{{ b.activity }}</h3>
-          <span class="badge">{{ icon(loc_icon[b.location], 'size-3.5') }} {{ t('ai.location.' ~ b.location) }}</span>
-          <span class="badge"><span class="size-2.5 rounded-full {{ risk_cls[b.risk_level] }}" aria-hidden="true"></span>{{ icon(risk_icon[b.risk_level], 'size-3.5') }} {{ t('ai.risk.' ~ b.risk_level) }}</span>
+      {% set is_now = now_local and b.start <= now_local < b.end %}
+      <li class="card flex flex-col gap-2 p-4 {{ 'border-2 border-primary' if is_now }}">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-semibold tabular-nums text-muted-foreground">{{ b.start }}–{{ b.end }} · {{ icon(loc_icon[b.location], 'size-3.5 inline') }} {{ t('ai.location.' ~ b.location) }}</span>
+          <span class="lvl lvl-{{ risk_lvl[b.risk_level] }} inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold"><span class="lvl-dot size-2 border-0" aria-hidden="true"></span>{{ t('ai.risk.' ~ b.risk_level) }}</span>
         </div>
-        <p class="mt-2 leading-relaxed">{{ b.advice }}</p>
-        {% if b.lower_emission_option %}<p class="mt-1 text-sm text-muted-foreground">{{ icon('leaf', 'size-4 inline') }} <strong>{{ t('ai.lower_emission') }}:</strong> {{ b.lower_emission_option }}</p>{% endif %}
+        <div class="flex items-center gap-2">
+          <h3 class="text-[17px] font-bold">{{ b.activity }}</h3>
+          {% if is_now %}<span class="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{{ t('ai.now') }}</span>{% endif %}
+        </div>
+        <p class="text-[15px] leading-relaxed text-body">{{ b.advice }}</p>
+        {% if b.lower_emission_option %}<p class="flex items-start gap-1.5 text-sm text-green-ink">{{ icon('leaf', 'size-4 mt-0.5 shrink-0') }} <span><strong>{{ t('ai.lower_emission') }}:</strong> {{ b.lower_emission_option }}</span></p>{% endif %}
         {{ chip(impacts.get(b.impact_ref) if b.impact_ref else None, t, fmt) }}
       </li>
       {% endfor %}
     </ol>
-  </section>
+  </div>
 
-  {% if out.health_notes %}
-  <section aria-labelledby="notes" class="card p-5">
-    <h2 id="notes" class="mb-2 text-lg font-semibold">{{ t('ai.health_notes') }}</h2>
-    <ul class="list-disc space-y-1 ps-5 text-sm leading-relaxed">
-      {% for n in out.health_notes %}<li>{{ n }}</li>{% endfor %}
-    </ul>
-  </section>
-  {% endif %}
+  <div class="flex min-w-0 flex-col gap-4">
+    <section aria-labelledby="top3" class="card flex flex-col gap-3 p-5">
+      <h2 id="top3" class="text-[19px] font-bold">{{ t('ai.top3') }}</h2>
+      <ol class="flex flex-col gap-3">
+        {% for a in out.top_three_actions %}
+        <li class="flex gap-3">
+          <span class="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary-ink" aria-hidden="true">{{ loop.index }}</span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <h3 class="font-semibold leading-snug">{{ a.title }}</h3>
+            <p class="text-sm leading-relaxed text-muted-foreground">{{ a.detail }}</p>
+            {{ chip(impacts.get(a.impact_ref) if a.impact_ref else None, t, fmt) }}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% if out.health_notes %}
+    <section aria-labelledby="notes" class="card flex flex-col gap-2 p-5">
+      <h2 id="notes" class="text-[17px] font-bold">{{ t('ai.health_notes') }}</h2>
+      <ul class="list-disc space-y-1 ps-5 text-sm leading-relaxed text-body">
+        {% for n in out.health_notes %}<li>{{ n }}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
 </div>

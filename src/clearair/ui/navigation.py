@@ -12,17 +12,18 @@ class Page:
     icon: str
     in_nav: bool = True
     feature_flag: str | None = None  # Settings attribute that must be truthy
+    group: str = "main"  # left menu section: "main" (sections) or "you" (family & settings)
 
 
 PAGES: tuple[Page, ...] = (
-    Page("dashboard", "/dashboard", "wind"),
-    Page("plan", "/plan", "clock"),
-    Page("indoor", "/indoor", "house", in_nav=False),
-    Page("alternatives", "/alternatives", "leaf", in_nav=False),
-    Page("chat", "/chat", "message-circle"),
+    Page("dashboard", "/dashboard", "sun"),
+    Page("indoor", "/indoor", "house"),
+    Page("alternatives", "/alternatives", "leaf"),
     Page("impact", "/impact", "chart-line"),
-    Page("community", "/community", "users", feature_flag="feature_community"),
-    Page("settings", "/settings", "sliders"),
+    Page("community", "/community", "users"),
+    Page("settings", "/settings", "heart", group="you"),
+    Page("plan", "/plan", "clock", in_nav=False),
+    Page("chat", "/chat", "message-circle", in_nav=False),
     Page("onboarding", "/onboarding", "map-pin", in_nav=False),
 )
 

@@ -1,26 +1,10 @@
-<footer class="mt-16 border-t border-border bg-muted/50">
-  <div class="container-page grid gap-6 py-8 text-sm text-muted-foreground md:grid-cols-[2fr_1fr]">
-    <section aria-labelledby="disclaimer-title" class="flex gap-3">
-      <span class="mt-0.5 shrink-0 text-foreground">{{ icon('heart-pulse', 'size-5') }}</span>
-      <div>
-        <h2 id="disclaimer-title" class="font-semibold text-foreground">{{ t('footer.disclaimer_title') }}</h2>
-        <p class="mt-1 leading-relaxed">{{ t('footer.disclaimer') }}</p>
-        <button type="button" popovertarget="emergency" class="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-danger underline underline-offset-4">
-          {{ icon('triangle-alert', 'size-4') }} {{ t('emergency.link') }}
-        </button>
-      </div>
-    </section>
-    <section class="flex flex-col gap-3">
-      <p class="flex gap-2 leading-relaxed">
-        <span class="mt-0.5 shrink-0 text-foreground">{{ icon('lock', 'size-4') }}</span>
-        <span>{{ t('footer.privacy') }}</span>
-      </p>
-      <p>
-        {{ t('footer.data') }}
-        <a href="https://open-meteo.com/" class="font-medium text-foreground underline underline-offset-4" rel="noopener" target="_blank">{{ t('footer.data_source') }}<span class="sr-only"> {{ t('a11y.external') }}</span></a>
-        {{ t('footer.data_license') }}
-      </p>
-      <p>{{ t('app.name') }} v{{ app_version }}. {{ t('footer.rights') }}</p>
-    </section>
+<footer class="border-t border-border">
+  <div class="container-page flex flex-col gap-3 py-5 text-[13px] leading-relaxed text-muted-foreground">
+    <div class="flex flex-wrap justify-between gap-x-8 gap-y-2">
+      <p>{{ t('footer.short_disclaimer') }} <button type="button" popovertarget="emergency" class="font-semibold text-danger underline underline-offset-4">{{ t('emergency.link') }}</button></p>
+      <p>{{ t('footer.data') }} <a href="https://open-meteo.com/" class="font-medium text-foreground underline underline-offset-4" rel="noopener" target="_blank">{{ t('footer.data_source') }}<span class="sr-only"> {{ t('a11y.external') }}</span></a> {{ t('footer.data_license') }}</p>
+    </div>
+    <p class="flex gap-2">{{ icon('lock', 'size-4 mt-0.5 shrink-0') }} <span>{{ t('footer.privacy') }}</span></p>
+    <p>{{ t('footer.disclaimer') }} {{ t('app.name') }} v{{ app_version }}.</p>
   </div>
 </footer>

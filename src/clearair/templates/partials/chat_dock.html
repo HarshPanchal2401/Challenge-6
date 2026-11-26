@@ -1,0 +1,21 @@
+{# "Ask ClearAir" on every page: a floating button that opens a chat panel (web design). #}
+{% set section = section_of.get(current_path, 'dashboard') %}
+<div data-chat-dock>
+  <button type="button" data-dock-open aria-expanded="false" aria-controls="chat-dock-panel"
+          class="fixed bottom-6 end-6 z-30 flex min-h-14 items-center gap-2.5 rounded-full bg-primary pe-[22px] ps-[18px] text-base font-bold text-primary-foreground shadow-[0_8px_24px_rgba(21,32,43,0.22)]">
+    {{ icon('message-circle', 'size-[22px]') }} {{ t('nav.chat') }}
+  </button>
+  <section id="chat-dock-panel" role="dialog" aria-label="{{ t('nav.chat') }}" hidden data-dock-panel
+           class="fixed bottom-6 end-6 z-40 flex h-[620px] max-h-[calc(100dvh-48px)] w-[400px] max-w-[calc(100vw-48px)] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-[0_16px_48px_rgba(21,32,43,0.24)]">
+    <div class="flex items-center gap-3 border-b border-border py-3.5 pe-4 ps-5">
+      <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">{{ icon('wind', 'size-5') }}</span>
+      <div class="flex min-w-0 flex-1 flex-col">
+        <strong class="text-[17px]">{{ t('nav.chat') }}</strong>
+        <span class="truncate text-[13px] text-muted-foreground">{{ t('chat.uses_air', place=saved_place.name or saved_place.label) }}</span>
+      </div>
+      <button type="button" data-new-chat class="btn btn-ghost btn-icon" aria-label="{{ t('chat.new_chat') }}" title="{{ t('chat.new_chat') }}">{{ icon('refresh', 'size-5') }}</button>
+      <button type="button" data-dock-close class="btn btn-ghost btn-icon" aria-label="{{ t('chat.close') }}">{{ icon('x', 'size-[22px]') }}</button>
+    </div>
+    {% with box_id='dock-q', compact=True %}{% include "partials/chat_box.html" %}{% endwith %}
+  </section>
+</div>

@@ -12,13 +12,14 @@
   },
   "nav": {
     "dashboard": "Today",
-    "plan": "My plan",
-    "indoor": "Indoor air",
-    "alternatives": "Alternatives",
+    "plan": "My day",
+    "indoor": "Home air",
+    "alternatives": "Greener choices",
     "impact": "My impact",
     "chat": "Ask ClearAir",
     "community": "Community",
-    "settings": "Settings"
+    "settings": "My family & settings",
+    "onboarding": "My family & settings"
   },
   "theme": {
     "label": "Colour theme",
@@ -50,12 +51,13 @@
     "data": "Air quality and weather data:",
     "data_source": "Open-Meteo",
     "data_license": "(CC BY 4.0), using the Copernicus Atmosphere Monitoring Service (CAMS) forecast.",
-    "rights": "Built to help families breathe easier."
+    "rights": "Built to help families breathe easier.",
+    "short_disclaimer": "General information about air pollution, not medical advice."
   },
   "landing": {
     "eyebrow": "Winter smog guide for families",
-    "title": "Breathe easier on smoggy days",
-    "lead": "ClearAir reads today's air-quality forecast for your city and turns it into a simple plan for your family: when to go out, when to open the windows, and how to clean the air at home on any budget.",
+    "title": "Is the air safe for your family today?",
+    "lead": "Tell us where you live. We'll tell you when to go out, when to open windows, and how to keep the air at home clean.",
     "cta": "Get my family's plan",
     "cta_secondary": "See today's air",
     "live_title": "Air quality near you",
@@ -78,28 +80,28 @@
   },
   "pages": {
     "onboarding": {
-      "title": "Personalise in 30 seconds",
-      "description": "Five quick questions. Everything else uses sensible defaults, and you can skip this and still get advice."
+      "title": "My family & settings",
+      "description": "This makes the advice fit your home. Everything is optional and stays on this device."
     },
     "dashboard": {
-      "title": "Today's air",
+      "title": "Today",
       "description": "Live air quality, the 48-hour forecast, and today's top actions for your family."
     },
     "plan": {
-      "title": "My plan",
-      "description": "What to do hour by hour, in plain steps."
+      "title": "My day, hour by hour",
+      "description": "When to be outside, when to keep windows shut, and what to do in each part of the day."
     },
     "indoor": {
       "title": "Cleaner air at home",
-      "description": "Simple fixes for your home, free ones first."
+      "description": "Start with the free fixes. Each one tells you how much it helps."
     },
     "alternatives": {
-      "title": "Greener swaps",
-      "description": "Realistic changes that cut smoke and emissions."
+      "title": "Greener choices",
+      "description": "Small swaps that cut the smog you make, and the smog you breathe."
     },
     "impact": {
       "title": "My impact",
-      "description": "Tick off what you did today and see what it adds up to."
+      "description": "What your choices did this week."
     },
     "chat": {
       "title": "Ask ClearAir",
@@ -107,11 +109,11 @@
     },
     "community": {
       "title": "Community",
-      "description": "Tips, school walking groups, and toolkits for organisers."
+      "description": "Clean air is a team effort. Share what works and act together with your school, building or street."
     },
     "settings": {
-      "title": "Settings",
-      "description": "Profile, language, units and your data."
+      "title": "My family & settings",
+      "description": "This makes the advice fit your home. Everything is optional and stays on this device."
     }
   },
   "placeholder": {
@@ -715,14 +717,17 @@
     },
     "lower_emission": "Lower-emission option",
     "plan_for": "Plan for {day}",
-    "nudge_title": "Want advice that fits your home?",
-    "nudge_body": "This is general advice. Answer 4 quick questions to personalise it.",
-    "nudge_cta": "Personalise (30 seconds)",
+    "nudge_title": "Make this fit your family",
+    "nudge_body": "Tell us who lives with you and how you heat and travel. It takes a minute and stays on this device.",
+    "nudge_cta": "Add my family",
     "tabs": {
       "plan": "Daily plan",
       "indoor": "Home air",
       "alternatives": "Greener swaps"
-    }
+    },
+    "which_day": "Which day",
+    "now": "Now",
+    "tier_label": "Kind of fix"
   },
   "impact_chip": {
     "exposure": "Less smog breathed in",
@@ -773,7 +778,7 @@
     "purifier": "A HEPA air purifier in the room where you spend most time helps most. Keep doors closed and run it on a medium setting. The Home air tab has sizing tips.",
     "outdoor_best": "The cleanest time to be outside is {day}, {range}.",
     "outdoor_none": "There is no clearly clean window in the next 2 days, so keep time outside short.",
-    "placeholder": "Ask about the air or your health",
+    "placeholder": "Type a question",
     "send": "Ask",
     "you": "You",
     "assistant": "ClearAir",
@@ -791,9 +796,50 @@
     "trend_steady": "Smoke particles are about {pm} µg/m³ and should stay similar for the next few hours.",
     "cut_off": "(The answer was cut off. Please ask again.)",
     "basic_mode": "Basic mode: the AI is not connected, so answers come from built-in rules using your live forecast. Add an AI key (Gemini or Groq) in .env to get full conversational answers.",
-    "greeting": "Hi! I'm ClearAir. I can see the live air forecast for {place}. Ask me anything about staying healthy in the smog, cleaner air at home, or cutting pollution.",
+    "greeting": "Hi! I can see the live air forecast for {place}. Ask me anything about today's air, your home or your family's plans.",
     "new_chat": "New chat",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "your_question": "Your question",
+    "footnote": "Not medical advice. Chest pain or hard to breathe? Get emergency help now.",
+    "uses_air": "Uses today's air in {place}",
+    "close": "Close chat",
+    "page_starters": {
+      "dashboard": {
+        "q1": "Can my kids play outside today?",
+        "q2": "Should I open the windows?",
+        "q3": "When is the best time to go out?"
+      },
+      "plan": {
+        "q1": "Is it safe to go for a run today?",
+        "q2": "Do I need a mask on the way to work?",
+        "q3": "How will tomorrow compare with today?"
+      },
+      "indoor": {
+        "q1": "Which fix helps most in my home?",
+        "q2": "Is a box-fan filter safe to run all night?",
+        "q3": "How long should I run a purifier?"
+      },
+      "alternatives": {
+        "q1": "Is an electric heater better for the air?",
+        "q2": "Does walking in smog cancel out the benefit?",
+        "q3": "What should we do with garden leaves?"
+      },
+      "impact": {
+        "q1": "What should I try next?",
+        "q2": "How sure are these numbers?",
+        "q3": "Does one family really make a difference?"
+      },
+      "community": {
+        "q1": "How do I start a walking bus?",
+        "q2": "Who do I report rubbish burning to?",
+        "q3": "What can our school do on smoggy days?"
+      },
+      "settings": {
+        "q1": "Why do you ask about health?",
+        "q2": "Where is my data stored?",
+        "q3": "Which air index should I use?"
+      }
+    }
   },
   "tracker": {
     "total_title": "What you've done so far",
@@ -801,13 +847,31 @@
     "actions_logged": "{n} actions logged",
     "co2e": "Carbon pollution avoided",
     "pm25": "Smoke particles not released",
-    "list_title": "Actions you can log",
+    "list_title": "Things you can do",
     "done": "Done today",
     "log": "I did this today",
     "times": "Logged {n} times",
     "note": "Totals add up each logged day using ClearAir's estimates. They are ranges, not exact measurements. Your log stays on this device.",
     "actions_logged_one": "1 action logged",
-    "exposure_only": "These actions cut the smog you breathe in rather than emissions, so there is no carbon total to add up. Every logged day still counts."
+    "exposure_only": "These actions cut the smog you breathe in rather than emissions, so there is no carbon total to add up. Every logged day still counts.",
+    "week_range": "This week, {start} to {end}",
+    "streak": "{n} days in a row",
+    "week_numbers": "This week in numbers",
+    "things_done": "Things you did",
+    "on_days": "on {n} of 7 days",
+    "air_actions": "Cleaner-air actions",
+    "air_actions_note": "Steps that cut the smog you breathe",
+    "co2_week": "CO₂ you avoided",
+    "about_kg": "{low}–{high} kg",
+    "from_swaps": "this week, from {n} greener choices",
+    "co2_none": "Log a greener choice to see this",
+    "per_day": "Things done each day",
+    "what_you_did": "What you did",
+    "kind_green": "Greener",
+    "kind_air": "Cleaner air",
+    "how_title": "How we work out these numbers",
+    "how_air": "Less smog breathed: we compare the hours you spend in each place, and how much outdoor smog gets in there. A closed room with a purifier or box-fan filter lets in much less than an open one.",
+    "how_co2": "CO₂ avoided: your trip distance or fuel use times published emission factors for each option."
   },
   "dash": {
     "next_title": "What would you like to do?",
@@ -817,5 +881,139 @@
     "chat_body": "Masks, windows, kids, best time to go out.",
     "impact": "Track my impact",
     "impact_body": "Tick off what you did and watch it add up."
+  },
+  "shell": {
+    "place_status": "{category} · AQI {aqi}",
+    "place_loading": "Checking the air…",
+    "choose_city": "Choose your city",
+    "choose_city_body": "To see your air and advice",
+    "sections": "Sections",
+    "you": "You",
+    "unwell": "Feeling unwell? Get help"
+  },
+  "today": {
+    "subtitle": "{place} · updated {time}",
+    "see_day": "See my day hour by hour",
+    "air_now": "Air right now · {time}",
+    "label": {
+      "0": "Good air",
+      "1": "Moderate air",
+      "2": "Unhealthy for sensitive groups",
+      "3": "Unhealthy air",
+      "4": "Very unhealthy air",
+      "5": "Hazardous air"
+    },
+    "line": {
+      "0": "A great day to be outside. Open the windows and let fresh air in.",
+      "1": "Fine for most people. If someone at home has asthma, keep long outdoor time to the cleaner hours.",
+      "2": "Children, older adults and anyone with asthma or a heart condition should keep outdoor time short.",
+      "3": "Keep trips outside short. Children, older adults and anyone with asthma should stay in.",
+      "4": "Stay indoors if you can. Run a purifier or a box-fan filter in the room you use most.",
+      "5": "Everyone should stay indoors with windows shut. Only go out if you must, and wear an N95."
+    },
+    "cleanest_title": "Cleanest air today",
+    "bars_label": "Smoke particles (PM2.5) for the next 18 hours",
+    "best_mark": "cleanest time",
+    "bars_note": "Each bar is one hour. Shorter bars mean cleaner air; the outlined bars are the cleanest time to go out.",
+    "todo_title": "3 things to do today",
+    "done_count": "{done} of {total} done",
+    "emergency": "Chest pain or hard to breathe? Get emergency help now.",
+    "mark_done": "Mark as done: {title}",
+    "when": "{day}, {range}",
+    "no_window": "No clean window soon",
+    "q": {
+      "outside": "Go outside?",
+      "windows": "Open windows?",
+      "mask": "Wear a mask?"
+    },
+    "outside": {
+      "yes": "Yes, any time",
+      "best": "Best {when}",
+      "short": "Short trips only",
+      "avoid": "Avoid if you can"
+    },
+    "windows": {
+      "yes": "Yes, open up now",
+      "only": "Only {range}",
+      "no": "Keep them shut"
+    },
+    "mask": {
+      "yes": "Yes, an N95",
+      "sensitive": "For sensitive people",
+      "no": "Not needed"
+    }
+  },
+  "whatif": {
+    "title": "What if I took the metro instead?",
+    "based": "Based on {km} km each way by {mode}.",
+    "based_example": "Example: {km} km each way by {mode}. Add your commute in My family to see yours.",
+    "change": "Change",
+    "less": "One day fewer",
+    "more": "One day more",
+    "days_week": "days a week on the metro",
+    "co2": "CO₂ you avoid",
+    "km": "Distance not driven",
+    "per_month": "a month",
+    "trips": "Trips off the road",
+    "trips_note": "a month, less exhaust on your street",
+    "how": "How we worked this out",
+    "how_body": "That is {km} km a day not driven. ClearAir's emission factors say this saves {low} to {high} kg of CO₂ per commute day compared with the metro. We multiply by your days a week and 4.3 weeks a month. These are averages, so treat them as estimates.",
+    "swaps_title": "Swaps that fit your home"
+  },
+  "family": {
+    "title": "My family & settings",
+    "description": "This makes the advice fit your home. Everything is optional and stays on this device.",
+    "save": "Save changes",
+    "saved": "Saved",
+    "who": "Who lives here",
+    "adults_hint": "16 to 64",
+    "children_hint": "Under 16",
+    "elderly_hint": "65 and over",
+    "less": "One fewer: {what}",
+    "more": "One more: {what}",
+    "health": "Does anyone at home have…",
+    "health_hint": "Pick any that apply. We make the advice safer for them.",
+    "home": "Your home",
+    "purifier_q": "Do you have an air purifier or box-fan filter?",
+    "yes": "Yes",
+    "no": "No",
+    "getting_around": "Getting around",
+    "km": "How far is it, one way?",
+    "settings": "Settings",
+    "privacy": "Your privacy",
+    "privacy_body": "Your details stay on this device. When we ask the AI for suggestions, we send only counts and yes or no answers, never names."
+  },
+  "community": {
+    "your_city": "your city",
+    "check_app": "check ClearAir each morning",
+    "today_line": "Cleanest time to be outside in {city}: {best}. Share it with your group.",
+    "copy": "Copy text",
+    "copied": "Copied",
+    "download": "Save to print",
+    "note": "These templates are a starting point. Change them to fit your group, and never share anyone's personal details without asking.",
+    "guide": {
+      "title": "Share a family guide",
+      "body": "A one-page smog season guide for {city}. Print it for your building or send it to your class group.",
+      "cta": "Open the guide",
+      "text": "Smog season guide for {city}\n\nToday's cleanest time to be outside: {best}.\n\nEvery day\n- Check the air each morning. Plan walks, errands and the school run for the cleanest hours.\n- Keep windows shut while the air is bad. Open them for about 15 minutes in the cleanest hours.\n- Make one clean room: keep its door shut and run a purifier or a box-fan filter there, especially at night.\n- Use the kitchen fan while cooking. Skip incense, candles and mosquito coils on smoggy days.\n\nGoing out\n- A well-fitted N95, KN95 or FFP2 mask blocks fine smog. Cloth and surgical masks do not.\n- Walk on quieter streets, away from heavy traffic.\n\nSafety\n- Never use a charcoal or unvented heater in a closed room (carbon monoxide).\n- Chest pain, severe breathlessness, blue lips or confusion: call emergency services now."
+    },
+    "walking_bus": {
+      "title": "Start a walking bus",
+      "body": "Kids walk to school together, in the cleaner hours, on quieter streets. Fewer cars at the school gate too.",
+      "cta": "Get the template",
+      "text": "Walking bus sign-up ({city})\n\nWhat: children walk to school together with two adults, on a set route.\nWhen: school days, leaving at [time]. On smoggy mornings we check the air first and use the quieter streets.\nMeeting point: [place]\nRoute: [streets, avoiding main roads where possible]\n\nAdults on duty (two each day):\nMonday: ______ and ______\nTuesday: ______ and ______\nWednesday: ______ and ______\nThursday: ______ and ______\nFriday: ______ and ______\n\nChildren joining (first name and class only):\n1. ______\n2. ______\n3. ______\n\nIf the air is very unhealthy, we will message the group and families drive or take the bus that day."
+    },
+    "school": {
+      "title": "Clean air at school",
+      "body": "A short checklist to ask your school about: windows, outdoor sport and classroom filters on smoggy days.",
+      "cta": "See the checklist",
+      "text": "Clean air at school: a request from parents in {city}\n\nOn smoggy days, could the school please:\n- Keep classroom windows shut in the morning, and air rooms out in the cleanest hours instead.\n- Move outdoor sport and assembly to the cleaner hours, or indoors when the air is very unhealthy.\n- Run air purifiers or box-fan filters in classrooms, starting with the youngest children.\n- Ask cars not to idle at the gate, and support a walking bus.\n- Let children with asthma keep their inhaler with them.\n\nWe are happy to help: [your names or parent group]."
+    },
+    "burning": {
+      "title": "Report rubbish burning",
+      "body": "A ready-made letter to your local office. Add the place and time, and send it on your own or with neighbours.",
+      "cta": "Write the letter",
+      "text": "To: [local municipal office or pollution control board], {city}\n\nSubject: Open burning of rubbish or leaves at [place]\n\nDear Sir or Madam,\n\nWe are residents near [place]. Rubbish or leaves are being burned there, most recently on [date] at about [time]. The smoke comes into our homes, and during smog season it adds to air that is already unhealthy for our children and older family members.\n\nPlease could you stop the burning and arrange regular waste or green-waste collection for our area.\n\nThank you,\n[your names and addresses, or the residents' group]"
+    }
   }
 }

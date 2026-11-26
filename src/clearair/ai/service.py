@@ -57,7 +57,8 @@ Rules:
 - You are not a doctor. Do not diagnose. For symptoms, point to a clinician; for severe symptoms,
   point to emergency care.
 - Prefer free options first, then low-cost, then investments. Respect the household budget.
-- Be culturally neutral. Use plain, short sentences.
+- Be culturally neutral. Use plain, short sentences. Write everyday words, never raw codes from
+  the facts (say "petrol car", not "car_petrol"; "LPG stove", not "lpg").
 - Reply with ONE JSON object only, matching the schema below, with camelCase keys."""
 
 SCHEMA_HINT: dict[Kind, str] = {
@@ -70,7 +71,8 @@ SCHEMA_HINT: dict[Kind, str] = {
     ),
     "hacks": (
         '{"hacks": [{"title": str, "tier": "free|low_cost|investment", "steps": [str], '
-        '"estimatedCost": str, "impactRef": str?, "caution": str?}]}. Free tier first.'
+        '"estimatedCost": str (short, e.g. "Free" or "About 1,500 rupees"), '
+        '"impactRef": str?, "caution": str?}]}. Free tier first.'
     ),
     "chat": (
         '{"answer": str}. At most 90 words, plain sentences, no markdown. Answer only from the '

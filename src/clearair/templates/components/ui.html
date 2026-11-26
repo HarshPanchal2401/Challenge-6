@@ -25,9 +25,12 @@
 {%- endmacro %}
 
 {% macro page_header(title, description=None) -%}
-  <header class="flex flex-col gap-2 pb-6 pt-8 sm:pt-12">
-    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ title }}</h1>
-    {% if description %}<p class="max-w-2xl text-muted-foreground">{{ description }}</p>{% endif %}
+  <header class="flex flex-wrap items-end justify-between gap-4 pb-6 pt-6 lg:pt-8">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-[28px] font-bold leading-tight lg:text-[32px]">{{ title }}</h1>
+      {% if description %}<p class="max-w-3xl text-base text-muted-foreground">{{ description }}</p>{% endif %}
+    </div>
+    {% if caller is defined %}<div class="flex flex-wrap items-center gap-2">{{ caller() }}</div>{% endif %}
   </header>
 {%- endmacro %}
 

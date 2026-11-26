@@ -53,6 +53,7 @@
   };
   const logStore = {
     today: () => new Date().toLocaleDateString("sv-SE"), // local date as YYYY-MM-DD
+    all: () => readLog(),
     counts() {
       const log = readLog();
       return Object.fromEntries(Object.entries(log).map(([id, days]) => [id, days.length]));

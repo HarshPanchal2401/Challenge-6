@@ -2,52 +2,18 @@
 {% from "components/ui.html" import page_header %}
 {% block title %}{{ t('pages.chat.title') }} · {{ t('app.name') }}{% endblock %}
 {% block description %}{{ t('pages.chat.description') }}{% endblock %}
-{% block head %}<script src="{{ static_url('js/profile.js') }}" defer></script><script src="{{ static_url('js/chat.js') }}" defer></script>{% endblock %}
+{% block dock %}{% endblock %}
 
 {% block content %}
-<div class="container-page max-w-2xl pb-10">
-  {{ page_header(t('pages.chat.title'), t('pages.chat.description')) }}
-  <div class="-mt-3 mb-4 flex items-center justify-between gap-3">
-    <p class="flex items-center gap-1.5 text-sm text-muted-foreground">{{ icon('map-pin', 'size-4') }} {{ place.label }}</p>
-    <button type="button" class="btn btn-secondary text-sm" data-new-chat>{{ icon('sparkles', 'size-4') }} {{ t('chat.new_chat') }}</button>
-  </div>
+<div class="container-page max-w-3xl">
+  {% call page_header(t('pages.chat.title'), t('chat.uses_air', place=place.name or place.label)) %}
+    <button type="button" class="btn btn-secondary" data-new-chat>{{ icon('refresh', 'size-4') }} {{ t('chat.new_chat') }}</button>
+  {% endcall %}
   {% if not ai_on %}
-  <p class="mb-4 rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground" data-basic-mode>{{ t('chat.basic_mode') }}</p>
+  <p class="mb-4 rounded-xl border border-border bg-muted px-4 py-3 text-sm text-body" data-basic-mode>{{ t('chat.basic_mode') }}</p>
   {% endif %}
-
-  <div class="card flex flex-col gap-4 p-4 sm:p-5" data-chat data-error="{{ t('chat.error') }}">
-    <div data-chat-log aria-live="polite" class="flex flex-col gap-4">
-      <article class="flex gap-3" aria-label="{{ t('chat.assistant') }}">
-        <span class="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground" aria-hidden="true">{{ icon('wind', 'size-4') }}</span>
-        <p class="min-w-0 flex-1 leading-relaxed">{{ t('chat.greeting', place=place.name or place.label) }}</p>
-      </article>
-    </div>
-
-    <div data-starters>
-      <p class="mb-2 text-sm font-medium text-muted-foreground">{{ t('chat.starters_title') }}</p>
-      <div class="flex flex-wrap gap-2">
-        {% for key in starters %}
-        <button type="button" class="btn btn-secondary" data-starter="{{ t('chat.starters.' ~ key) }}">{{ t('chat.starters.' ~ key) }}</button>
-        {% endfor %}
-      </div>
-    </div>
-
-    <form data-chat-form class="flex items-end gap-2" action="/chat" method="get">
-      <label for="q" class="sr-only">{{ t('pages.chat.title') }}</label>
-      <textarea id="q" name="q" rows="1" required minlength="2" maxlength="300" autocomplete="off"
-             placeholder="{{ t('chat.placeholder') }}"
-             class="max-h-40 min-h-11 w-full min-w-0 resize-none rounded-lg border border-border bg-card px-3 py-2.5 text-base"></textarea>
-      <button type="submit" class="btn btn-primary shrink-0">{{ t('chat.send') }}</button>
-    </form>
-    <p class="text-xs text-muted-foreground">{{ icon('shield-check', 'size-3.5 inline') }} {{ t('chat.privacy') }}</p>
+  <div class="card flex h-[min(70dvh,720px)] flex-col p-4 sm:p-5">
+    {% with box_id='q', compact=False, section='dashboard' %}{% include "partials/chat_box.html" %}{% endwith %}
   </div>
-
-  <template data-user-bubble><div class="ms-auto max-w-[85%] whitespace-pre-line rounded-2xl bg-primary px-4 py-2 text-primary-foreground"></div></template>
-  <template data-bot-bubble>
-    <article class="flex gap-3" aria-label="{{ t('chat.assistant') }}">
-      <span class="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground" aria-hidden="true">{{ icon('wind', 'size-4') }}</span>
-      <p class="min-w-0 flex-1 whitespace-pre-line leading-relaxed" data-text><span class="text-muted-foreground">{{ t('chat.thinking') }}</span></p>
-    </article>
-  </template>
 </div>
 {% endblock %}

@@ -1,5 +1,5 @@
 /*
- * ClearAir design tokens + Tailwind v4 source.
+ * ClearAir design tokens + Tailwind v4 source ("ClearAir Redesign": web view with a left menu).
  * Build: `uv run clearair-css` (outputs app.css, which is committed so the app runs without a build).
  */
 @import "tailwindcss" source(none);
@@ -13,22 +13,40 @@
 /* ------------------------------------------------------------------ tokens -- */
 
 :root {
-  /* Calm blue/grey palette. All text pairs meet WCAG AA (≥4.5:1). */
-  --background: #f5f7fa;
-  --foreground: #1a2632;
+  /* All text pairs meet WCAG AA (>= 4.5:1) on their surfaces. */
+  --background: #f4f6f8;
+  --foreground: #15202b;
   --card: #ffffff;
-  --card-foreground: #1a2632;
-  --muted: #e9eef3;
-  --muted-foreground: #4d5b69;
-  --primary: #2c5a85;
+  --card-foreground: #15202b;
+  --muted: #eef1f4;
+  --muted-foreground: #586373;
+  --body: #3b4552; /* secondary body text */
+  --segment: #e6eaef; /* segmented-control track */
+  --primary: #2457c5;
   --primary-foreground: #ffffff;
-  --accent: #dde8f3;
-  --accent-foreground: #1d4467;
-  --border: #d6dee7;
-  --ring: #3b78b0;
-  --danger: #b42318;
+  --primary-soft: #e8eefb;
+  --primary-ink: #1a3f94;
+  --accent: #e8eefb;
+  --accent-foreground: #1a3f94;
+  --border: #e3e7ec;
+  --input: #c9d1da;
+  --ring: #2457c5;
+  --green-soft: #dff3e6;
+  --green-ink: #0f3d22;
+  --danger: #8a1f11;
   --danger-foreground: #ffffff;
-  --danger-muted: #fdecea;
+  --danger-muted: #fff5f3;
+  --danger-border: #f1c9c2;
+
+  /* Air level surfaces (bg / ink / dot) for levels 0-5: good .. hazardous. */
+  --lvl0-bg: #dff3e6; --lvl0-ink: #0f3d22; --lvl0-dot: #3daa63;
+  --lvl1-bg: #fff1c7; --lvl1-ink: #4a3500; --lvl1-dot: #e5a800;
+  --lvl2-bg: #ffe0cc; --lvl2-ink: #5e2200; --lvl2-dot: #e8590c;
+  --lvl3-bg: #fbdad8; --lvl3-ink: #5c1210; --lvl3-dot: #d9534f;
+  --lvl4-bg: #f6ddeb; --lvl4-ink: #4f0f33; --lvl4-dot: #b23a7a;
+  --lvl5-bg: #ecd6dd; --lvl5-ink: #45081b; --lvl5-dot: #7e0023;
+  /* Bar colours for the "cleanest air" chart, same order. */
+  --bar0: #7cc796; --bar1: #f2c230; --bar2: #f08c3a; --bar3: #d9534f; --bar4: #9e3c8a; --bar5: #7e0023;
 
   /* Standard US EPA AQI colours: use ONLY for AQI indicators, always with a text label. */
   --aqi-good: #00e400;
@@ -38,48 +56,51 @@
   --aqi-very-unhealthy: #8f3f97;
   --aqi-hazardous: #7e0023;
 
-  /* Page tint that shifts subtly with air quality (set via <html data-air="...">). */
-  --air-tint: transparent;
-
-  /* Chart tokens. Series colour validated with the dataviz palette checker
-     (lightness band, chroma floor, >=3:1 vs the card surface) in both modes. */
-  --chart-series: #257de0;
-  --chart-grid: #e5eaf0;
-  --chart-axis: #c3ccd6;
+  --chart-series: #2457c5;
+  --chart-grid: #e3e7ec;
+  --chart-axis: #c9d1da;
 
   color-scheme: light;
 }
 
 .dark {
-  --background: #0e1620;
-  --foreground: #e4ebf2;
-  --card: #15202b;
-  --card-foreground: #e4ebf2;
-  --muted: #1c2834;
-  --muted-foreground: #9fb0c0;
-  --primary: #8fbbe6;
-  --primary-foreground: #0e1620;
-  --accent: #1e3247;
-  --accent-foreground: #cfe2f5;
-  --border: #283746;
-  --ring: #8fbbe6;
-  --danger: #f97066;
+  --background: #0e141b;
+  --foreground: #e6ebf0;
+  --card: #16202b;
+  --card-foreground: #e6ebf0;
+  --muted: #1d2935;
+  --muted-foreground: #9eabb8;
+  --body: #c3ccd6;
+  --segment: #1d2935;
+  --primary: #8fb0f5;
+  --primary-foreground: #0e141b;
+  --primary-soft: #1b2b4a;
+  --primary-ink: #c3d4fa;
+  --accent: #1b2b4a;
+  --accent-foreground: #c3d4fa;
+  --border: #26323f;
+  --input: #3a4757;
+  --ring: #8fb0f5;
+  --green-soft: #15301f;
+  --green-ink: #bfe8cc;
+  --danger: #ffb4a8;
   --danger-foreground: #1a0b09;
   --danger-muted: #3a1714;
+  --danger-border: #5c2a23;
 
-  --chart-series: #338ced;
-  --chart-grid: #233140;
-  --chart-axis: #3b4b5c;
+  --lvl0-bg: #15301f; --lvl0-ink: #c4edd2;
+  --lvl1-bg: #3a2f0a; --lvl1-ink: #ffe7a3;
+  --lvl2-bg: #3d2312; --lvl2-ink: #ffd2b5;
+  --lvl3-bg: #3d1716; --lvl3-ink: #ffc9c6;
+  --lvl4-bg: #3a1530; --lvl4-ink: #f6cde3;
+  --lvl5-bg: #33101b; --lvl5-ink: #f2c9d4;
+
+  --chart-series: #8fb0f5;
+  --chart-grid: #26323f;
+  --chart-axis: #3a4757;
 
   color-scheme: dark;
 }
-
-[data-air="good"] { --air-tint: color-mix(in oklab, var(--aqi-good) 7%, transparent); }
-[data-air="moderate"] { --air-tint: color-mix(in oklab, var(--aqi-moderate) 8%, transparent); }
-[data-air="usg"] { --air-tint: color-mix(in oklab, var(--aqi-usg) 7%, transparent); }
-[data-air="unhealthy"] { --air-tint: color-mix(in oklab, var(--aqi-unhealthy) 6%, transparent); }
-[data-air="very-unhealthy"] { --air-tint: color-mix(in oklab, var(--aqi-very-unhealthy) 8%, transparent); }
-[data-air="hazardous"] { --air-tint: color-mix(in oklab, var(--aqi-hazardous) 9%, transparent); }
 
 @theme inline {
   --color-background: var(--background);
@@ -88,15 +109,23 @@
   --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-body: var(--body);
+  --color-segment: var(--segment);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-green-soft: var(--green-soft);
+  --color-green-ink: var(--green-ink);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
   --color-danger-muted: var(--danger-muted);
+  --color-danger-border: var(--danger-border);
   --color-aqi-good: var(--aqi-good);
   --color-aqi-moderate: var(--aqi-moderate);
   --color-aqi-usg: var(--aqi-usg);
@@ -110,11 +139,10 @@
 }
 
 @theme {
-  /* System fonts only: zero font downloads on slow connections. Covers Devanagari,
-     Urdu (Nastaliq/Naskh), Simplified Chinese and Polish diacritics. */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari",
-    "Noto Naskh Arabic", "Noto Nastaliq Urdu", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --radius-card: 1rem;
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+    "Noto Sans Devanagari", "Noto Naskh Arabic", "Noto Nastaliq Urdu", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --radius-card: 22px;
 }
 
 /* -------------------------------------------------------------------- base -- */
@@ -127,8 +155,10 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    background-image: linear-gradient(to bottom, var(--air-tint), transparent 28rem);
-    background-repeat: no-repeat;
+  }
+
+  a {
+    color: inherit;
   }
 
   /* Visible, consistent keyboard focus everywhere. */
@@ -160,46 +190,108 @@
 /* -------------------------------------------------------------- components -- */
 
 @layer components {
-  /* One container width for header, content and footer so their edges line up.
-     Long-form text sets its own max width (max-w-xl / max-w-2xl) for readability. */
+  /* Content column next to the left menu (web) or under the top bar (phone). */
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+    @apply mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-10;
   }
 
   .card {
-    @apply rounded-[var(--radius-card)] border border-border bg-card text-card-foreground shadow-sm;
+    @apply rounded-[var(--radius-card)] border border-border bg-card text-card-foreground;
   }
 
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4
-      text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4
+      text-[15px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
     @apply bg-primary text-primary-foreground hover:bg-primary/90;
   }
   .btn-secondary {
-    @apply border border-border bg-card text-foreground hover:bg-muted;
+    @apply border-[1.5px] border-input bg-card text-foreground hover:bg-muted;
+  }
+  .btn-soft {
+    @apply bg-primary-soft text-primary-ink hover:bg-primary-soft/80;
   }
   .btn-ghost {
     @apply text-foreground hover:bg-muted;
   }
   .btn-danger {
-    @apply bg-danger text-danger-foreground hover:bg-danger/90;
+    @apply border-[1.5px] border-danger-border bg-danger-muted text-danger hover:bg-danger-muted/70;
   }
   .btn-icon {
     @apply min-w-11 px-0;
   }
 
-  .badge {
-    @apply inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2.5 py-0.5
-      text-xs font-medium text-muted-foreground;
+  /* A choice that toggles: aria-pressed="true" fills it with the primary colour. */
+  .choice {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px]
+      border-input bg-card px-4 text-[15px] font-medium text-foreground transition-colors hover:bg-muted;
+  }
+  .choice[aria-pressed="true"],
+  .choice[aria-selected="true"] {
+    @apply border-primary bg-primary text-primary-foreground hover:bg-primary/90;
   }
 
-  .nav-link {
-    @apply inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm
-      font-medium text-muted-foreground hover:bg-muted hover:text-foreground;
+  /* Segmented control (Today / Tomorrow, Free / Low cost / Investment). */
+  .segmented {
+    @apply inline-grid auto-cols-fr grid-flow-col gap-1 rounded-[14px] bg-segment p-1;
   }
-  .nav-link[aria-current="page"] {
-    @apply bg-accent text-accent-foreground;
+  .segmented > * {
+    @apply min-h-11 rounded-[10px] px-4 text-[15px] font-semibold text-foreground;
   }
+  .segmented > [aria-pressed="true"],
+  .segmented > [aria-selected="true"],
+  .segmented > [aria-current="page"] {
+    @apply bg-card shadow-sm;
+  }
+
+  /* Round "mark as done" toggle; the tick shows only when pressed. */
+  .check-btn {
+    @apply grid size-11 shrink-0 place-items-center rounded-full border-2 border-input bg-card
+      text-primary-foreground transition-colors hover:border-primary;
+  }
+  .check-btn > svg { visibility: hidden; }
+  .check-btn[aria-pressed="true"] {
+    @apply border-primary bg-primary;
+  }
+  .check-btn[aria-pressed="true"] > svg { visibility: visible; }
+  .done-toggle[aria-pressed="true"] {
+    @apply border-primary bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 self-start rounded-full bg-primary-soft px-2.5 py-1 text-[13px]
+      font-semibold text-primary-ink;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[13px] font-semibold
+      text-body;
+  }
+
+  /* Left menu links. */
+  .side-link {
+    @apply flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-body
+      transition-colors hover:bg-muted;
+  }
+  .side-link[aria-current="page"] {
+    @apply bg-primary-soft font-bold text-primary-ink;
+  }
+
+  /* Air level surfaces: <div class="lvl lvl-3"> uses --lvl3-*. */
+  .lvl { background: var(--lvl-bg); color: var(--lvl-ink); }
+  .lvl-0 { --lvl-bg: var(--lvl0-bg); --lvl-ink: var(--lvl0-ink); --lvl-dot: var(--lvl0-dot); }
+  .lvl-1 { --lvl-bg: var(--lvl1-bg); --lvl-ink: var(--lvl1-ink); --lvl-dot: var(--lvl1-dot); }
+  .lvl-2 { --lvl-bg: var(--lvl2-bg); --lvl-ink: var(--lvl2-ink); --lvl-dot: var(--lvl2-dot); }
+  .lvl-3 { --lvl-bg: var(--lvl3-bg); --lvl-ink: var(--lvl3-ink); --lvl-dot: var(--lvl3-dot); }
+  .lvl-4 { --lvl-bg: var(--lvl4-bg); --lvl-ink: var(--lvl4-ink); --lvl-dot: var(--lvl4-dot); }
+  .lvl-5 { --lvl-bg: var(--lvl5-bg); --lvl-ink: var(--lvl5-ink); --lvl-dot: var(--lvl5-dot); }
+  .lvl-unknown { --lvl-bg: var(--muted); --lvl-ink: var(--foreground); --lvl-dot: var(--muted-foreground); }
+  .lvl-dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 9999px;
+    background: var(--lvl-dot); border: 1.5px solid var(--lvl-ink);
+  }
+  .bar-0 { background: var(--bar0); } .bar-1 { background: var(--bar1); }
+  .bar-2 { background: var(--bar2); } .bar-3 { background: var(--bar3); }
+  .bar-4 { background: var(--bar4); } .bar-5 { background: var(--bar5); }
+  .bar-none { background: var(--input); }
 }

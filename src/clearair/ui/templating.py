@@ -1,5 +1,6 @@
 """Jinja2 setup: per-request locale, translator, navigation and cache-busted static URLs."""
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -7,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.requests import Request
 
 from clearair import __version__
+from clearair import location as loc
 from clearair.air.aqi_convert import CATEGORIES, Scale
 from clearair.config import get_settings
 from clearair.i18n import LOCALES, is_available, resolve_locale, translator
@@ -46,6 +48,33 @@ AQI_LEVEL_ICON = ("smile", "meh", "circle-alert", "frown", "triangle-alert", "oc
 AQI_LEVEL_AIR = ("good", "moderate", "usg", "unhealthy", "very-unhealthy", "hazardous")
 
 
+# Which chat starter questions the "Ask ClearAir" dock shows on each page (chat.page_starters.*).
+SECTION_OF = {
+    "/dashboard": "dashboard",
+    "/plan": "plan",
+    "/indoor": "indoor",
+    "/alternatives": "alternatives",
+    "/impact": "impact",
+    "/community": "community",
+    "/settings": "settings",
+    "/onboarding": "settings",
+}
+
+
+_CODE = re.compile(r"^[a-z]+(?:_[a-z]+)*$")
+
+
+def plain(text: str, t: Any) -> str:
+    """Show a code the AI may echo (e.g. "car_petrol", "lpg") as its plain label."""
+    if not _CODE.match(text):
+        return text
+    for group in ("commute", "heating", "cooking"):
+        key = f"options.{group}.{text}"
+        if (label := t(key)) != key:
+            return str(label)
+    return text.replace("_", " ").capitalize()
+
+
 def _request_context(request: Request) -> dict[str, Any]:
     settings = get_settings()
     locale = resolve_locale(request)
@@ -57,11 +86,13 @@ def _request_context(request: Request) -> dict[str, Any]:
         "available_locales": [loc for code, loc in LOCALES.items() if is_available(code)],
         "nav": nav_pages(settings),
         "current_path": request.url.path,
+        "saved_place": loc.from_cookie(request),
         "settings": settings,
     }
 
 
 templates = Jinja2Templates(directory=TEMPLATES_DIR, context_processors=[_request_context])
+templates.env.filters["plain"] = plain
 templates.env.globals.update(
     icon=icon,
     static_url=static_url,
@@ -70,4 +101,5 @@ templates.env.globals.update(
     aqi_icon=AQI_LEVEL_ICON,
     aqi_air=AQI_LEVEL_AIR,
     us_categories=CATEGORIES[Scale.US],
+    section_of=SECTION_OF,
 )

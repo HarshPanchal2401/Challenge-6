@@ -171,7 +171,8 @@ def test_dashboard_renders_hero_chart_and_windows(client: TestClient) -> None:
     assert "PM2.5 over the next 48 hours" in html
     assert "data-chart-plot" in html and "/static/js/chart.js" in html
     assert html.count('<tr class="border-t') == 48  # table view: one row per hour
-    assert "Best time to be outdoors" in html
+    assert "Cleanest air today" in html and html.count("bar-") >= 18  # next 18 hours
+    assert "Go outside?" in html and "Open windows?" in html and "Wear a mask?" in html
     assert "European AQI" in html and "India NAQI" in html
     assert "Forecast updated" in html
 
