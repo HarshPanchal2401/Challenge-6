@@ -46,7 +46,7 @@
   "footer": {
     "disclaimer_title": "Health disclaimer",
     "disclaimer": "ClearAir gives general information about air pollution, not medical advice. It cannot diagnose or treat any condition. Talk to a doctor about health concerns, especially for children, older adults, pregnancy, or heart and lung conditions.",
-    "privacy": "Your household profile stays on this device. When we ask the AI for suggestions, we send only health-condition flags and household counts, never names.",
+    "privacy": "Your household profile stays on this device. When we ask the AI for help, we send your city, the live air data, health-condition flags and household counts (and your chat question), never names.",
     "data": "Air quality and weather data:",
     "data_source": "Open-Meteo",
     "data_license": "(CC BY 4.0), using the Copernicus Atmosphere Monitoring Service (CAMS) forecast.",
@@ -103,7 +103,7 @@
     },
     "chat": {
       "title": "Ask ClearAir",
-      "description": "Ask a quick question about today's air. Answers use your local forecast."
+      "description": "Chat about today's air. Answers use the live forecast for your city."
     },
     "community": {
       "title": "Community",
@@ -769,23 +769,31 @@
   },
   "chat": {
     "now": "Right now the air is {category} (US AQI {aqi}).",
-    "default": "I can help with masks, children's play, opening windows and the best time to go out. Tap a question below.",
+    "default": "In basic mode I can answer about masks, children playing outside, opening windows, purifiers and the best time to go out.",
     "purifier": "A HEPA air purifier in the room where you spend most time helps most. Keep doors closed and run it on a medium setting. The Home air tab has sizing tips.",
     "outdoor_best": "The cleanest time to be outside is {day}, {range}.",
     "outdoor_none": "There is no clearly clean window in the next 2 days, so keep time outside short.",
-    "placeholder": "Type a question, e.g. Can I go for a run?",
+    "placeholder": "Ask about the air or your health",
     "send": "Ask",
     "you": "You",
     "assistant": "ClearAir",
     "thinking": "Thinking...",
-    "privacy": "Please don't type names or personal details. Questions are sent to an AI service to answer.",
+    "privacy": "Please don't type names or personal details. Your questions and the live air data are sent to an AI service to answer.",
     "starters_title": "Try asking",
     "starters": {
       "kids": "Can my kids play outside today?",
       "mask": "Do I need a mask?",
       "windows": "Should I open the windows?",
       "outdoors": "When is the best time to go out?"
-    }
+    },
+    "trend_worse": "It is expected to get worse over the next hours: smoke particles may reach about {pm} µg/m³ around {at}.",
+    "trend_better": "It should get better: smoke particles may drop to about {pm} µg/m³ around {at}.",
+    "trend_steady": "Smoke particles are about {pm} µg/m³ and should stay similar for the next few hours.",
+    "cut_off": "(The answer was cut off. Please ask again.)",
+    "basic_mode": "Basic mode: the AI is not connected, so answers come from built-in rules using your live forecast. Add a free Groq key to get full conversational answers.",
+    "greeting": "Hi! I'm ClearAir. I can see the live air forecast for {place}. Ask me anything about staying healthy in the smog, cleaner air at home, or cutting pollution.",
+    "new_chat": "New chat",
+    "error": "Something went wrong. Please try again."
   },
   "tracker": {
     "total_title": "What you've done so far",

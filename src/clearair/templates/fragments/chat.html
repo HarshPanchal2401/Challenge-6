@@ -1,7 +1,0 @@
-<article class="flex gap-3" aria-label="{{ t('chat.assistant') }}">
-  <span class="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground" aria-hidden="true">{{ icon('wind', 'size-4') }}</span>
-  <div class="min-w-0 flex-1">
-    <p class="leading-relaxed">{{ out.answer }}</p>
-    {% if result.busy %}<p class="mt-1 text-sm text-muted-foreground">{{ t('ai.busy') }}</p>{% endif %}
-  </div>
-</article>

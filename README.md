@@ -44,14 +44,14 @@ ClearAir runs entirely on free tiers: [Groq](https://console.groq.com) (LLM), [O
 
 ```bash
 uv sync                      # create .venv and install everything
-cp .env.example .env         # MOCK_AI=true by default
+cp .env.example .env         # then paste your GROQ_API_KEY (optional)
 uv run clearair-dev          # http://127.0.0.1:8000
 ```
 
 ### Run with real AI (Groq free tier)
 
 1. Create a free API key at <https://console.groq.com/keys>.
-2. In `.env`, set `GROQ_API_KEY=...` and `MOCK_AI=false`.
+2. In `.env`, set `GROQ_API_KEY=...` (`MOCK_AI=false` is already set), then restart the server.
 3. Check <https://console.groq.com/docs/models> and update `GROQ_MODEL_MAIN` / `GROQ_MODEL_FAST`
    if the defaults have been retired.
 
@@ -99,7 +99,8 @@ See [`.env.example`](.env.example). All variables are optional for local develop
 | `GROQ_API_KEY` | Groq API key (server-side only, never sent to the browser) |
 | `GROQ_MODEL_MAIN` | Large, tool-capable model for plans, hacks, alternatives and chat |
 | `GROQ_MODEL_FAST` | Small model for headlines and short explanations |
-| `MOCK_AI` | `true` uses fixture responses with no API calls |
+| `MOCK_AI` | `true` never calls the AI (basic rule-based answers) |
+| `GROQ_REASONING_EFFORT` | `low` for reasoning models such as gpt-oss (faster replies); leave empty for others |
 | `OPENAQ_API_KEY` | Optional: nearby ground-station readings |
 | `UPSTASH_REDIS_REST_URL` / `_TOKEN` | Optional: shared cache in deployment |
 | `FEATURE_COMMUNITY` | Enables the `/community` section (phase 2) |
@@ -201,7 +202,7 @@ and alternatives from these, in the same schemas the LLM will use.
 |---|---|
 | **Today** | Live air quality, forecast chart, best times, and three shortcuts |
 | **My plan** | Hour-by-hour steps, plus tabs for *Home air* fixes and *Greener swaps*. Works without any setup; personalising takes 5 quick questions |
-| **Ask ClearAir** | Short answers to questions like "Can my kids play outside?" (AI when configured, rule-based otherwise) |
+| **Ask ClearAir** | A multi-turn chatbot that streams answers grounded in the live forecast for your city (current pollutants, next 48 h, best times, your household's impact estimates). Without a key it runs in a clearly labelled basic mode |
 | **My impact** | Tick "I did this today" on actions; totals (carbon and smoke particles avoided) come from the impact engine. The log stays on your device |
 | **Settings** | Edit your household, change location, clear all local data |
 
@@ -215,15 +216,20 @@ and alternatives from these, in the same schemas the LLM will use.
    and may only *reference* impact estimates by id; unknown ids are dropped.
 4. Failure chain: 429 -> retry once -> other model -> rule-based planner (with an "AI suggestions are
    busy" banner). Invalid JSON/schema -> retry once with the error appended -> rule-based planner.
-5. Results are cached for an hour per (profile flags, day, AQI bucket), and each client IP is limited
+5. **Chat** (`POST /fragments/chat`) is different: it sends the last 12 turns of the conversation
+   plus a LIVE DATA block (city, current pollutants, a 48-hour PM2.5 outlook, best times, health
+   guidance for the current band, impact estimates) as the system prompt, and streams plain text.
+   The model is told to use only those numbers. Failure chain: main model -> fast model -> rules.
+   Replies are rendered with `textContent`; the conversation lives in the tab's `sessionStorage`.
+6. Results are cached for an hour per (profile flags, day, AQI bucket), and each client IP is limited
    to 20 AI requests per 10 minutes.
 
 Groq's Llama 3.x models were deprecated for the free tier in 2026, so `.env.example` points at
 `openai/gpt-oss-120b` and `openai/gpt-oss-20b`. Model names live only in `.env`. ClearAir asks for
 JSON mode and validates with Pydantic, so any chat model that can return JSON works.
 
-**Mock mode:** with `MOCK_AI=true` (the default) or no key, no AI calls are made and the rule-based
-planner answers, so the whole app is usable offline. Tests use `MockProvider` and scripted fakes.
+**Basic mode:** with `MOCK_AI=true` or no key, no AI calls are made and the rule-based
+planner answers (still from the live forecast), so the whole app is usable offline. Tests use `MockProvider` and scripted fakes.
 
 ## Deployment (Vercel free tier)
 

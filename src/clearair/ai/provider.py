@@ -4,10 +4,16 @@ To swap Groq for another provider (OpenRouter, Gemini, Claude...), implement `LL
 and return it from `ai.service.provider_for`. Nothing else changes.
 """
 
-from typing import Literal, Protocol
+from collections.abc import AsyncIterator
+from typing import Literal, Protocol, TypedDict
 
 Tier = Literal["main", "fast"]
 Kind = Literal["plan", "hacks", "alternatives", "chat"]
+
+
+class Message(TypedDict):
+    role: Literal["system", "user", "assistant"]
+    content: str
 
 
 class ProviderError(Exception):
@@ -27,4 +33,8 @@ class LLMProvider(Protocol):
 
     async def complete_json(self, *, kind: Kind, tier: Tier, system: str, user: str) -> str:
         """Return the model's reply: a JSON object as text."""
+        ...
+
+    def stream_text(self, *, tier: Tier, messages: list[Message]) -> AsyncIterator[str]:
+        """Stream a plain-text conversational reply, chunk by chunk."""
         ...

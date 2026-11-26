@@ -65,6 +65,12 @@ def test_happy_path_location_onboarding_plan(base_url: str) -> None:
             page.goto(f"{base_url}/chat")
             page.click("[data-starter]")
             page.wait_for_selector("text=Right now the air is", timeout=15000)
+            page.fill("#q", "And for a run later?")
+            page.press("#q", "Enter")
+            page.wait_for_function(
+                "document.querySelectorAll('[data-chat-log] [data-text]').length >= 2"
+                " && !document.querySelector('[data-chat-log]').ariaBusy?.startsWith('t')"
+            )
 
             # My impact: tick an action and see the total appear.
             page.goto(f"{base_url}/impact")

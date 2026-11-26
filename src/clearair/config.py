@@ -11,12 +11,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True
+    )
 
     # --- AI (Groq free tier) -------------------------------------------------
     groq_api_key: SecretStr | None = None
     groq_model_main: str | None = None
     groq_model_fast: str | None = None
+    # Only for reasoning models (e.g. gpt-oss): "low" keeps answers fast on the free tier.
+    groq_reasoning_effort: str | None = None
     mock_ai: bool = True
 
     # --- Optional data / infra ----------------------------------------------

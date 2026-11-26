@@ -196,7 +196,14 @@ def _needs_place(key: str, template: str, extra: dict[str, Any] | None = None) -
                 request, "pages/location.html", {"query": "", "results": None, "next": page.path}
             )
         return templates.TemplateResponse(
-            request, template, {"page": page, "place": place, **(extra or {})}
+            request,
+            template,
+            {
+                "page": page,
+                "place": place,
+                "ai_on": getattr(request.app.state, "provider", None) is not None,
+                **(extra or {}),
+            },
         )
 
     router.add_api_route(page.path, view, methods=["GET"], name=key)

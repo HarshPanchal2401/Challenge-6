@@ -1,8 +1,9 @@
 """Fixture provider for tests and demos (no network)."""
 
 import json
+from collections.abc import AsyncIterator
 
-from clearair.ai.provider import Kind, Tier
+from clearair.ai.provider import Kind, Message, Tier
 
 # Fixture replies for MOCK_AI=true. They include one unknown impactRef on purpose, so the
 # "drop references the server didn't compute" path is exercised in development too.
@@ -55,3 +56,8 @@ class MockProvider:
 
     async def complete_json(self, *, kind: Kind, tier: Tier, system: str, user: str) -> str:
         return json.dumps(_MOCK[kind])
+
+    async def stream_text(self, *, tier: Tier, messages: list[Message]) -> AsyncIterator[str]:
+        last = messages[-1]["content"] if messages else ""
+        for word in f"[mock] You asked: {last}".split(" "):
+            yield word + " "
