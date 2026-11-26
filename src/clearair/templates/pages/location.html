@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import page_header %}
+
+{% block title %}{{ t('location.title') }} · {{ t('app.name') }}{% endblock %}
+{% block head %}<script src="{{ static_url('js/location.js') }}" defer></script>{% endblock %}
+
+{% block content %}
+<div class="container-page max-w-xl">
+  {{ page_header(t('location.title'), t('location.description')) }}
+  <div class="card p-5 sm:p-6">
+    {% include "partials/location_picker.html" %}
+  </div>
+</div>
+{% endblock %}

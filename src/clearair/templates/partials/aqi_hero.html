@@ -1,0 +1,54 @@
+{# Hero AQI card. Expects: summary, place, t, fmt. #}
+{% from "components/aqi.html" import aqi_label, scale_meter, headline %}
+{% set cur = summary.current %}
+{% set tz = summary.timezone %}
+<section class="card overflow-hidden" aria-labelledby="hero-title">
+  <div class="h-1.5 {{ aqi_bg[cur.us.level] }}" aria-hidden="true"></div>
+  <div class="grid gap-6 p-5 sm:p-6 md:grid-cols-[minmax(0,15rem)_1fr]">
+    <div class="flex flex-col gap-3">
+      <h2 id="hero-title" class="text-sm font-semibold text-muted-foreground">{{ t('hero.label') }} · {{ t('aqi.scale.us') }}</h2>
+      <p class="text-6xl font-bold leading-none tracking-tight">{{ cur.us.display }}</p>
+      <p class="text-lg font-semibold">{{ aqi_label(cur.us, t, 'size-5') }}</p>
+      {{ scale_meter(cur.us.level, t) }}
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <p class="text-pretty text-xl font-semibold leading-snug" data-testid="headline">{{ headline(summary, t, fmt) }}</p>
+      <p class="text-muted-foreground">{{ t('hero.dominant', pollutant=t('pollutant.' ~ cur.dominant)) }}</p>
+
+      <dl class="grid grid-cols-3 gap-3 text-sm">
+        <div class="rounded-xl bg-muted p-3">
+          <dt class="text-muted-foreground">{{ t('hero.pm25_now') }}</dt>
+          <dd class="mt-1 font-semibold">{% if cur.pm2_5 is not none %}{{ fmt.number(cur.pm2_5) }} <span class="font-normal text-muted-foreground">{{ t('hero.unit_ugm3') }}</span>{% else %}–{% endif %}</dd>
+        </div>
+        <div class="rounded-xl bg-muted p-3">
+          <dt class="text-muted-foreground">{{ t('hero.wind') }}</dt>
+          <dd class="mt-1 font-semibold">{% if cur.wind_speed_ms is not none %}{{ fmt.number(cur.wind_speed_ms * 3.6) }} <span class="font-normal text-muted-foreground">{{ t('hero.unit_kmh') }}</span>{% else %}–{% endif %}</dd>
+        </div>
+        <div class="rounded-xl bg-muted p-3">
+          <dt class="text-muted-foreground">{{ t('hero.temperature') }}</dt>
+          <dd class="mt-1 font-semibold">{% if cur.temperature_c is not none %}{{ fmt.number(cur.temperature_c) }}°C{% else %}–{% endif %}</dd>
+        </div>
+      </dl>
+      <p class="text-sm text-muted-foreground">{{ t('hero.who_guideline') }}</p>
+
+      {% if cur.eu or cur.naqi %}
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <span class="text-muted-foreground">{{ t('hero.other_scales') }}:</span>
+        {% for reading in [cur.eu, cur.naqi] if reading %}
+        <span class="inline-flex items-center gap-1.5"><span class="font-semibold">{{ t('aqi.scale.' ~ reading.scale) }} {{ reading.display }}</span> {{ aqi_label(reading, t) }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="border-t border-border bg-muted/40 px-5 py-3 text-xs leading-relaxed text-muted-foreground sm:px-6">
+    {% if summary.stale %}
+    <p class="mb-1 font-semibold text-foreground" role="status">{{ t('hero.stale', time=fmt.time(summary.fetched_at, tz)) }}</p>
+    {% else %}
+    <p>{{ t('hero.updated', time=fmt.time(summary.fetched_at, tz)) }}</p>
+    {% endif %}
+    <p>{{ t('hero.method') }}</p>
+  </div>
+</section>

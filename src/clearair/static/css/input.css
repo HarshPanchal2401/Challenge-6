@@ -41,6 +41,12 @@
   /* Page tint that shifts subtly with air quality (set via <html data-air="...">). */
   --air-tint: transparent;
 
+  /* Chart tokens. Series colour validated with the dataviz palette checker
+     (lightness band, chroma floor, >=3:1 vs the card surface) in both modes. */
+  --chart-series: #257de0;
+  --chart-grid: #e5eaf0;
+  --chart-axis: #c3ccd6;
+
   color-scheme: light;
 }
 
@@ -60,6 +66,10 @@
   --danger: #f97066;
   --danger-foreground: #1a0b09;
   --danger-muted: #3a1714;
+
+  --chart-series: #338ced;
+  --chart-grid: #233140;
+  --chart-axis: #3b4b5c;
 
   color-scheme: dark;
 }
@@ -93,6 +103,10 @@
   --color-aqi-unhealthy: var(--aqi-unhealthy);
   --color-aqi-very-unhealthy: var(--aqi-very-unhealthy);
   --color-aqi-hazardous: var(--aqi-hazardous);
+  --color-chart-series: var(--chart-series);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+  --color-chart-window: color-mix(in oklab, var(--chart-series) 10%, transparent);
 }
 
 @theme {

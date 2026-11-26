@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "components/aqi.html" import air_error %}
+
+{% block title %}{{ t('pages.dashboard.title') }} · {{ place.label }} · {{ t('app.name') }}{% endblock %}
+{% block air_band %}{{ aqi_air[summary.current.us.level] if summary else 'unknown' }}{% endblock %}
+{% block head %}{% if chart %}<script src="{{ static_url('js/chart.js') }}" defer></script>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-page flex flex-col gap-5 pb-8">
+  <header class="flex flex-wrap items-end justify-between gap-3 pt-8 sm:pt-10">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ t('pages.dashboard.title') }}</h1>
+      <p class="mt-1 flex items-center gap-1.5 text-muted-foreground">{{ icon('map-pin', 'size-4') }} {{ place.label }}</p>
+    </div>
+    <a href="/location?next=/dashboard" class="btn btn-secondary">{{ t('location.change') }}</a>
+  </header>
+
+  {% if summary %}
+    {% include "partials/aqi_hero.html" %}
+    {% if chart %}{% include "partials/pm_chart.html" %}{% endif %}
+    {% include "partials/best_windows.html" %}
+  {% else %}
+    {{ air_error(error, t, '/dashboard') }}
+  {% endif %}
+</div>
+{% endblock %}

@@ -77,6 +77,18 @@ uv run mypy
 uv run pytest --cov
 ```
 
+Tests never touch the network. Open-Meteo responses for Delhi and Kraków are recorded in
+`tests/fixtures/openmeteo/` and served by a fake transport (`tests/fakes.py`). For browser
+tests, run `uv run playwright install chromium` once.
+
+### API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/air-quality?lat=&lon=` | Current US/EU/India indices, dominant pollutant, headline, best windows, 48-hour chart series |
+| `GET /api/geocode?q=&lang=` | City search results (Open-Meteo geocoding, cached for a week) |
+| `GET /api/health` | Version and AI mode |
+
 ## Environment variables
 
 See [`.env.example`](.env.example). All variables are optional for local development.
@@ -106,12 +118,49 @@ src/clearair/
   messages/            i18n catalogs (en.json, ...)
   i18n/                catalog loader, locale resolution, RTL support
   ai/                  LLM provider abstraction, Groq + mock, prompts, schemas, fallback   (Phase 5)
-  air/                 Open-Meteo clients, AQI conversion, best windows                    (Phase 2)
+  air/                 Open-Meteo clients, AQI conversion, best windows, summary, service
+  cache.py             in-memory LRU / Upstash Redis, stale-while-error fetching
+  location.py          saved-location cookie (rounded), Vercel IP suggestion, redirect safety
   impact/              deterministic impact engine with cited factors                      (Phase 3)
   health/              AQI bands and sensitive-group guidance                              (Phase 3)
   storage/             persistence interfaces (local-first; Supabase-ready)                (Phase 4)
 tests/
 ```
+
+## Air-quality data and AQI method
+
+Data comes from Open-Meteo (CAMS air-quality forecast plus a weather forecast), fetched
+server-side and cached for 30 minutes per 0.1° grid cell (about 11 km). If a refresh fails, the
+last forecast (up to 6 hours old) is shown with a notice instead of an error.
+
+| Index | How ClearAir computes it | Source |
+|---|---|---|
+| **US AQI** (headline number) | PM2.5 and PM10 use the EPA **NowCast** (12-hour weighted average) with the **2024 PM breakpoints**. Gases use Open-Meteo's sub-indices. The overall value is the highest sub-index, and that pollutant is "dominant". | EPA *Technical Assistance Document for the Reporting of Daily Air Quality* (Table 6, Equation 1, NowCast); EPA PM AQI fact sheet (Feb 2024) |
+| **European AQI** | Open-Meteo's `european_aqi` (EEA bands revised in 2024, hourly concentrations). Our own converter reproduces it exactly and is used as the fallback. | [Open-Meteo air-quality docs](https://open-meteo.com/en/docs/air-quality-api) |
+| **India NAQI** | PM-based: 24-hour PM2.5 and PM10 means (at least 16 hours of data). Above the top published breakpoint it is shown as "401+", because CPCB publishes no upper bound. | CPCB (2014) via the Government of India IES Arthapedia "National Air Quality Index" |
+
+The converters in `clearair/air/aqi_convert.py` are tested against EPA's and CPCB's worked
+examples, every category boundary, and Open-Meteo's own index values. Two cross-checks run over
+every hour of the recorded Delhi and Kraków forecasts: the European AQI matches exactly, and the
+US 24-hour PM2.5 sub-index matches within ±1.
+
+**Best windows** (`clearair/air/best_windows.py`):
+- **Outdoors:** the 2-hour daytime block with the lowest PM2.5 for each day.
+- **Airing out:** suggested only when outdoor PM2.5 is at least 20% below the estimated indoor
+  level of a closed home (infiltration factor 0.6, cited in `clearair/impact/factors.py`) and there
+  is at least a light breeze.
+
+Thresholds marked "heuristic" in the code only choose wording and timing; they never produce a
+number shown to users.
+
+**Location privacy:** the chosen location is rounded to 0.1° and stored in a first-party,
+HttpOnly cookie. On Vercel, the landing page can *suggest* a city from Vercel's IP-geolocation
+headers, but nothing is saved until the user confirms it.
+
+> **Open-Meteo terms:** the free API is for **non-commercial use**, with a daily call limit
+> (see [open-meteo.com/en/terms](https://open-meteo.com/en/terms) for current figures), and
+> requires attribution to Open-Meteo and CAMS, which is shown in the footer. A commercial deployment
+> needs an Open-Meteo API subscription.
 
 ## Deployment (Vercel free tier)
 

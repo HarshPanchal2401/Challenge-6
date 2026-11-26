@@ -1,0 +1,88 @@
+{# 48-hour PM2.5 chart. Expects: chart (ui.charts.PmChart), t. Marks in SVG, text in HTML. #}
+<figure class="card p-5 sm:p-6" aria-labelledby="chart-title" data-pm-chart>
+  <figcaption>
+    <h2 id="chart-title" class="text-lg font-semibold">{{ t('chart.title') }}</h2>
+    <p class="mt-1 text-sm text-muted-foreground">{{ t('chart.subtitle') }}</p>
+  </figcaption>
+
+  {# Time flows left to right in every locale, including RTL ones. #}
+  <div dir="ltr" class="mt-6 ps-9">
+    {# Window labels sit in their own row above the plot so they never collide with the line. #}
+    <div class="relative h-5 text-[11px] font-medium text-muted-foreground" aria-hidden="true">
+      {% for s in chart.shades %}
+      <span class="absolute top-0 whitespace-nowrap" style="left: {{ '%.2f' % s.left_pct }}%">{{ s.label }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="relative h-56 sm:h-64" tabindex="0" role="group" data-chart-plot
+         aria-label="{{ t('chart.aria', now=chart.now_label, peak=chart.peak_label or chart.now_label) }} {{ t('chart.keyboard_hint') }}"
+         data-points="{{ chart.points_json }}">
+      {% for s in chart.shades %}
+      <div class="absolute inset-y-0 bg-chart-window" style="left: {{ '%.2f' % s.left_pct }}%; width: {{ '%.2f' % s.width_pct }}%" aria-hidden="true"></div>
+      {% endfor %}
+
+      <svg class="absolute inset-0 size-full overflow-visible" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+        {% for tick in chart.x_ticks if tick.is_day %}
+        <line x1="{{ tick.left_pct * 10 }}" x2="{{ tick.left_pct * 10 }}" y1="0" y2="300" class="stroke-chart-axis" stroke-width="1" vector-effect="non-scaling-stroke" />
+        {% endfor %}
+        {% for tick in chart.y_ticks %}
+        <line x1="0" x2="1000" y1="{{ tick.top_pct * 3 }}" y2="{{ tick.top_pct * 3 }}" class="stroke-chart-grid" stroke-width="1" vector-effect="non-scaling-stroke" />
+        {% endfor %}
+        <line x1="0" x2="1000" y1="300" y2="300" class="stroke-chart-axis" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <path d="{{ chart.area_d }}" class="fill-chart-series" fill-opacity="0.1" />
+        <path d="{{ chart.line_d }}" fill="none" class="stroke-chart-series" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      </svg>
+
+      {# Y axis: category boundaries. Value in the gutter; band name (colour + text) above the line,
+         from sm up only. On phones the tooltip and table carry each hour's category instead. #}
+      {% for tick in chart.y_ticks %}
+      {% if tick.show_value %}
+      <span class="absolute -start-9 w-8 -translate-y-1/2 text-end text-[11px] tabular-nums text-muted-foreground" style="top: {{ '%.2f' % tick.top_pct }}%" aria-hidden="true">{{ tick.value_label }}</span>
+      {% endif %}
+      <span class="absolute end-0 hidden -translate-y-full pb-0.5 text-[11px] text-muted-foreground sm:block" style="top: {{ '%.2f' % tick.top_pct }}%" aria-hidden="true">
+        <span class="inline-flex items-center gap-1 rounded bg-card/85 px-1"><span class="size-2 rounded-full {{ aqi_bg[tick.level] }}"></span>{{ t('aqi.us.' ~ tick.category_key) }}</span>
+      </span>
+      {% endfor %}
+      <span class="absolute -start-9 bottom-0 w-8 translate-y-1/2 text-end text-[11px] tabular-nums text-muted-foreground" aria-hidden="true">0</span>
+
+      {# Direct labels: now and (if notable) the peak. #}
+      <span class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-chart-series ring-2 ring-card" style="left: {{ '%.2f' % chart.now_left_pct }}%; top: {{ '%.2f' % chart.now_top_pct }}%" aria-hidden="true"></span>
+      <span class="absolute ms-2 -translate-y-full whitespace-nowrap text-xs font-semibold" style="left: {{ '%.2f' % chart.now_left_pct }}%; top: {{ '%.2f' % chart.now_top_pct }}%" aria-hidden="true">{{ t('chart.now') }} {{ chart.now_label }}</span>
+      {% if chart.peak_label %}
+      <span class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-chart-series ring-2 ring-card" style="left: {{ '%.2f' % chart.peak_left_pct }}%; top: {{ '%.2f' % chart.peak_top_pct }}%" aria-hidden="true"></span>
+      <span class="absolute -translate-x-1/2 -translate-y-[calc(100%+6px)] whitespace-nowrap text-xs font-semibold" style="left: {{ '%.2f' % chart.peak_left_pct }}%; top: {{ '%.2f' % chart.peak_top_pct }}%" aria-hidden="true">{{ t('chart.peak') }} {{ chart.peak_label }}</span>
+      {% endif %}
+
+      {# Hover / keyboard layer (filled in by chart.js; the table below carries the same values). #}
+      <div class="pointer-events-none absolute inset-y-0 w-px bg-foreground/40" data-crosshair hidden></div>
+      <div class="pointer-events-none absolute top-2 z-10 min-w-32 rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-lg" data-tooltip hidden>
+        <p class="text-sm font-semibold" data-tt-value></p>
+        <p class="text-muted-foreground" data-tt-time></p>
+        <p class="text-muted-foreground" data-tt-category></p>
+      </div>
+      <p class="sr-only" aria-live="polite" data-tt-live></p>
+    </div>
+
+    <div class="relative mt-2 h-5 text-[11px] text-muted-foreground" aria-hidden="true">
+      {% for tick in chart.x_ticks %}
+      <span class="absolute -translate-x-1/2 whitespace-nowrap {{ 'font-semibold text-foreground' if tick.is_day }} {{ 'hidden sm:inline' if tick.minor }}" style="left: {{ '%.2f' % tick.left_pct }}%">{{ tick.label }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <details class="mt-5 text-sm">
+    <summary class="inline-flex min-h-11 cursor-pointer items-center font-medium text-primary underline-offset-4 hover:underline">{{ t('chart.table') }}</summary>
+    <div class="mt-2 max-h-80 overflow-y-auto rounded-lg border border-border">
+      <table class="w-full text-start">
+        <thead class="sticky top-0 bg-muted text-muted-foreground">
+          <tr><th scope="col" class="px-3 py-2 text-start font-medium">{{ t('chart.col_time') }}</th><th scope="col" class="px-3 py-2 text-end font-medium">{{ t('chart.col_value') }}</th><th scope="col" class="px-3 py-2 text-start font-medium">{{ t('chart.col_category') }}</th></tr>
+        </thead>
+        <tbody class="tabular-nums">
+          {% for row in chart.rows %}
+          <tr class="border-t border-border"><td class="px-3 py-1.5">{{ row.time }}</td><td class="px-3 py-1.5 text-end">{{ row.value }}</td><td class="px-3 py-1.5">{{ row.category }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

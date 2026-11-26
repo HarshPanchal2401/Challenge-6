@@ -1,7 +1,9 @@
 """FastAPI application factory. Run with `uv run clearair-dev`."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -11,6 +13,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 from clearair import __version__
+from clearair.cache import build_cache
 from clearair.config import get_settings
 from clearair.routes import api, pages
 from clearair.ui.templating import STATIC_DIR, templates
@@ -34,14 +37,38 @@ class CachedStaticFiles(StaticFiles):
         return response
 
 
-def create_app() -> FastAPI:
+HTTP_TIMEOUT = httpx.Timeout(8.0, connect=4.0)
+USER_AGENT = f"ClearAir/{__version__} (air-quality assistant)"
+
+
+def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+    """Build the app. `transport` lets tests replace all outbound HTTP (httpx.MockTransport)."""
     settings = get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        async with httpx.AsyncClient(
+            transport=transport or httpx.AsyncHTTPTransport(retries=1),
+            timeout=HTTP_TIMEOUT,
+            headers={"User-Agent": USER_AGENT},
+        ) as client:
+            app.state.http = client
+            app.state.cache = build_cache(
+                client,
+                settings.upstash_redis_rest_url,
+                settings.upstash_redis_rest_token.get_secret_value()
+                if settings.upstash_redis_rest_token
+                else None,
+            )
+            yield
+
     app = FastAPI(
         title="ClearAir",
         version=__version__,
         docs_url="/api/docs" if settings.debug else None,
         redoc_url=None,
         openapi_url="/api/openapi.json" if settings.debug else None,
+        lifespan=lifespan,
     )
 
     app.add_middleware(GZipMiddleware, minimum_size=500)

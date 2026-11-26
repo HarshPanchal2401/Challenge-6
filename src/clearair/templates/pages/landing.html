@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% from "components/ui.html" import button, feature_card %}
+{% from "components/aqi.html" import aqi_label, scale_meter, headline %}
+
+{% block air_band %}{{ aqi_air[summary.current.us.level] if summary else 'unknown' }}{% endblock %}
+{% block head %}{% if not summary %}<script src="{{ static_url('js/location.js') }}" defer></script>{% endif %}{% endblock %}
 
 {% block content %}
 <section class="container-page grid items-center gap-10 py-12 sm:py-20 md:grid-cols-[3fr_2fr]">
@@ -13,20 +17,47 @@
     </div>
   </div>
 
-  {# Live AQI for the detected city is filled in by Phase 2 (air-quality data). #}
-  <aside id="live-aqi" class="card flex flex-col gap-3 p-6" aria-labelledby="live-aqi-title">
+  {# Live AQI: saved location > city suggested by the platform's IP geolocation > search. #}
+  <aside id="live-aqi" class="card flex flex-col gap-4 overflow-hidden p-6" aria-labelledby="live-aqi-title">
     <div class="flex items-center gap-2 text-muted-foreground">
       {{ icon('map-pin', 'size-4') }}
       <h2 id="live-aqi-title" class="text-sm font-semibold uppercase tracking-wide">{{ t('landing.live_title') }}</h2>
     </div>
-    <p class="leading-relaxed">{{ t('landing.live_body') }}</p>
-    {# Neutral AQI scale preview: colour is always paired with a text label. #}
-    <ol class="mt-2 grid grid-cols-6 gap-1" aria-hidden="true">
-      {# Full class names (not built from a variable) so Tailwind's scanner finds them. #}
-      {% for cls in ['bg-aqi-good', 'bg-aqi-moderate', 'bg-aqi-usg', 'bg-aqi-unhealthy', 'bg-aqi-very-unhealthy', 'bg-aqi-hazardous'] %}
-      <li class="h-2 rounded-full {{ cls }}"></li>
-      {% endfor %}
-    </ol>
+
+    {% if place and summary %}
+      {% set cur = summary.current %}
+      <p class="font-medium">{{ place.label }}</p>
+      <div class="flex items-end gap-4">
+        <p class="text-5xl font-bold leading-none tracking-tight">{{ cur.us.display }}</p>
+        <div class="pb-0.5">
+          <p class="text-xs text-muted-foreground">{{ t('aqi.scale.us') }}</p>
+          <p class="font-semibold">{{ aqi_label(cur.us, t) }}</p>
+        </div>
+      </div>
+      {{ scale_meter(cur.us.level, t) }}
+      <p class="text-pretty leading-relaxed">{{ headline(summary, t, fmt) }}</p>
+      {% if place.source == 'ip' %}
+        <p class="text-sm text-muted-foreground">{{ t('landing.live_detected', place=place.label) }}</p>
+        <div class="flex flex-wrap gap-2">
+          <form action="/location" method="post">
+            <input type="hidden" name="lat" value="{{ place.lat }}"><input type="hidden" name="lon" value="{{ place.lon }}">
+            <input type="hidden" name="name" value="{{ place.name }}"><input type="hidden" name="country" value="{{ place.country or '' }}">
+            <input type="hidden" name="source" value="ip"><input type="hidden" name="next" value="/dashboard">
+            <button type="submit" class="btn btn-primary">{{ t('landing.live_use_this') }}</button>
+          </form>
+          <a href="/location" class="btn btn-secondary">{{ t('landing.live_change') }}</a>
+        </div>
+      {% else %}
+        <a href="/dashboard" class="btn btn-secondary self-start">{{ t('landing.live_cta') }} {{ icon('arrow-right', 'size-4 rtl:-scale-x-100') }}</a>
+      {% endif %}
+    {% elif place and error %}
+      <p class="font-medium">{{ place.label }}</p>
+      <p class="text-sm leading-relaxed">{{ t('errors.air_' ~ error) }}</p>
+      <a href="/location" class="btn btn-secondary self-start">{{ t('landing.live_change') }}</a>
+    {% else %}
+      <p class="leading-relaxed">{{ t('landing.live_body') }}</p>
+      {% with query='', results=None, next='/dashboard' %}{% include "partials/location_picker.html" %}{% endwith %}
+    {% endif %}
   </aside>
 </section>
 

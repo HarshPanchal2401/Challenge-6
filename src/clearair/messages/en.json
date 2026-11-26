@@ -49,7 +49,7 @@
     "privacy": "Your household profile stays on this device. When we ask the AI for suggestions, we send only health-condition flags and household counts, never names.",
     "data": "Air quality and weather data:",
     "data_source": "Open-Meteo",
-    "data_license": "(CC BY 4.0)",
+    "data_license": "(CC BY 4.0), using the Copernicus Atmosphere Monitoring Service (CAMS) forecast.",
     "rights": "Built to help families breathe easier."
   },
   "landing": {
@@ -60,6 +60,10 @@
     "cta_secondary": "See today's air",
     "live_title": "Air quality near you",
     "live_body": "Search for your city to see live air quality and the next 48 hours.",
+    "live_detected": "Based on your connection, you seem to be near {place}.",
+    "live_use_this": "Use this location",
+    "live_change": "Choose another city",
+    "live_cta": "See the full forecast",
     "features_title": "What ClearAir does",
     "features": {
       "routine_title": "A daily plan around the smog",
@@ -117,6 +121,113 @@
   },
   "errors": {
     "not_found_title": "Page not found",
-    "not_found_body": "We couldn't find that page."
+    "not_found_body": "We couldn't find that page.",
+    "air_unavailable": "We couldn't load air-quality data right now. Please try again in a few minutes.",
+    "air_insufficient": "There isn't enough recent air-quality data for this location yet.",
+    "retry": "Try again"
+  },
+  "time": {
+    "today": "today",
+    "tomorrow": "tomorrow"
+  },
+  "aqi": {
+    "scale": {
+      "us": "US AQI",
+      "eu": "European AQI",
+      "in": "India NAQI"
+    },
+    "us": {
+      "good": "Good",
+      "moderate": "Moderate",
+      "usg": "Unhealthy for sensitive groups",
+      "unhealthy": "Unhealthy",
+      "very_unhealthy": "Very unhealthy",
+      "hazardous": "Hazardous"
+    },
+    "eu": {
+      "good": "Good",
+      "fair": "Fair",
+      "moderate": "Moderate",
+      "poor": "Poor",
+      "very_poor": "Very poor",
+      "extremely_poor": "Extremely poor"
+    },
+    "in": {
+      "good": "Good",
+      "satisfactory": "Satisfactory",
+      "moderate": "Moderately polluted",
+      "poor": "Poor",
+      "very_poor": "Very poor",
+      "severe": "Severe"
+    }
+  },
+  "pollutant": {
+    "pm2_5": "PM2.5 (fine particles)",
+    "pm10": "PM10 (coarse dust)",
+    "o3": "Ozone",
+    "no2": "Nitrogen dioxide",
+    "so2": "Sulphur dioxide",
+    "co": "Carbon monoxide"
+  },
+  "headline": {
+    "improving": "{band} now. Cleaner air expected {day}, {range}.",
+    "improving_wind": "{band} now. Cleaner air expected {day}, {range}, as the wind picks up.",
+    "worsening": "{band} now, and likely to get worse from {time} {day}.",
+    "worsening_stagnant": "{band} now, and likely to get worse from {time} {day} as the air goes still.",
+    "steady": "{band} now, and staying about the same for the next several hours."
+  },
+  "hero": {
+    "label": "Air quality now",
+    "dominant": "Main pollutant: {pollutant}",
+    "pm25_now": "PM2.5 this hour",
+    "wind": "Wind",
+    "temperature": "Temperature",
+    "unit_ugm3": "µg/m³",
+    "unit_kmh": "km/h",
+    "who_guideline": "The WHO's 24-hour guideline for PM2.5 is 15 µg/m³.",
+    "other_scales": "Other scales",
+    "updated": "Forecast updated {time}",
+    "stale": "Live data is temporarily unavailable. Showing the latest forecast we have, from {time}.",
+    "method": "US AQI uses the EPA NowCast (a weighted average of the last 12 hours). India NAQI uses 24-hour PM2.5 and PM10 averages. Data is modelled (CAMS), not from a nearby monitor.",
+    "scale_meter": "Where today sits on the US AQI scale"
+  },
+  "windows": {
+    "title": "Best times in the next two days",
+    "outdoor": "Best time to be outdoors",
+    "ventilate": "Best time to air out your home",
+    "when": "{day}, {range}",
+    "avg": "around {value} µg/m³ PM2.5 ({band})",
+    "none_outdoor": "No daytime window in the forecast yet. Check back later.",
+    "none_ventilate": "No good time to open windows in the next two days: the outside air stays too polluted or too still. Keep windows closed and air out only briefly if needed for cooking fumes.",
+    "ventilate_note": "Suggested when outside air is clearly cleaner than the air likely trapped indoors, with enough breeze to swap it."
+  },
+  "chart": {
+    "title": "PM2.5 over the next 48 hours",
+    "subtitle": "Fine particles in µg/m³. Lines mark US AQI category boundaries; shaded areas are the best times.",
+    "window_outdoor": "Outdoors",
+    "window_ventilate": "Air out",
+    "now": "Now",
+    "peak": "Peak",
+    "table": "Show hourly values",
+    "col_time": "Time",
+    "col_value": "PM2.5 (µg/m³)",
+    "col_category": "Category",
+    "aria": "Line chart of forecast PM2.5 for the next 48 hours. Now {now} µg/m³; highest {peak} µg/m³. Use the table below for every hour.",
+    "keyboard_hint": "Use the left and right arrow keys to step through the hours."
+  },
+  "location": {
+    "title": "Choose your location",
+    "description": "We'll show live air quality and the next 48 hours for your area.",
+    "search_label": "City or town",
+    "search_placeholder": "e.g. Delhi, Kraków, Lahore",
+    "search_button": "Search",
+    "use_device": "Use my location",
+    "locating": "Finding your location…",
+    "geo_denied": "We couldn't get your location. You can search for your city instead.",
+    "my_location": "My location",
+    "results_count": "{count} places found",
+    "no_results": "No places found for “{query}”. Try another spelling or a nearby city.",
+    "change": "Change",
+    "privacy": "We round your location to about 10 km and use it only to fetch the forecast. It's saved in a cookie on this device."
   }
 }

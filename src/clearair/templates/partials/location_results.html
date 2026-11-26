@@ -1,0 +1,29 @@
+{# Search results: each is a tiny POST form, so choosing a place works without JS. Expects: query, results, next, t. #}
+{% if results is not none %}
+  {% if results %}
+  <p class="mb-2 text-sm text-muted-foreground">{{ t('location.results_count', count=results|length) }}</p>
+  <ul class="flex flex-col gap-1.5">
+    {% for place in results %}
+    <li>
+      <form action="/location" method="post">
+        <input type="hidden" name="lat" value="{{ place.latitude }}">
+        <input type="hidden" name="lon" value="{{ place.longitude }}">
+        <input type="hidden" name="name" value="{{ place.name }}">
+        <input type="hidden" name="region" value="{{ place.admin1 or '' }}">
+        <input type="hidden" name="country" value="{{ place.country or '' }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-start hover:bg-muted">
+          {{ icon('map-pin', 'size-4 shrink-0 text-muted-foreground') }}
+          <span class="min-w-0">
+            <span class="block font-medium">{{ place.name }}</span>
+            <span class="block truncate text-sm text-muted-foreground">{{ [place.admin1 if place.admin1 != place.name else None, place.country]|select|join(', ') }}</span>
+          </span>
+        </button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-sm">{{ t('location.no_results', query=query) }}</p>
+  {% endif %}
+{% endif %}

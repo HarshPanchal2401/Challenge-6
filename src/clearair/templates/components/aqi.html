@@ -1,0 +1,45 @@
+{#
+  AQI components. Colour is never the only signal: every indicator pairs the standard
+  AQI colour with an icon and the category name.
+#}
+
+{% macro aqi_label(reading, t, size="size-4") -%}
+  <span class="inline-flex items-center gap-1.5">
+    <span class="size-3 shrink-0 rounded-full {{ aqi_bg[reading.level] }} ring-1 ring-black/10" aria-hidden="true"></span>
+    {{ icon(aqi_icon[reading.level], size ~ ' shrink-0') }}
+    <span>{{ t('aqi.' ~ reading.scale ~ '.' ~ reading.category) }}</span>
+  </span>
+{%- endmacro %}
+
+{% macro scale_meter(level, t) -%}
+  {# Six-step US AQI scale with the current step raised and outlined. #}
+  <div>
+    <p class="sr-only">{{ t('hero.scale_meter') }}: {{ t('aqi.us.' ~ us_categories[level]) }}</p>
+    <ol class="grid grid-cols-6 items-end gap-0.5" aria-hidden="true">
+      {% for cls in aqi_bg %}
+      <li class="{{ cls }} rounded-full {{ 'h-3 ring-2 ring-foreground ring-offset-2 ring-offset-card' if loop.index0 == level else 'h-1.5 opacity-60' }}"></li>
+      {% endfor %}
+    </ol>
+  </div>
+{%- endmacro %}
+
+{% macro headline(summary, t, fmt) -%}
+  {%- set h = summary.headline -%}
+  {%- set tz = summary.timezone -%}
+  {%- set today = fmt.local_date(summary.current.time, tz) -%}
+  {%- set band = t('aqi.us.' ~ us_categories[h.level]) -%}
+  {%- if h.kind in ('improving', 'improving_wind') -%}
+    {{ t('headline.' ~ h.kind, band=band, day=fmt.day(h.start, tz, today), range=fmt.hour_range(h.start, h.end, tz)) }}
+  {%- elif h.kind in ('worsening', 'worsening_stagnant') -%}
+    {{ t('headline.' ~ h.kind, band=band, time=fmt.hour(h.start, tz), day=fmt.day(h.start, tz, today)) }}
+  {%- else -%}
+    {{ t('headline.steady', band=band) }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro air_error(error, t, retry_href) -%}
+  <div class="card flex flex-col items-start gap-3 p-6" role="status">
+    <span class="inline-flex items-center gap-2 font-semibold">{{ icon('circle-alert') }} {{ t('errors.air_' ~ error) }}</span>
+    <a href="{{ retry_href }}" class="btn btn-secondary">{{ icon('refresh', 'size-4') }} {{ t('errors.retry') }}</a>
+  </div>
+{%- endmacro %}

@@ -8,10 +8,14 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "babel>=2.19.0",
     "fastapi>=0.165.0",
+    "httpx>=0.28.1",
     "jinja2>=3.1.6",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
+    "python-multipart>=0.0.34",
+    "tzdata>=2026.6",
     "uvicorn[standard]>=0.54.0",
 ]
 
@@ -27,8 +31,8 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "httpx>=0.28.1",
     "mypy>=2.4.1",
+    "playwright>=1.65.2",
     "pytailwindcss>=0.4.2",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
