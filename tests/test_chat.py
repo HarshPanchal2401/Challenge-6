@@ -186,3 +186,102 @@ def test_empty_env_values_mean_not_configured(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv("MOCK_AI", "false")
     assert Settings(_env_file=None).groq_api_key is None
     assert not Settings(_env_file=None).ai_enabled
+
+
+# ------------------------------------------------------------------ Gemini adapter --
+
+
+def _gemini(handler: Any) -> Any:
+    import httpx
+
+    from clearair.ai.providers import GeminiProvider
+    from clearair.ai.providers.gemini import BASE_URL
+
+    settings = Settings(
+        _env_file=None,
+        ai_provider="gemini",
+        mock_ai=False,
+        gemini_api_key="g",
+        gemini_model_main="gemini-main",
+        gemini_reasoning_effort="low",
+    )
+    client = httpx.AsyncClient(base_url=BASE_URL, transport=httpx.MockTransport(handler))
+    return GeminiProvider(settings, client)
+
+
+@pytest.mark.anyio
+async def test_gemini_json_and_stream() -> None:
+    import httpx
+
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        bodies.append(body)
+        if body.get("stream"):
+            sse = (
+                'data: {"choices":[{"delta":{"content":"Hello"}}]}\n\n'
+                'data: {"choices":[{"delta":{}}]}\n\n'
+                ": keep-alive\n\n"
+                "data: not json\n\n"
+                'data: {"choices":[{"delta":{"content":" world"}}]}\n\n'
+                "data: [DONE]\n\n"
+            )
+            return httpx.Response(200, text=sse, headers={"content-type": "text/event-stream"})
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"a":1}'}}]})
+
+    provider = _gemini(handler)
+    assert await provider.complete_json(kind="plan", tier="main", system="s", user="u") == '{"a":1}'
+    msgs: list[Message] = [{"role": "user", "content": "q"}]
+    assert [c async for c in provider.stream_text(tier="fast", messages=msgs)] == [
+        "Hello",
+        " world",
+    ]
+    assert bodies[0]["response_format"] == {"type": "json_object"}
+    assert bodies[0]["reasoning_effort"] == "low"
+    assert bodies[1]["model"] == "gemini-main"  # no fast model set: uses main
+
+
+@pytest.mark.anyio
+async def test_gemini_maps_errors() -> None:
+    import httpx
+
+    def limited(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(429, headers={"retry-after": "4"})
+
+    def broken(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(500, json={"error": "x"})
+
+    def weird(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"nope": True})
+
+    def offline(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("down", request=request)
+
+    msgs: list[Message] = [{"role": "user", "content": "q"}]
+    with pytest.raises(RateLimited) as info:
+        await _gemini(limited).complete_json(kind="plan", tier="main", system="s", user="u")
+    assert info.value.retry_after == 4
+    with pytest.raises(RateLimited):
+        [c async for c in _gemini(limited).stream_text(tier="main", messages=msgs)]
+    for handler in (broken, weird, offline):
+        with pytest.raises(ProviderError):
+            await _gemini(handler).complete_json(kind="plan", tier="main", system="s", user="u")
+    with pytest.raises(ProviderError):
+        [c async for c in _gemini(offline).stream_text(tier="main", messages=msgs)]
+
+
+def test_provider_selection() -> None:
+    from clearair.ai.providers import GeminiProvider, GroqProvider
+    from clearair.ai.service import provider_for
+
+    base: dict[str, Any] = {"_env_file": None, "mock_ai": False}
+    gemini = Settings(**base, ai_provider="gemini", gemini_api_key="g", gemini_model_main="m")
+    assert isinstance(provider_for(gemini), GeminiProvider)
+    groq = Settings(
+        **base, ai_provider="groq", groq_api_key="k", groq_model_main="a", groq_model_fast="b"
+    )
+    assert isinstance(provider_for(groq), GroqProvider)
+    assert provider_for(Settings(**base, ai_provider="gemini")) is None  # no key: basic mode
+    with pytest.raises(ProviderError):
+        GeminiProvider(Settings(**base))

@@ -790,7 +790,7 @@
     "trend_better": "It should get better: smoke particles may drop to about {pm} µg/m³ around {at}.",
     "trend_steady": "Smoke particles are about {pm} µg/m³ and should stay similar for the next few hours.",
     "cut_off": "(The answer was cut off. Please ask again.)",
-    "basic_mode": "Basic mode: the AI is not connected, so answers come from built-in rules using your live forecast. Add a free Groq key to get full conversational answers.",
+    "basic_mode": "Basic mode: the AI is not connected, so answers come from built-in rules using your live forecast. Add an AI key (Gemini or Groq) in .env to get full conversational answers.",
     "greeting": "Hi! I'm ClearAir. I can see the live air forecast for {place}. Ask me anything about staying healthy in the smog, cleaner air at home, or cutting pollution.",
     "new_chat": "New chat",
     "error": "Something went wrong. Please try again."

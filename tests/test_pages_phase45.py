@@ -126,6 +126,7 @@ def test_no_secrets_in_static_bundle() -> None:
 
     text = "".join(p.read_text(encoding="utf-8", errors="ignore") for p in STATIC_DIR.rglob("*.js"))
     assert "GROQ" not in text.upper() and "gsk_" not in text
+    assert "GEMINI_API_KEY" not in text.upper() and "AIza" not in text
 
 
 def test_create_app_builds_provider_state() -> None:

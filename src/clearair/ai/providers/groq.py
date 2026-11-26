@@ -20,7 +20,7 @@ class GroqProvider:
     name = "groq"
 
     def __init__(self, settings: Settings) -> None:
-        if not settings.ai_enabled or settings.groq_api_key is None:
+        if settings.groq_api_key is None or not settings.groq_model_main:
             raise ProviderError("Groq is not configured")
         self._models: dict[Tier, str] = {
             "main": settings.groq_model_main or "",

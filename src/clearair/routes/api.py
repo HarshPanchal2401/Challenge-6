@@ -27,13 +27,18 @@ Now = Annotated[datetime, Depends(get_now)]
 class Health(BaseModel):
     status: Literal["ok"] = "ok"
     version: str
-    ai_mode: Literal["groq", "mock"]
+    ai_mode: Literal["groq", "gemini", "mock"]
+
+
+def _ai_mode() -> Literal["groq", "gemini", "mock"]:
+    settings = get_settings()
+    return settings.ai_provider if settings.ai_enabled else "mock"
 
 
 @router.get("/health")
 async def health() -> Health:
     """Liveness check. Reports whether AI runs against Groq or the mock provider."""
-    return Health(version=__version__, ai_mode="groq" if get_settings().ai_enabled else "mock")
+    return Health(version=__version__, ai_mode=_ai_mode())
 
 
 @router.get("/geocode")

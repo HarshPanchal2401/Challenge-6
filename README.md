@@ -48,14 +48,20 @@ cp .env.example .env         # then paste your GROQ_API_KEY (optional)
 uv run clearair-dev          # http://127.0.0.1:8000
 ```
 
-### Run with real AI (Groq free tier)
+### Run with real AI (Gemini or Groq)
 
-1. Create a free API key at <https://console.groq.com/keys>.
-2. In `.env`, set `GROQ_API_KEY=...` (`MOCK_AI=false` is already set), then restart the server.
-3. Check <https://console.groq.com/docs/models> and update `GROQ_MODEL_MAIN` / `GROQ_MODEL_FAST`
-   if the defaults have been retired.
+**Gemini (default in `.env.example`):**
 
-`GET /api/health` reports `"ai_mode": "groq"` or `"mock"`.
+1. Create an API key at <https://aistudio.google.com/apikey>.
+2. In `.env`, set `GEMINI_API_KEY=...` (`AI_PROVIDER=gemini`, `MOCK_AI=false` and
+   `GEMINI_MODEL_MAIN=gemini-3.5-flash-lite` are already set), then restart the server.
+
+ClearAir calls Gemini's OpenAI-compatible endpoint with `httpx` (no extra SDK).
+
+**Groq:** set `AI_PROVIDER=groq` and `GROQ_API_KEY=...`. Check
+<https://console.groq.com/docs/models> and update `GROQ_MODEL_MAIN` / `GROQ_MODEL_FAST` if retired.
+
+`GET /api/health` reports `"ai_mode": "gemini"`, `"groq"` or `"mock"`.
 
 ### Styles
 
@@ -96,6 +102,10 @@ See [`.env.example`](.env.example). All variables are optional for local develop
 
 | Variable | Purpose |
 |---|---|
+| `AI_PROVIDER` | `gemini` or `groq` |
+| `GEMINI_API_KEY` | Gemini API key (server-side only, never sent to the browser) |
+| `GEMINI_MODEL_MAIN` / `_FAST` | Gemini models, e.g. `gemini-3.5-flash-lite` (fast is optional) |
+| `GEMINI_REASONING_EFFORT` | Thinking level, e.g. `low` for faster replies |
 | `GROQ_API_KEY` | Groq API key (server-side only, never sent to the browser) |
 | `GROQ_MODEL_MAIN` | Large, tool-capable model for plans, hacks, alternatives and chat |
 | `GROQ_MODEL_FAST` | Small model for headlines and short explanations |

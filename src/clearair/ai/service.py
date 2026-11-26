@@ -18,7 +18,7 @@ from pydantic import ValidationError
 
 from clearair.ai import fallback
 from clearair.ai.provider import Kind, LLMProvider, ProviderError, RateLimited, Tier
-from clearair.ai.providers import GroqProvider
+from clearair.ai.providers import GeminiProvider, GroqProvider
 from clearair.ai.schemas import (
     Alternatives,
     ChatReply,
@@ -92,9 +92,11 @@ class Result:
 
 
 def provider_for(settings: Settings) -> LLMProvider | None:
-    """Real Groq when configured; None means "use the rule-based planner" (MOCK_AI or no key)."""
+    """The configured AI provider; None means "use the rule-based planner" (MOCK_AI or no key)."""
     if not settings.ai_enabled:
         return None
+    if settings.ai_provider == "gemini":
+        return GeminiProvider(settings)
     return GroqProvider(settings)
 
 

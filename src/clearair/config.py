@@ -5,6 +5,7 @@ so they can be swapped without code changes when Groq's model list changes.
 """
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,7 +16,16 @@ class Settings(BaseSettings):
         env_file=".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True
     )
 
-    # --- AI (Groq free tier) -------------------------------------------------
+    # --- AI: which provider ("groq" or "gemini") -----------------------------
+    ai_provider: Literal["groq", "gemini"] = "groq"
+
+    # --- Google Gemini (OpenAI-compatible endpoint) ----------------------------
+    gemini_api_key: SecretStr | None = None
+    gemini_model_main: str | None = None
+    gemini_model_fast: str | None = None  # optional; falls back to the main model
+    gemini_reasoning_effort: str | None = None
+
+    # --- Groq ------------------------------------------------------------------
     groq_api_key: SecretStr | None = None
     groq_model_main: str | None = None
     groq_model_fast: str | None = None
@@ -36,10 +46,13 @@ class Settings(BaseSettings):
 
     @property
     def ai_enabled(self) -> bool:
-        """True when real Groq calls can be made (otherwise mock / rule-based fallback)."""
+        """True when real AI calls can be made (otherwise rule-based basic mode)."""
+        if self.mock_ai:
+            return False
+        if self.ai_provider == "gemini":
+            return self.gemini_api_key is not None and bool(self.gemini_model_main)
         return (
-            not self.mock_ai
-            and self.groq_api_key is not None
+            self.groq_api_key is not None
             and bool(self.groq_model_main)
             and bool(self.groq_model_fast)
         )
