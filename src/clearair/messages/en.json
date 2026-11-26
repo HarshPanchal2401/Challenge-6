@@ -18,8 +18,9 @@
     "impact": "My impact",
     "chat": "Ask ClearAir",
     "community": "Community",
-    "settings": "My family & settings",
-    "onboarding": "My family & settings"
+    "settings": "Settings",
+    "onboarding": "My family & settings",
+    "family": "My family"
   },
   "theme": {
     "label": "Colour theme",
@@ -112,8 +113,12 @@
       "description": "Clean air is a team effort. Share what works and act together with your school, building or street."
     },
     "settings": {
-      "title": "My family & settings",
-      "description": "This makes the advice fit your home. Everything is optional and stays on this device."
+      "title": "Settings",
+      "description": "Location, theme, language and your data."
+    },
+    "family": {
+      "title": "My family",
+      "description": "Who lives with you and how you live. It makes the advice fit you, and stays on this device."
     }
   },
   "placeholder": {
@@ -268,7 +273,15 @@
       "children": "children",
       "older_adults": "older family members"
     },
-    "personal": "For {who}: {advice}"
+    "personal": "For {who}: {advice}",
+    "title": "Health meter",
+    "sub": "less smog breathed today",
+    "tier": {
+      "zero": "Tick an action to fill your meter",
+      "good": "Good start!",
+      "great": "Great job, keep going!",
+      "amazing": "Amazing. Your lungs are happy!"
+    }
   },
   "quick": {
     "title": "Quick answers",
@@ -677,8 +690,8 @@
     "throttled": "You've asked for a lot of suggestions in a short time. Please wait a few minutes and try again.",
     "error": "Something went wrong loading your suggestions. Please try again.",
     "busy": "AI suggestions are busy right now. Showing ClearAir's built-in guidance instead; it uses the same data.",
-    "rules": "Showing ClearAir's built-in guidance based on today's air and your household.",
-    "ai": "Written by AI from your household details and today's air. Every number comes from ClearAir's own calculations.",
+    "rules": "Built-in guidance · numbers by ClearAir",
+    "ai": "AI-written · numbers by ClearAir",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "top3": "Your top 3 actions",
@@ -893,7 +906,7 @@
   },
   "today": {
     "subtitle": "{place} · updated {time}",
-    "see_day": "See my day hour by hour",
+    "see_day": "My day, hour by hour",
     "air_now": "Air right now · {time}",
     "label": {
       "0": "Good air",
@@ -941,7 +954,13 @@
       "yes": "Yes, an N95",
       "sensitive": "For sensitive people",
       "no": "Not needed"
-    }
+    },
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "all_done": "All 3 done today. Your lungs say thank you!"
   },
   "whatif": {
     "title": "What if I took the metro instead?",
@@ -1014,6 +1033,151 @@
       "body": "A ready-made letter to your local office. Add the place and time, and send it on your own or with neighbours.",
       "cta": "Write the letter",
       "text": "To: [local municipal office or pollution control board], {city}\n\nSubject: Open burning of rubbish or leaves at [place]\n\nDear Sir or Madam,\n\nWe are residents near [place]. Rubbish or leaves are being burned there, most recently on [date] at about [time]. The smoke comes into our homes, and during smog season it adds to air that is already unhealthy for our children and older family members.\n\nPlease could you stop the burning and arrange regular waste or green-waste collection for our area.\n\nThank you,\n[your names and addresses, or the residents' group]"
+    }
+  },
+  "map": {
+    "title": "Air around you, live",
+    "note": "US AQI, 24-hour average · Open-Meteo (CAMS)",
+    "you": "You are here",
+    "which": "Which places",
+    "nearby": "Nearby",
+    "cities": "Major cities",
+    "sort": "Sort",
+    "worst": "Worst first",
+    "cleanest": "Cleanest first",
+    "list": "Places ranked by AQI"
+  },
+  "history": {
+    "title": "{place}'s air, day by day",
+    "range": "How many days",
+    "d7": "7 days",
+    "d30": "30 days",
+    "bars": "Daily average US AQI",
+    "avg": "Average",
+    "best": "Cleanest day",
+    "worst": "Worst day",
+    "trend_up": "Getting worse",
+    "trend_down": "Getting better",
+    "trend_flat": "About the same"
+  },
+  "home_steps": {
+    "title": "Your home, step by step",
+    "subtitle": "Each step lowers the air you breathe inside. Tick them off as you go.",
+    "progress": "{done} of {total} steps done",
+    "ladder": "Indoor air after each step",
+    "outside": "Outside",
+    "inside_now": "Inside now",
+    "after": "After step {n}",
+    "no_spikes": "Stops spikes",
+    "more": "More ideas for your home",
+    "all_done": "All steps done. Your home air is as clean as it gets today!",
+    "note": "Estimates for a typical home, from published indoor/outdoor studies. Your home may differ.",
+    "priority": {
+      "now": "Do now",
+      "today": "Today",
+      "optional": "When you can"
+    },
+    "close": {
+      "title": "Close windows and doors",
+      "how": "Keep them shut while the air outside is bad."
+    },
+    "seal": {
+      "title": "Seal the gaps",
+      "how": "Foam tape or a rolled towel where you feel a draft."
+    },
+    "smoke": {
+      "title": "No smoke indoors",
+      "how": "Skip incense, candles and coils. Use the kitchen fan."
+    },
+    "purifier": {
+      "title": "Clean one room's air",
+      "how": "Run a purifier or box-fan filter with the door shut."
+    }
+  },
+  "care": {
+    "title": "Who needs what today",
+    "sensitive": "Someone at home has a health condition: keep their medicines and inhaler close.",
+    "elderly": {
+      "name": "Grandparents",
+      "low": {
+        "do1": "A morning or evening walk is fine.",
+        "do2": "Keep usual medicines on time.",
+        "avoid": "Long walks beside busy roads."
+      },
+      "mid": {
+        "do1": "Walk only in the cleanest hours.",
+        "do2": "Rest in the cleanest room.",
+        "avoid": "Hard work outside, like gardening."
+      },
+      "high": {
+        "do1": "Stay in the clean room.",
+        "do2": "Watch for breathlessness or chest pain.",
+        "avoid": "Going out without an N95."
+      }
+    },
+    "children": {
+      "name": "Children",
+      "low": {
+        "do1": "Outdoor play is fine today.",
+        "do2": "Open windows for fresh air.",
+        "avoid": "Playing next to traffic."
+      },
+      "mid": {
+        "do1": "Play outside in the cleanest hours.",
+        "do2": "Take more breaks.",
+        "avoid": "Running games on main roads."
+      },
+      "high": {
+        "do1": "Play indoors today.",
+        "do2": "Keep the school run short.",
+        "avoid": "Sports outside."
+      }
+    },
+    "adults": {
+      "name": "Adults",
+      "low": {
+        "do1": "Exercise outside as usual.",
+        "do2": "Air the home in the morning.",
+        "avoid": "Burning leaves or rubbish."
+      },
+      "mid": {
+        "do1": "Exercise in the cleanest hours.",
+        "do2": "Close windows at peaks.",
+        "avoid": "Long runs at rush hour."
+      },
+      "high": {
+        "do1": "Exercise indoors.",
+        "do2": "Wear an N95 on the commute.",
+        "avoid": "Opening windows."
+      }
+    }
+  },
+  "awards": {
+    "title": "Badges",
+    "count": "{n} of {total}",
+    "first": {
+      "name": "First step",
+      "how": "Log any action"
+    },
+    "streak3": {
+      "name": "3-day streak",
+      "how": "3 days in a row"
+    },
+    "streak7": {
+      "name": "Week hero",
+      "how": "7 days in a row"
+    },
+    "full_day": {
+      "name": "Full day",
+      "how": "3 actions in a day"
+    },
+    "sleeper": {
+      "name": "Clean sleeper",
+      "how": "Clean bedroom air 3 times"
+    },
+    "commuter": {
+      "name": "Green commuter",
+      "how": "3 greener trips"
     }
   }
 }

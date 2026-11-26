@@ -3,8 +3,10 @@
   "use strict";
 
   const form = document.querySelector("[data-family]");
-  if (!form) return;
   const store = window.ClearAir.profile;
+  if (form) familyForm();
+
+  function familyForm() {
   const MOTOR = ["two_wheeler", "auto_rickshaw", "car_petrol", "car_diesel", "car_cng", "car_ev", "bus", "metro"];
   const DEFAULT_KM = 10;
   const saved = document.querySelector("[data-saved]");
@@ -84,6 +86,22 @@
     dirty();
   });
 
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (store.save(p)) {
+      if (saved) saved.hidden = false;
+      window.ClearAir.celebrate?.();
+      if (location.pathname === "/onboarding") location.href = "/dashboard";
+    } else {
+      form.querySelector("[data-save-error]").classList.remove("hidden");
+    }
+  });
+
+  counts();
+  paint();
+  fields();
+  }
+
   // Theme.
   const themes = document.querySelector("[data-theme-choices]");
   const paintTheme = () =>
@@ -96,16 +114,6 @@
       paintTheme();
     }),
   );
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (store.save(p)) {
-      if (saved) saved.hidden = false;
-      if (location.pathname === "/onboarding") location.href = "/dashboard";
-    } else {
-      form.querySelector("[data-save-error]").classList.remove("hidden");
-    }
-  });
 
   // Clear everything: profile, impact log, chat, location cookie.
   const clearBtn = document.querySelector("[data-clear]");
@@ -127,8 +135,5 @@
     document.querySelector("[data-cleared]").hidden = false;
   });
 
-  counts();
-  paint();
-  fields();
   paintTheme();
 })();

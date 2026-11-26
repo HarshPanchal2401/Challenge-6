@@ -88,13 +88,60 @@
     render();
   }
 
+  // A short confetti burst for finished goals (skipped when the user prefers less motion).
+  function celebrate() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#2457c5", "#3daa63", "#f2c230", "#f08c3a", "#b23a7a", "#7ea6f2"];
+    for (let i = 0; i < 70; i++) {
+      const bit = document.createElement("span");
+      bit.className = "confetti-bit";
+      bit.style.left = `${Math.random() * 100}vw`;
+      bit.style.background = colors[i % colors.length];
+      bit.style.setProperty("--dx", `${(Math.random() - 0.5) * 240}px`);
+      bit.style.setProperty("--rot", `${Math.random() * 720}deg`);
+      bit.style.animationDelay = `${Math.random() * 0.4}s`;
+      document.body.append(bit);
+      setTimeout(() => bit.remove(), 2400);
+    }
+  }
+
+  // Home air: steps done -> progress bar and "your air now" estimate.
+  function bindHomePlan(root) {
+    const plan = root.querySelector("[data-home-plan]");
+    if (!plan) return;
+    const update = (fromClick) => {
+      const steps = [...plan.querySelectorAll("[data-step-row]")];
+      const done = steps.filter((s) => s.querySelector('[data-log][aria-pressed="true"]'));
+      plan.querySelector("[data-progress-fill]").style.width = `${(done.length / steps.length) * 100}%`;
+      plan.querySelector("[data-progress-text]").textContent = plan.dataset.template
+        .replace("{done}", done.length)
+        .replace("{total}", steps.length);
+      const values = done.map((s) => s.dataset.aqi).filter(Boolean).map(Number);
+      const now = plan.querySelector("[data-air-now]");
+      if (values.length) {
+        const best = done.filter((s) => s.dataset.aqi).reduce((a, b) => (Number(b.dataset.aqi) < Number(a.dataset.aqi) ? b : a));
+        now.textContent = best.dataset.aqi;
+        now.closest("[data-air-now-box]").className = `lvl lvl-${best.dataset.level} flex flex-col rounded-2xl px-4 py-3`;
+      }
+      const all = done.length === steps.length;
+      plan.querySelector("[data-home-done]").hidden = !all;
+      if (all && fromClick) celebrate();
+    };
+    plan.addEventListener("click", (e) => {
+      if (e.target.closest("[data-log]")) setTimeout(() => update(true), 0);
+    });
+    update(false);
+  }
+
   window.ClearAir = Object.assign(window.ClearAir || {}, {
+    celebrate,
     actions: {
       labels: readLabels,
       bind(root) {
         bindLogs(root);
         bindTabs(root);
         bindWhatIf(root);
+        bindHomePlan(root);
       },
     },
   });

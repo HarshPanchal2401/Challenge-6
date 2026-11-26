@@ -7,12 +7,24 @@
   const count = document.querySelector("[data-done-count]");
   const nudge = document.querySelector("[data-need-profile]");
 
+  const ring = document.querySelector("[data-todo-ring]");
+  const allDone = document.querySelector("[data-all-done]");
+  let wasDone = null;
+
   function updateCount() {
     const all = box.querySelectorAll("[data-log]");
     const done = box.querySelectorAll('[data-log][aria-pressed="true"]').length;
-    if (count && all.length) {
-      count.textContent = count.dataset.template.replace("{done}", done).replace("{total}", all.length);
+    if (!all.length) return;
+    if (count) count.textContent = count.dataset.template.replace("{done}", done).replace("{total}", all.length);
+    if (ring) {
+      ring.style.setProperty("--p", String((done / all.length) * 100));
+      ring.querySelector("[data-ring-text]").textContent = `${done}/${all.length}`;
     }
+    const finished = done === all.length;
+    allDone?.classList.toggle("hidden", !finished);
+    allDone?.classList.toggle("flex", finished);
+    if (finished && wasDone === false) window.ClearAir?.celebrate?.();
+    wasDone = finished;
   }
 
   async function load() {

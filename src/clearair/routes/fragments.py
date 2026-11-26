@@ -31,7 +31,7 @@ from clearair.i18n.formatting import Formatter
 from clearair.impact import tracker
 from clearair.impact.scenarios import Context, compute_impacts, context_for
 from clearair.profile import Profile
-from clearair.ui import whatif
+from clearair.ui import home_steps, whatif
 from clearair.ui.templating import templates
 
 log = logging.getLogger(__name__)
@@ -216,6 +216,31 @@ async def impact(
         if (action := action_for(est, t)) is not None
     ]
     peak = max((n for _, n in week.days), default=0) or 1
+    # Health meter: how much less smog you breathe today, combining today's actions.
+    left = 1.0
+    for action_id, dates in log.items():
+        est = by_id.get(action_id)
+        if est and est.exposure_reduction_pct and today in dates:
+            mid = (est.exposure_reduction_pct.low + est.exposure_reduction_pct.high) / 200
+            left *= 1 - max(0.0, min(mid, 0.95))
+    health_pct = round((1 - left) * 100)
+    days_logged = {d for dates in log.values() for d in dates}
+    per_day: dict[date, int] = {}
+    for dates in log.values():
+        for d in set(dates):
+            per_day[d] = per_day.get(d, 0) + 1
+    awards = [
+        ("first", "check", bool(days_logged)),
+        ("streak3", "flame", week.streak >= 3),
+        ("streak7", "sparkles", week.streak >= 7),
+        ("full_day", "sun", max(per_day.values(), default=0) >= 3),
+        (
+            "sleeper",
+            "house",
+            counts.get(next((i for i in by_id if i.startswith("purifier")), ""), 0) >= 3,
+        ),
+        ("commuter", "route", sum(n for i, n in counts.items() if i.startswith("commute_")) >= 3),
+    ]
     return templates.TemplateResponse(
         request,
         "fragments/impact.html",
@@ -228,6 +253,8 @@ async def impact(
             "entries": entries[:12],
             "air_count": sum(1 for e in entries if not e[2]),
             "green_count": sum(1 for e in entries if e[2]),
+            "health_pct": health_pct,
+            "awards": awards,
             "fmt": fmt,
         },
     )
@@ -262,6 +289,9 @@ async def fragment(
         TEMPLATE[kind],
         {
             "whatif": whatif.build(ctx) if kind == "alternatives" else None,
+            "home": home_steps.build(pm, ctx.profile)
+            if kind == "hacks" and (pm := ctx.summary.current.pm2_5) is not None
+            else None,
             "result": result,
             "out": result.output,
             "impacts": {e.id: e for e in impacts},

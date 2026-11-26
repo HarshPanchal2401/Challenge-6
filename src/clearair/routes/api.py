@@ -1,14 +1,14 @@
 """JSON API. Later phases add plan, hacks, alternatives and chat routes."""
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 
 from clearair import __version__
-from clearair.air import service
+from clearair.air import live, service
 from clearair.air.models import Place
 from clearair.air.openmeteo import UpstreamError
 from clearair.air.summary import AirSummary, InsufficientDataError
@@ -79,3 +79,38 @@ async def air_quality(
         raise HTTPException(503, "Not enough recent data for this location.") from exc
     response.headers["Cache-Control"] = "private, max-age=300"
     return summary
+
+
+@router.get("/air-map")
+async def air_map(
+    http: Http,
+    cache: CacheDep,
+    response: Response,
+    lat: Annotated[float, Query(ge=-90, le=90)],
+    lon: Annotated[float, Query(ge=-180, le=180)],
+) -> dict[str, Any]:
+    """Live US AQI at your point, a ring of nearby points and major cities (for the map)."""
+    try:
+        result = await live.air_map(http, cache, lat, lon)
+    except UpstreamError as exc:
+        raise HTTPException(503, "Air-quality data is unavailable right now.") from exc
+    response.headers["Cache-Control"] = "private, max-age=600"
+    return result
+
+
+@router.get("/air-history")
+async def air_history(
+    http: Http,
+    cache: CacheDep,
+    response: Response,
+    lat: Annotated[float, Query(ge=-90, le=90)],
+    lon: Annotated[float, Query(ge=-180, le=180)],
+    days: Annotated[int, Query(ge=1, le=live.MAX_HISTORY_DAYS)] = 7,
+) -> dict[str, Any]:
+    """Daily average and peak US AQI for the city over the last `days` days."""
+    try:
+        result = await live.history(http, cache, lat, lon, days)
+    except UpstreamError as exc:
+        raise HTTPException(503, "Air-quality data is unavailable right now.") from exc
+    response.headers["Cache-Control"] = "private, max-age=1800"
+    return result

@@ -1,0 +1,39 @@
+{# Visual widgets. Colour is never the only signal: every widget carries its number and label. #}
+
+{% macro gauge(value, level, label, sub=None) -%}
+{% set g = aqi_gauge(value) %}
+<figure class="flex flex-col items-center" role="img" aria-label="{{ label }}: {{ value }}">
+  <svg viewBox="0 0 200 118" class="w-full max-w-[240px]" aria-hidden="true">
+    {% for lvl, path in g.segments %}<path d="{{ path }}" class="gauge-seg seg-{{ lvl }}{% if lvl == level %} seg-on{% endif %}" fill="none" stroke-width="16" stroke-linecap="round"/>{% endfor %}
+    <line x1="100" y1="100" x2="{{ g.needle[0] }}" y2="{{ g.needle[1] }}" class="gauge-needle" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="7" class="gauge-hub"/>
+  </svg>
+  <figcaption class="-mt-2 text-center">
+    <span class="block text-[40px] font-bold leading-none">{{ value }}</span>
+    <span class="text-sm font-semibold">{{ sub or label }}</span>
+  </figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro health_meter(pct, label, sub) -%}
+{% set g = meter(pct) %}
+<figure class="flex flex-col items-center" role="img" aria-label="{{ label }}: {{ pct | round | int }}%">
+  <svg viewBox="0 0 200 118" class="w-full max-w-[260px]" aria-hidden="true">
+    <defs><linearGradient id="meter-grad" x1="0" x2="1"><stop offset="0" stop-color="var(--bar2)"/><stop offset=".5" stop-color="var(--bar1)"/><stop offset="1" stop-color="var(--bar0)"/></linearGradient></defs>
+    <path d="{{ g.track }}" fill="none" stroke="var(--segment)" stroke-width="18" stroke-linecap="round"/>
+    {% if g.fill %}<path d="{{ g.fill }}" fill="none" stroke="url(#meter-grad)" stroke-width="18" stroke-linecap="round" class="meter-fill"/>{% endif %}
+    <circle cx="{{ g.needle[0] }}" cy="{{ g.needle[1] }}" r="9" fill="var(--card)" stroke="var(--primary)" stroke-width="4"/>
+  </svg>
+  <figcaption class="-mt-3 text-center">
+    <span class="block text-[44px] font-bold leading-none">{{ pct | round | int }}%</span>
+    <span class="text-sm font-semibold text-muted-foreground">{{ sub }}</span>
+  </figcaption>
+</figure>
+{%- endmacro %}
+
+{# Progress ring; JS updates --p (0-100) and the text inside. #}
+{% macro ring(done, total, attrs='') -%}
+<span class="progress-ring" style="--p: {{ (done / total * 100) if total else 0 }}" {{ attrs }}>
+  <span class="text-xs font-bold" data-ring-text>{{ done }}/{{ total }}</span>
+</span>
+{%- endmacro %}

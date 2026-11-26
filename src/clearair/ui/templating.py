@@ -15,6 +15,7 @@ from clearair.i18n import LOCALES, is_available, resolve_locale, translator
 from clearair.i18n.formatting import Formatter
 from clearair.ui.icons import icon
 from clearair.ui.navigation import nav_pages
+from clearair.ui.viz import aqi_gauge, meter
 
 PACKAGE_DIR = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = PACKAGE_DIR / "templates"
@@ -56,9 +57,14 @@ SECTION_OF = {
     "/alternatives": "alternatives",
     "/impact": "impact",
     "/community": "community",
+    "/family": "family",
     "/settings": "settings",
-    "/onboarding": "settings",
+    "/onboarding": "family",
 }
+
+
+def us_category_names(t: Any) -> list[str]:
+    return [str(t("aqi.us." + c)) for c in CATEGORIES[Scale.US]]
 
 
 _CODE = re.compile(r"^[a-z]+(?:_[a-z]+)*$")
@@ -102,4 +108,7 @@ templates.env.globals.update(
     aqi_air=AQI_LEVEL_AIR,
     us_categories=CATEGORIES[Scale.US],
     section_of=SECTION_OF,
+    aqi_gauge=aqi_gauge,
+    meter=meter,
+    us_category_names=us_category_names,
 )

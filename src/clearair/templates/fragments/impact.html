@@ -1,10 +1,35 @@
 {# My impact. Every number is arithmetic on the impact engine's estimates and this browser's log. #}
 {% from "components/impact.html" import line with context %}
+{% from "components/viz.html" import health_meter %}
 {% set wt = week_totals %}
-<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <p class="text-base text-muted-foreground">{{ t('tracker.week_range', start=week.days[0][0].strftime('%a %d %b'), end=week.days[-1][0].strftime('%a %d %b')) }}</p>
     {% if week.streak > 1 %}<span class="pill px-4 py-2 text-[15px]">{{ t('tracker.streak', n=week.streak) }}</span>{% endif %}
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+    <section aria-labelledby="meter-title" class="card flex flex-col items-center gap-2 p-5">
+      <h2 id="meter-title" class="self-start text-[17px] font-bold">{{ t('health.title') }}</h2>
+      {{ health_meter(health_pct, t('health.title'), t('health.sub')) }}
+      {% set tier = 'zero' if health_pct == 0 else 'good' if health_pct < 20 else 'great' if health_pct < 40 else 'amazing' %}
+      <p class="pill text-sm">{{ icon('heart', 'size-4') }} {{ t('health.tier.' ~ tier) }}</p>
+    </section>
+    <section aria-labelledby="awards-title" class="card flex flex-col gap-3 p-5">
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 id="awards-title" class="text-[17px] font-bold">{{ t('awards.title') }}</h2>
+        <span class="text-sm text-muted-foreground">{{ t('awards.count', n=awards | selectattr(2) | list | length, total=awards | length) }}</span>
+      </div>
+      <ul class="grid grid-cols-3 gap-2.5">
+        {% for key, ic, on in awards %}
+        <li class="award" data-on="{{ 'true' if on else 'false' }}">
+          <span class="award-icon grid size-11 place-items-center rounded-full {{ 'bg-primary text-primary-foreground' if on else 'bg-muted text-muted-foreground' }}">{{ icon(ic if on else 'lock', 'size-5') }}</span>
+          <strong class="text-[13px] leading-tight">{{ t('awards.' ~ key ~ '.name') }}</strong>
+          <span class="text-[11px] leading-tight text-muted-foreground">{{ t('awards.' ~ key ~ '.how') }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
   </div>
 
   <section aria-label="{{ t('tracker.week_numbers') }}" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

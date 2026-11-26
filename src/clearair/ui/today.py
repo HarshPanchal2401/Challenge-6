@@ -6,6 +6,7 @@ written by the AI.
 
 from dataclasses import dataclass
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from clearair.air.summary import AirSummary, WindowOut
 from clearair.health import quick_answers as qa
@@ -37,6 +38,7 @@ class TodayView:
     quick: list[Quick]
     bars: list[Bar]
     ticks: list[str]  # four hour labels under the bars
+    greeting: str  # "today.greeting.morning|afternoon|evening" (message key)
 
 
 def _first_window(summary: AirSummary, kind: str, now: datetime) -> WindowOut | None:
@@ -118,4 +120,11 @@ def build(
         ],
         bars=bars,
         ticks=ticks,
+        greeting="today.greeting." + _part_of_day(now.astimezone(ZoneInfo(tz)).hour),
     )
+
+
+def _part_of_day(hour: int) -> str:
+    if 5 <= hour < 12:
+        return "morning"
+    return "afternoon" if 12 <= hour < 17 else "evening"

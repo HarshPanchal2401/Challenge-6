@@ -17,7 +17,7 @@
   <nav aria-label="{{ t('shell.you') }}">
     <ul class="flex flex-col gap-0.5">
       {% for page in nav if page.group == 'you' %}
-      <li><a href="{{ page.path }}" class="side-link"{% if current_path in (page.path, '/onboarding') %} aria-current="page"{% endif %}>{{ icon(page.icon, 'size-5') }} {{ t('nav.' ~ page.key) }}</a></li>
+      <li><a href="{{ page.path }}" class="side-link"{% if current_path == page.path or (page.key == 'family' and current_path == '/onboarding') %} aria-current="page"{% endif %}>{{ icon(page.icon, 'size-5') }} {{ t('nav.' ~ page.key) }}</a></li>
       {% endfor %}
     </ul>
   </nav>

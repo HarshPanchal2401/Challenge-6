@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import page_header %}
+{% block title %}{{ t('pages.family.title') }} · {{ t('app.name') }}{% endblock %}
+{% block description %}{{ t('family.description') }}{% endblock %}
+{% block head %}<script src="{{ static_url('js/family.js') }}" defer></script>{% endblock %}
+
+{% macro stepper(id, label, hint) -%}
+  <div class="flex items-center justify-between gap-4 border-t border-border py-3 first:border-t-0">
+    <div class="flex flex-col"><span class="text-base font-semibold" id="{{ id }}-label">{{ label }}</span><span class="text-sm text-muted-foreground">{{ hint }}</span></div>
+    <div class="flex items-center gap-3" role="group" aria-labelledby="{{ id }}-label">
+      <button type="button" class="btn btn-secondary btn-icon rounded-full" data-step="{{ id }}" data-delta="-1" aria-label="{{ t('family.less', what=label) }}">{{ icon('minus', 'size-5') }}</button>
+      <output class="w-6 text-center text-xl font-bold" data-count="{{ id }}" aria-live="polite">0</output>
+      <button type="button" class="btn btn-secondary btn-icon rounded-full" data-step="{{ id }}" data-delta="1" aria-label="{{ t('family.more', what=label) }}">{{ icon('plus', 'size-5') }}</button>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro choices(name, values, group, multi=False) -%}
+  <div class="flex flex-wrap gap-2" data-choices="{{ name }}"{% if multi %} data-multi{% endif %}>
+    {% for v in values %}<button type="button" class="choice" data-value="{{ v }}" aria-pressed="false">{{ t('options.' ~ group ~ '.' ~ v) }}</button>{% endfor %}
+  </div>
+{%- endmacro %}
+
+{% block content %}
+<div class="container-page">
+  {% call page_header(t('pages.family.title'), t('pages.family.description')) %}
+    <span class="text-sm font-semibold text-green-ink" role="status" data-saved hidden>{{ t('family.saved') }}</span>
+    <button type="submit" form="family" class="btn btn-primary min-h-12 px-6">{{ t('family.save') }}</button>
+  {% endcall %}
+
+  <form id="family" data-family novalidate class="grid gap-5 lg:grid-cols-2">
+    <section aria-labelledby="f-who" class="card flex flex-col p-6">
+      <h2 id="f-who" class="mb-2 text-[19px] font-bold">{{ t('family.who') }}</h2>
+      {{ stepper('adults', t('wizard.adults'), t('family.adults_hint')) }}
+      {{ stepper('children', t('wizard.children'), t('family.children_hint')) }}
+      {{ stepper('elderly', t('wizard.elderly'), t('family.elderly_hint')) }}
+    </section>
+
+    <section aria-labelledby="f-health" class="card flex flex-col gap-3 p-6">
+      <h2 id="f-health" class="text-[19px] font-bold">{{ t('family.health') }}</h2>
+      <p class="text-[15px] text-muted-foreground">{{ t('family.health_hint') }}</p>
+      {{ choices('conditions', conditions, 'condition', multi=True) }}
+    </section>
+
+    <section aria-labelledby="f-home" class="card flex flex-col gap-4 p-6">
+      <h2 id="f-home" class="text-[19px] font-bold">{{ t('family.home') }}</h2>
+      <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('wizard.q_heating') }}</span>{{ choices('heating', heating, 'heating') }}</div>
+      <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('family.purifier_q') }}</span>
+        <div class="flex flex-wrap gap-2" data-choices="purifier">
+          <button type="button" class="choice" data-value="yes" aria-pressed="false">{{ t('family.yes') }}</button>
+          <button type="button" class="choice" data-value="no" aria-pressed="false">{{ t('family.no') }}</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="f-move" class="card flex flex-col gap-4 p-6">
+      <h2 id="f-move" class="text-[19px] font-bold">{{ t('family.getting_around') }}</h2>
+      <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('wizard.q_commute') }}</span>{{ choices('commute', commute, 'commute') }}</div>
+      <div class="flex flex-wrap items-end gap-4">
+        <label class="flex flex-col gap-1.5 font-semibold">{{ t('family.km') }}
+          <span class="flex items-center gap-2"><input type="number" id="km" min="0" max="200" step="1" inputmode="numeric" class="min-h-12 w-28 rounded-[14px] border-[1.5px] border-input bg-card px-4 text-base font-normal"> <span class="font-normal text-muted-foreground">km</span></span>
+        </label>
+        <label class="flex flex-col gap-1.5 font-semibold">{{ t('wizard.commute_days') }}
+          <input type="number" id="days" min="0" max="7" step="1" inputmode="numeric" class="min-h-12 w-28 rounded-[14px] border-[1.5px] border-input bg-card px-4 text-base font-normal">
+        </label>
+      </div>
+    </section>
+
+    <p class="hidden text-sm text-danger lg:col-span-2" data-save-error role="alert">{{ t('ai.error') }}</p>
+  </form>
+</div>
+{% endblock %}

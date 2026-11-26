@@ -192,7 +192,7 @@
 @layer components {
   /* Content column next to the left menu (web) or under the top bar (phone). */
   .container-page {
-    @apply mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-10;
+    @apply mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8;
   }
 
   .card {
@@ -263,6 +263,10 @@
     @apply inline-flex items-center gap-1.5 self-start rounded-full bg-primary-soft px-2.5 py-1 text-[13px]
       font-semibold text-primary-ink;
   }
+  .chip-soft {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1;
+    background: color-mix(in oklab, var(--lvl-ink) 9%, transparent);
+  }
   .badge {
     @apply inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[13px] font-semibold
       text-body;
@@ -294,4 +298,62 @@
   .bar-2 { background: var(--bar2); } .bar-3 { background: var(--bar3); }
   .bar-4 { background: var(--bar4); } .bar-5 { background: var(--bar5); }
   .bar-none { background: var(--input); }
+
+  /* AQI gauge */
+  .gauge-seg { opacity: 0.35; }
+  .gauge-seg.seg-on { opacity: 1; }
+  .seg-0 { stroke: var(--bar0); } .seg-1 { stroke: var(--bar1); } .seg-2 { stroke: var(--bar2); }
+  .seg-3 { stroke: var(--bar3); } .seg-4 { stroke: var(--bar4); } .seg-5 { stroke: var(--bar5); }
+  .gauge-needle { stroke: currentColor; transform-origin: 100px 100px; animation: needle-in 0.9s ease-out; }
+  .gauge-hub { fill: currentColor; }
+  @keyframes needle-in { from { transform: rotate(-120deg); } }
+  .meter-fill { stroke-dasharray: 260; animation: meter-in 1.1s ease-out; }
+  @keyframes meter-in { from { stroke-dashoffset: 260; } }
+
+  /* Progress ring: set --p (0-100). */
+  .progress-ring {
+    --p: 0;
+    display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px;
+    background: conic-gradient(var(--primary) calc(var(--p) * 1%), var(--segment) 0);
+    transition: --p 0.4s;
+  }
+  .progress-ring::before {
+    content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border-radius: 9999px; background: var(--card);
+  }
+  .progress-ring > * { grid-area: 1 / 1; position: relative; }
+
+  /* Linear progress */
+  .progress-track { @apply h-2.5 w-full overflow-hidden rounded-full bg-segment; }
+  .progress-fill { @apply h-full rounded-full bg-primary transition-[width] duration-500; }
+
+  /* Priority tags */
+  .prio-now { @apply bg-danger-muted text-danger; }
+  .prio-today { background: var(--lvl1-bg); color: var(--lvl1-ink); }
+  .prio-optional { @apply bg-muted text-body; }
+
+  /* Badges (achievements) */
+  .award { @apply flex flex-col items-center gap-1.5 rounded-[18px] border border-border bg-card p-3 text-center; }
+  .award[data-on="false"] { opacity: 0.45; filter: grayscale(1); }
+  .award[data-on="true"] .award-icon { animation: pop 0.5s ease-out; }
+  @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+  /* Confetti (celebrations) */
+  .confetti-bit {
+    position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 60;
+    pointer-events: none; animation: confetti-fall 1.6s ease-in forwards;
+  }
+  @keyframes confetti-fall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: 0.2; } }
+
+  /* Map markers */
+  .aqi-pin {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9999px;
+    font: 700 12px/1 "DM Sans", system-ui, sans-serif; color: #fff;
+    border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+  .aqi-pin.pin-0 { background: #2f9e5b; } .aqi-pin.pin-1 { background: #c99700; }
+  .aqi-pin.pin-2 { background: #e8590c; } .aqi-pin.pin-3 { background: #c92a2a; }
+  .aqi-pin.pin-4 { background: #8e2c7c; } .aqi-pin.pin-5 { background: #6d0020; }
+  .aqi-pin.pin-you { width: 44px; height: 44px; font-size: 13px; outline: 4px solid rgb(36 87 197 / 0.35); }
+  .aqi-pin.pin-none { background: #8a94a3; }
+  .dark .leaflet-tile-pane { filter: brightness(0.7) invert(1) contrast(0.9) hue-rotate(200deg) saturate(0.4); }
 }

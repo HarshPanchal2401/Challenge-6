@@ -1,51 +1,54 @@
 {% extends "base.html" %}
 {% from "components/aqi.html" import air_error, headline %}
 {% from "components/ui.html" import page_header %}
+{% from "components/viz.html" import gauge, ring %}
 
 {% block title %}{{ t('pages.dashboard.title') }} · {{ place.label }} · {{ t('app.name') }}{% endblock %}
 {% block air_band %}{{ aqi_air[summary.current.us.level] if summary else 'unknown' }}{% endblock %}
-{% block head %}<script src="{{ static_url('js/today.js') }}" defer></script>{% if chart %}<script src="{{ static_url('js/chart.js') }}" defer></script>{% endif %}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script src="{{ static_url('js/today.js') }}" defer></script>
+<script src="{{ static_url('js/map.js') }}" defer></script>
+{% if chart %}<script src="{{ static_url('js/chart.js') }}" defer></script>{% endif %}
+{% endblock %}
 
 {% block content %}
-<div class="container-page flex flex-col gap-5">
+<div class="container-page flex flex-col gap-4">
   {% if summary %}
   {% set cur = summary.current %}
   {% set tz = summary.timezone %}
-  {% call page_header(t('nav.dashboard'), t('today.subtitle', place=place.name or place.label, time=fmt.time(summary.fetched_at, tz))) %}
-    <a href="/plan" class="btn btn-soft">{{ t('today.see_day') }} {{ icon('arrow-right', 'size-[18px] rtl:-scale-x-100') }}</a>
+  {% call page_header(t(today.greeting), t('today.subtitle', place=place.name or place.label, time=fmt.time(summary.fetched_at, tz))) %}
+    <a href="/plan" class="btn btn-soft">{{ icon('clock', 'size-[18px]') }} {{ t('today.see_day') }}</a>
   {% endcall %}
 
-  <div class="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-    <div class="flex min-w-0 flex-col gap-5">
-      <section aria-labelledby="now-title" class="lvl lvl-{{ today.level }} flex flex-col gap-3 rounded-3xl p-6 lg:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
-          <h2 id="now-title">{{ t('today.air_now', time=fmt.time(cur.time, tz)) }}</h2>
-          <span class="flex items-center gap-1.5"><span class="lvl-dot" aria-hidden="true"></span>{{ t('aqi.scale.us') }} {{ cur.us.display }}</span>
+  <div class="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div class="flex min-w-0 flex-col gap-4">
+      {# Hero: the answer first, with a gauge. #}
+      <section aria-labelledby="now-title" class="lvl lvl-{{ today.level }} grid items-center gap-4 rounded-3xl p-5 sm:grid-cols-[1fr_auto] lg:p-6">
+        <div class="flex min-w-0 flex-col gap-2">
+          <h2 id="now-title" class="flex items-center gap-2 text-sm font-semibold">{{ t('today.air_now', time=fmt.time(cur.time, tz)) }}
+            <span class="cursor-help" title="{{ t('hero.updated', time=fmt.time(summary.fetched_at, tz)) }} {{ t('hero.method') }}">{{ icon('info', 'size-4', label=t('hero.method')) }}</span></h2>
+          <p class="text-[34px] font-bold leading-tight lg:text-[40px]">{{ t('today.label.' ~ today.level) }}</p>
+          <p class="max-w-xl text-base leading-snug" data-testid="headline">{{ headline(summary, t, fmt) }}</p>
+          <div class="mt-1 flex flex-wrap gap-2 text-[13px]">
+            <span class="chip-soft">{{ icon('flame', 'size-3.5') }} {{ t('hero.dominant', pollutant=t('pollutant.' ~ cur.dominant)) }}</span>
+            {% if cur.pm2_5 is not none %}<span class="chip-soft">PM2.5 <b>{{ fmt.number(cur.pm2_5) }}</b> {{ t('hero.unit_ugm3') }}</span>{% endif %}
+            {% if cur.wind_speed_ms is not none %}<span class="chip-soft">{{ icon('wind', 'size-3.5') }} <b>{{ fmt.number(cur.wind_speed_ms * 3.6) }}</b> {{ t('hero.unit_kmh') }}</span>{% endif %}
+            {% if cur.temperature_c is not none %}<span class="chip-soft">{{ icon('thermometer', 'size-3.5') }} <b>{{ fmt.number(cur.temperature_c) }}°C</b></span>{% endif %}
+            {% for reading in [cur.naqi, cur.eu] if reading %}<span class="chip-soft">{{ t('aqi.scale.' ~ reading.scale) }} <b>{{ reading.display }}</b></span>{% endfor %}
+          </div>
+          {% if summary.stale %}<p class="text-sm font-semibold" role="status">{{ t('hero.stale', time=fmt.time(summary.fetched_at, tz)) }}</p>{% endif %}
         </div>
-        <p class="text-[36px] font-bold leading-tight lg:text-[44px]">{{ t('today.label.' ~ today.level) }}</p>
-        <p class="max-w-2xl text-[17px] leading-relaxed" data-testid="headline">{{ t('today.line.' ~ today.level) }} {{ headline(summary, t, fmt) }}</p>
-        <p class="text-sm">{{ t('hero.dominant', pollutant=t('pollutant.' ~ cur.dominant)) }}</p>
-        <dl class="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-          <div class="flex gap-1.5"><dt>{{ t('hero.pm25_now') }}:</dt><dd class="font-semibold">{% if cur.pm2_5 is not none %}{{ fmt.number(cur.pm2_5) }} {{ t('hero.unit_ugm3') }}{% else %}–{% endif %}</dd></div>
-          <div class="flex gap-1.5"><dt>{{ t('hero.wind') }}:</dt><dd class="font-semibold">{% if cur.wind_speed_ms is not none %}{{ fmt.number(cur.wind_speed_ms * 3.6) }} {{ t('hero.unit_kmh') }}{% else %}–{% endif %}</dd></div>
-          <div class="flex gap-1.5"><dt>{{ t('hero.temperature') }}:</dt><dd class="font-semibold">{% if cur.temperature_c is not none %}{{ fmt.number(cur.temperature_c) }}°C{% else %}–{% endif %}</dd></div>
-          {% for reading in [cur.naqi, cur.eu] if reading %}
-          <div class="flex gap-1.5"><dt>{{ t('aqi.scale.' ~ reading.scale) }}:</dt><dd class="font-semibold">{{ reading.display }}</dd></div>
-          {% endfor %}
-        </dl>
-        {% if summary.stale %}
-        <p class="text-sm font-semibold" role="status">{{ t('hero.stale', time=fmt.time(summary.fetched_at, tz)) }}</p>
-        {% else %}
-        <p class="text-xs opacity-80">{{ t('hero.updated', time=fmt.time(summary.fetched_at, tz)) }} {{ t('hero.method') }}</p>
-        {% endif %}
+        {{ gauge(cur.us.value, today.level, t('aqi.scale.us'), t('aqi.scale.us')) }}
       </section>
 
-      <section aria-labelledby="best-title" class="card flex flex-col gap-3 p-5 lg:p-6">
+      <section aria-labelledby="best-title" class="card flex flex-col gap-3 p-5">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="best-title" class="text-[19px] font-bold">{{ t('today.cleanest_title') }}</h2>
-          <span class="text-[15px] font-bold text-primary">{{ today.best }}</span>
+          <h2 id="best-title" class="text-[17px] font-bold">{{ t('today.cleanest_title') }}</h2>
+          <span class="pill">{{ icon('sun', 'size-3.5') }} {{ today.best }}</span>
         </div>
-        <ol class="flex h-32 items-end gap-1" aria-label="{{ t('today.bars_label') }}">
+        <ol class="flex h-28 items-end gap-1" aria-label="{{ t('today.bars_label') }}">
           {% for b in today.bars %}
           <li class="flex h-full flex-1 items-end" title="{{ b.label }}">
             <span class="sr-only">{{ b.label }}{% if b.best %} ({{ t('today.best_mark') }}){% endif %}</span>
@@ -56,35 +59,85 @@
         <div class="flex justify-between text-xs text-muted-foreground" aria-hidden="true">
           {% for tick in today.ticks %}<span>{{ tick }}</span>{% endfor %}
         </div>
-        <p class="text-[13px] text-muted-foreground">{{ t('today.bars_note') }}</p>
       </section>
     </div>
 
-    <div class="flex min-w-0 flex-col gap-5">
-      <section aria-label="{{ t('quick.title') }}" class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+    <div class="flex min-w-0 flex-col gap-4">
+      <section aria-label="{{ t('quick.title') }}" class="grid grid-cols-3 gap-2.5">
         {% for q in today.quick %}
-        <div class="card flex items-center gap-3.5 p-4">
-          <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">{{ icon(q.icon, 'size-[22px]') }}</span>
-          <div class="flex min-w-0 flex-col">
-            <span class="text-[13px] text-muted-foreground">{{ q.question }}</span>
-            <strong class="text-base leading-snug">{{ q.answer }}</strong>
-          </div>
+        <div class="card flex flex-col items-start gap-2 p-3.5">
+          <span class="grid size-9 place-items-center rounded-full bg-primary-soft text-primary">{{ icon(q.icon, 'size-5') }}</span>
+          <span class="text-xs text-muted-foreground">{{ q.question }}</span>
+          <strong class="text-[15px] leading-snug">{{ q.answer }}</strong>
         </div>
         {% endfor %}
       </section>
 
-      <section aria-labelledby="todo-title" class="flex flex-col gap-3">
-        <div class="flex items-baseline justify-between gap-2">
-          <h2 id="todo-title" class="text-xl font-bold">{{ t('today.todo_title') }}</h2>
-          <span class="text-sm text-muted-foreground" data-done-count data-template="{{ t('today.done_count') }}"></span>
+      <section aria-labelledby="todo-title" class="card flex flex-col gap-3 p-5" data-todo>
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 id="todo-title" class="text-[17px] font-bold">{{ t('today.todo_title') }}</h2>
+            <p class="text-[13px] text-muted-foreground" data-done-count data-template="{{ t('today.done_count') }}">&nbsp;</p>
+          </div>
+          {{ ring(0, 3, 'data-todo-ring') }}
         </div>
-        <div data-today-actions aria-live="polite" aria-busy="true" class="flex flex-col gap-2.5">
-          <p class="card p-4 text-muted-foreground">{{ t('ai.loading') }}</p>
+        <div class="hidden items-center gap-3 rounded-2xl bg-green-soft px-4 py-3 text-green-ink" data-all-done>
+          {{ icon('sparkles', 'size-5 shrink-0') }} <span class="text-sm font-semibold">{{ t('today.all_done') }}</span>
         </div>
-        <a href="/settings" class="hidden text-sm font-semibold text-primary underline underline-offset-4" data-need-profile>{{ t('ai.nudge_cta') }}</a>
+        <div data-today-actions aria-live="polite" aria-busy="true" class="flex flex-col gap-2">
+          <p class="text-muted-foreground">{{ t('ai.loading') }}</p>
+        </div>
+        <a href="/family" class="hidden text-sm font-semibold text-primary underline underline-offset-4" data-need-profile>{{ t('ai.nudge_cta') }}</a>
       </section>
     </div>
   </div>
+
+  {# Map: live AQI around you and in major cities. #}
+  <section aria-labelledby="map-title" class="card flex flex-col gap-3 p-5" data-air-map
+           data-lat="{{ place.lat }}" data-lon="{{ place.lon }}" data-you="{{ t('map.you') }}"
+           data-names='{{ us_category_names(t) | tojson }}'>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 id="map-title" class="text-[17px] font-bold">{{ t('map.title') }}</h2>
+        <p class="text-[13px] text-muted-foreground">{{ t('map.note') }}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <div class="segmented" role="group" aria-label="{{ t('map.which') }}">
+          <button type="button" data-map-scope="nearby" aria-pressed="true">{{ t('map.nearby') }}</button>
+          <button type="button" data-map-scope="city" aria-pressed="false">{{ t('map.cities') }}</button>
+        </div>
+        <div class="segmented" role="group" aria-label="{{ t('map.sort') }}">
+          <button type="button" data-map-sort="desc" aria-pressed="true">{{ t('map.worst') }}</button>
+          <button type="button" data-map-sort="asc" aria-pressed="false">{{ t('map.cleanest') }}</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div class="relative h-[380px] overflow-hidden rounded-2xl border border-border bg-muted" data-map-canvas aria-label="{{ t('map.title') }}"></div>
+      <ol class="flex max-h-[380px] flex-col gap-1 overflow-y-auto" data-map-list aria-label="{{ t('map.list') }}">
+        <li class="text-sm text-muted-foreground">{{ t('ai.loading') }}</li>
+      </ol>
+    </div>
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
+      {% for c in us_categories %}<span class="inline-flex items-center gap-1.5"><span class="aqi-pin pin-{{ loop.index0 }} !size-3 !border-0 !shadow-none"></span>{{ t('aqi.us.' ~ c) }}</span>{% endfor %}
+    </div>
+  </section>
+
+  {# History of this city's air. #}
+  <section aria-labelledby="hist-title" class="card flex flex-col gap-3 p-5" data-history
+           data-lat="{{ place.lat }}" data-lon="{{ place.lon }}"
+           data-labels='{{ {"avg": t("history.avg"), "best": t("history.best"), "worst": t("history.worst"), "trend_up": t("history.trend_up"), "trend_down": t("history.trend_down"), "trend_flat": t("history.trend_flat")} | tojson }}'>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="hist-title" class="text-[17px] font-bold">{{ t('history.title', place=place.name or place.label) }}</h2>
+      <div class="segmented" role="group" aria-label="{{ t('history.range') }}">
+        <button type="button" data-days="7" aria-pressed="true">{{ t('history.d7') }}</button>
+        <button type="button" data-days="30" aria-pressed="false">{{ t('history.d30') }}</button>
+      </div>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-4" data-hist-stats></div>
+    <ol class="flex h-36 items-end gap-1" data-hist-bars aria-label="{{ t('history.bars') }}"></ol>
+    <div class="flex justify-between text-xs text-muted-foreground" data-hist-ticks aria-hidden="true"></div>
+  </section>
 
   {% if chart %}{% include "partials/pm_chart.html" %}{% endif %}
 

@@ -25,7 +25,7 @@ def test_setup_pages_render(client: TestClient, path: str) -> None:
 
 
 def test_onboarding_is_short_and_never_asks_for_names(client: TestClient) -> None:
-    for path in ("/onboarding", "/settings"):  # one "My family & settings" page
+    for path in ("/onboarding", "/family"):  # one "My family" page
         html = client.get(path).text
         assert "data-family" in html and html.count("data-step=") == 6  # 3 steppers
         assert 'data-choices="conditions"' in html and 'data-choices="commute"' in html
@@ -155,7 +155,8 @@ def test_nav_is_short(client: TestClient) -> None:
         "Greener choices",
         "My impact",
         "Community",
-        "My family &amp; settings",
+        "My family",
+        "Settings",
     ]
 
 

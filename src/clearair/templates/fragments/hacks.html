@@ -1,7 +1,9 @@
 {# Cleaner air at home: Free / Low cost / Investment tabs. "I did this" ticks go to the impact log. #}
 {% from "components/impact.html" import chip with context %}
 {% set tiers = [] %}{% for tier in ['free', 'low_cost', 'investment'] %}{% if out.hacks | selectattr('tier', 'equalto', tier) | list %}{% set _ = tiers.append(tier) %}{% endif %}{% endfor %}
-<div class="flex flex-col gap-4" data-tabs>
+{% include "fragments/_home_plan.html" %}
+<div class="mt-5 flex flex-col gap-3" data-tabs>
+  <h2 class="text-[17px] font-bold">{{ t('home_steps.more') }}</h2>
   {% include "fragments/_banner.html" %}
   <div class="segmented self-start" role="tablist" aria-label="{{ t('ai.tier_label') }}">
     {% for tier in tiers %}

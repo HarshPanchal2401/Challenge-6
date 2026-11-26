@@ -23,10 +23,10 @@
       <h2 class="font-bold">{{ t('ai.nudge_title') }}</h2>
       <p class="text-sm">{{ t('ai.nudge_body') }}</p>
     </div>
-    {{ button(t('ai.nudge_cta'), href='/settings', variant='primary', icon_name='arrow-right') }}
+    {{ button(t('ai.nudge_cta'), href='/family', variant='primary', icon_name='arrow-right') }}
   </div>
 
-  <div data-ai-fragment="{{ kind }}" aria-live="polite" aria-busy="true">
+  <div data-ai-fragment="{{ kind }}" aria-live="polite" aria-busy="true" class="flex flex-col gap-4">
     <p class="card p-5 text-muted-foreground" data-loading>{{ t('ai.loading') }}</p>
   </div>
 

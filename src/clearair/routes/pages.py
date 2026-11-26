@@ -44,6 +44,7 @@ IMPLEMENTED = {
     "community",
     "onboarding",
     "settings",
+    "family",
 }
 
 
@@ -218,10 +219,10 @@ _needs_place("impact", "pages/impact.html")
 
 
 def _family_page(request: Request, key: str) -> HTMLResponse:
-    """My family & settings (also serves /onboarding): everything optional, saved on the device."""
+    """My family (also serves /onboarding): everything optional, saved on the device."""
     return templates.TemplateResponse(
         request,
-        "pages/settings.html",
+        "pages/family.html",
         {
             "page": PAGE_BY_KEY[key],
             "place": loc.from_cookie(request),
@@ -237,9 +238,19 @@ async def onboarding(request: Request) -> HTMLResponse:
     return _family_page(request, "onboarding")
 
 
+@router.get("/family", name="family")
+async def family(request: Request) -> HTMLResponse:
+    return _family_page(request, "family")
+
+
 @router.get("/settings", name="settings")
 async def settings_page(request: Request) -> HTMLResponse:
-    return _family_page(request, "settings")
+    """Location, theme, language and privacy."""
+    return templates.TemplateResponse(
+        request,
+        "pages/settings.html",
+        {"page": PAGE_BY_KEY["settings"], "place": loc.from_cookie(request)},
+    )
 
 
 @router.post("/settings/clear", name="settings_clear")
