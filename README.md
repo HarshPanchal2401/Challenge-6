@@ -162,6 +162,38 @@ headers, but nothing is saved until the user confirms it.
 > requires attribution to Open-Meteo and CAMS, which is shown in the footer. A commercial deployment
 > needs an Open-Meteo API subscription.
 
+## Impact engine (facts in code, explanation by AI)
+
+`clearair/impact/` computes every number the app shows; the LLM only explains it.
+
+- **`factors.py`**: each constant is a `Factor` with low/central/high, a unit, a `source` and an
+  uncertainty `note`. Values were read from primary documents: UK DESNZ 2025 conversion factors,
+  EMEP/EEA 2023 guidebook (exhaust, wear, small combustion), IPCC 2006 and AR6, India GHG Program
+  (2015), Ember (17 Nov 2026), NASEM 2024 and a 2026 NCCEH review (indoor/outdoor ratios), Goel
+  et al. 2015 (Delhi commute exposure), Shupler et al. 2018 (kitchen air), US DOE, ENERGY STAR,
+  Akagi 2011 and US EPA AP-42 (open burning).
+- **`exposure.py`**: exposure = Σ(hours in a microenvironment × outdoor PM2.5 × its ratio). The
+  suggested-vs-current difference is evaluated at the low, central and high ratio and reported
+  as a range.
+- **`emissions.py` / `scenarios.py`**: CO2e and PM2.5 for commutes, heating, cooking and open
+  burning, and scenarios that return `ImpactEstimate` objects with stable ids, assumptions and
+  sources.
+- **`purifier.py`**: required CADR for 4-5 air changes per hour.
+
+Deliberate honesty choices:
+- Anything without a verified source is **absent, not guessed** (e.g. auto-rickshaw PM2.5).
+- Wood's biogenic CO2 isn't counted (IPCC convention) and the estimate says so.
+- Smoke breathed *indoors* from heating isn't counted in outdoor emissions, and the estimate says so.
+- Where a switch trades one harm for another (wood to electric on a coal-heavy grid: less smoke,
+  more CO2e) both numbers are shown.
+- Ranges reflect emission-factor uncertainty only; household energy use is an input.
+- ClearAir's own defaults (heater size, hours, travel speeds) live under "ClearAir assumptions" in
+  `factors.py`, are labelled as assumptions, and mark the estimate low confidence.
+
+`health/` holds EPA's cautionary statements by AQI category, WHO 2021 guideline values and the
+rule-based quick answers (mask, ventilate, kids' play). `ai/fallback.py` builds a full plan, hacks
+and alternatives from these, in the same schemas the LLM will use.
+
 ## Deployment (Vercel free tier)
 
 _To be documented once the app is feature-complete._ FastAPI runs on Vercel's Python runtime.

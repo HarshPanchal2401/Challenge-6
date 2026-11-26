@@ -229,5 +229,320 @@
     "no_results": "No places found for “{query}”. Try another spelling or a nearby city.",
     "change": "Change",
     "privacy": "We round your location to about 10 km and use it only to fetch the forecast. It's saved in a cookie on this device."
+  },
+  "health": {
+    "source_note": "Advice adapted from the US EPA's official guidance for particle pollution.",
+    "band": {
+      "0": {
+        "everyone": "It's a great day to be active outside."
+      },
+      "1": {
+        "sensitive": "Unusually sensitive people: consider making outdoor activities shorter and less intense. Go inside if you have symptoms such as coughing or shortness of breath."
+      },
+      "2": {
+        "sensitive": "Make outdoor activities shorter and less intense. It's OK to be active outdoors but take more breaks. Watch for symptoms such as coughing or shortness of breath."
+      },
+      "3": {
+        "everyone": "Keep outdoor activities shorter and less intense. Go inside if you have symptoms.",
+        "sensitive": "Consider rescheduling or moving all activities inside. Go inside if you have symptoms."
+      },
+      "4": {
+        "everyone": "Limit outdoor physical activity. Go indoors if you have symptoms.",
+        "sensitive": "Avoid all physical activity outdoors. Reschedule to a time when air quality is better or move activities indoors."
+      },
+      "5": {
+        "everyone": "Avoid all physical activity outdoors.",
+        "sensitive": "Stay indoors and keep activity levels light. Follow tips for keeping particle levels low indoors."
+      }
+    },
+    "asthma_plan": "People with asthma: follow your asthma action plan and keep quick-relief medicine handy.",
+    "heart_symptoms": "People with heart disease: symptoms such as palpitations, shortness of breath, or unusual fatigue may indicate a serious problem. If you have any of these, contact your health care provider.",
+    "heat_note": "If you don't have air conditioning, staying indoors with the windows closed may be dangerous in extremely hot weather.",
+    "sensitive_groups": "More sensitive to particle pollution: people with heart or lung disease, older adults, children and teenagers, and pregnant people.",
+    "who": {
+      "lung": "the family member with asthma or COPD",
+      "heart": "the family member with heart disease",
+      "pregnancy": "anyone who is pregnant",
+      "children": "children",
+      "older_adults": "older family members"
+    },
+    "personal": "For {who}: {advice}"
+  },
+  "quick": {
+    "title": "Quick answers",
+    "answer": {
+      "yes": "Yes",
+      "limited": "Limited",
+      "no": "No"
+    },
+    "mask": {
+      "question": "Mask needed?",
+      "yes": "If you'll be outside, wear a well-fitted N95, KN95 or FFP2. Cloth and surgical masks don't filter these fine particles well.",
+      "sensitive": "For sensitive family members going outside, a well-fitted N95, KN95 or FFP2 helps. Others can usually go without.",
+      "no": "Not needed for most people right now."
+    },
+    "ventilate": {
+      "question": "Safe to air out now?",
+      "yes": "Yes, this is a good time to open windows for a short while.",
+      "later": "Not now. A better time is {day}, {range}.",
+      "no": "Not now. Keep windows closed; air out only briefly if needed for cooking fumes."
+    },
+    "kids_play": {
+      "question": "Kids outdoor play?",
+      "yes": "Yes, it's fine for children to play outside.",
+      "limited": "Keep it shorter and calmer, with more breaks. Watch for coughing or breathlessness.",
+      "no": "Move play indoors today, or wait for a cleaner time."
+    }
+  },
+  "assumptions": {
+    "forecast_day": "Based on the forecast for {day}.",
+    "commute": "Commute of {km} km each way, {days} days a week, by {mode}.",
+    "travel_speed": "Average door-to-door speed of {speed} km/h by {mode} (our assumption), used to estimate time in transit.",
+    "home_home_closed": "Indoors at home with windows mostly closed.",
+    "home_home_leaky": "Indoors at home in a poorly sealed home, so outdoor air gets in more easily.",
+    "exercise": "Outdoor exercise of about an hour in the {time}.",
+    "exercise_moved": "Moved to the cleanest daytime window, starting at {start}.",
+    "purifier_night": "A correctly sized HEPA purifier runs in the bedroom overnight (10 pm to 6 am).",
+    "purifier_real_world": "Real-world results are lower than lab claims because people run units at low speed, for shorter times, with doors open.",
+    "respirator_hours": "A well-fitted N95, KN95 or FFP2 worn for the {hours} hours spent outside or in transit.",
+    "respirator_fit": "Protection depends heavily on fit; a loose or cloth mask protects far less.",
+    "car_baseline_open": "Assumes the car is currently driven with windows open or outside-air ventilation.",
+    "sealing_effect": "Sealing gaps brings a leaky home close to a typical closed home. The effect varies widely and has no pooled study value.",
+    "travel_alone": "Assumes the household makes the trip alone, so private-vehicle emissions are per vehicle-km.",
+    "grid": "Electricity emissions use the grid average for {country}.",
+    "heating_demand": "Heating {rooms} room(s) with about {kw} kW of heat for {hours} hours a day over a {days}-day season (our assumptions).",
+    "heating_indoor_not_counted": "Smoke breathed indoors from heating isn't included here, so the health benefit is larger than the outdoor emissions suggest.",
+    "ranges_factor_only": "Ranges reflect uncertainty in emission factors only; your own fuel use is taken as given.",
+    "biogenic_co2": "CO2 from burning wood isn't counted (standard IPCC practice, assuming regrowth). If the wood isn't regrown, the climate benefit of switching is larger.",
+    "kitchen_air": "Kitchen air change is based on 24-hour measurements in rural South Asian homes (Shupler et al. 2018).",
+    "kitchen_air_unknown": "We have no measured kitchen-air data for this fuel change.",
+    "cooking_fuel_use": "Uses {kg} kg of {fuel} per week, as you entered.",
+    "cooking_fuel_unknown": "Add how much fuel you use per week to see emissions and savings for cooking.",
+    "per_10kg": "Per 10 kg burned.",
+    "burning_leaves": "Open leaf burning; the range reflects different leaf types.",
+    "burning_garbage": "Open burning of household garbage also releases toxic gases from plastics."
+  },
+  "units": {
+    "km_driven": "km not driven",
+    "kwh_electricity": "kWh of electricity",
+    "kg_wood": "kg of wood or biomass",
+    "kg_coal": "kg of coal",
+    "kg_kerosene": "kg of kerosene",
+    "kg_lpg": "kg of LPG",
+    "kg_gas": "kg of gas"
+  },
+  "fallback": {
+    "summary": {
+      "clean": "Air quality is {band} right now. It's a good day to get outside; here is a simple routine.",
+      "mid": "Air quality is {band} right now. Keep outdoor time to the cleaner hours below, with more breaks if anyone is sensitive.",
+      "bad": "Air quality is {band} right now. Plan most of your day indoors and use the cleaner windows below for anything you need to do outside."
+    },
+    "emergency": "If anyone has chest pain, severe breathlessness or bluish lips, seek emergency care immediately. Talk to a doctor about long-term conditions.",
+    "block": {
+      "morning": {
+        "title": "Morning at home",
+        "advice_clean": "Open a window briefly while you get ready.",
+        "advice_mid": "Keep windows mostly closed. Air out only if the forecast shows a clean window.",
+        "advice_bad": "Keep windows and doors closed. Run a purifier if you have one, and avoid sweeping, incense or frying with open windows."
+      },
+      "commute": {
+        "title": "Travel",
+        "advice_clean": "Fine to travel as usual.",
+        "advice_mid": "A well-fitted N95, KN95 or FFP2 helps sensitive family members. Avoid busy roads where you can.",
+        "advice_bad": "Wear a well-fitted N95, KN95 or FFP2 (cloth and surgical masks don't filter fine smog particles). Close car windows and use recirculation. Avoid walking along busy roads."
+      },
+      "work": {
+        "title": "Work or school (indoors)",
+        "advice": "Stay indoors where you can. Ask the school or workplace to keep windows closed on smoggy mornings."
+      },
+      "evening": {
+        "title": "Evening at home and cooking",
+        "advice": "Use the extractor fan or a cracked window only while cooking, then close it. Avoid incense, candles and unvented kerosene or charcoal heaters; they add smoke and can release carbon monoxide."
+      },
+      "night": {
+        "title": "Night",
+        "advice": "Keep the bedroom closed. If you have a purifier, run it in the bedroom overnight. Never use a charcoal or unvented heater in a closed room: carbon monoxide can build up."
+      },
+      "outdoor": {
+        "title": "Best time outdoors",
+        "advice": "The cleanest hours of the day for school runs, errands and a walk. Keep to quieter streets."
+      },
+      "exercise": {
+        "title": "Exercise outdoors",
+        "advice_clean": "Good conditions for outdoor exercise.",
+        "advice_mid": "Keep it lighter and shorter than usual, and stop if you cough or feel breathless.",
+        "advice_bad": "This is the cleanest hour today, but air is still unhealthy. Prefer indoor movement; if you go out, keep it gentle and brief."
+      },
+      "ventilate": {
+        "title": "Air out the home",
+        "advice": "Outside air is clearly cleaner than indoors now. Open windows for a short while, then close them."
+      }
+    },
+    "lower_commute": "Lower-emission option: {to}.",
+    "lower_cooking": "Cleaner cooking option: {to}.",
+    "lower_night": "A bedroom purifier lowers overnight exposure.",
+    "action": {
+      "respirator": {
+        "title": "Wear a well-fitted respirator outside",
+        "detail": "An N95, KN95 or FFP2 that seals to your face cuts what you breathe in while you wear it. Cloth masks don't."
+      },
+      "purifier": {
+        "title": "Clean the bedroom air overnight",
+        "detail": "Run a purifier in the bedroom while you sleep, or build a box-fan filter. Keep the door and windows closed."
+      },
+      "exercise": {
+        "title": "Move exercise to the cleanest hour",
+        "detail": "Exercising in the best window instead of your usual time lowers what you breathe in."
+      },
+      "car": {
+        "title": "Use recirculation in the car",
+        "detail": "Close the windows and set the air to recirculate so less smog gets into the cabin."
+      },
+      "seal": {
+        "title": "Seal the draughts at home",
+        "detail": "Gaps around doors and windows let smog in. Sealing them is free or low cost and works all winter."
+      },
+      "commute": {
+        "title": "Try {to} for your commute",
+        "detail": "Switching your commute to {to} on some days cuts emissions and changes how much smog you breathe on the way."
+      },
+      "cooking": {
+        "title": "Cook with {to}",
+        "detail": "A cleaner cooking fuel or stove greatly reduces smoke in the kitchen."
+      },
+      "heating": {
+        "title": "Heat with {to}",
+        "detail": "Switching how you heat cuts the smoke you add to the neighbourhood's air. Check safety and cost first."
+      },
+      "stop_burning": {
+        "title": "Skip burning waste or leaves",
+        "detail": "Open burning is a big source of local smog. Compost leaves or use your municipal pickup instead."
+      },
+      "windows": {
+        "title": "Keep windows closed in smoggy hours",
+        "detail": "Open them only in the cleaner windows shown on your dashboard."
+      },
+      "check_air": {
+        "title": "Check the air before you go out",
+        "detail": "Look at today's forecast and pick the cleanest hours for outdoor time."
+      }
+    },
+    "name": {
+      "bus": "the bus",
+      "metro": "the metro",
+      "walk": "walking",
+      "cycle": "cycling",
+      "electric": "electric heating",
+      "heat_pump": "a heat pump",
+      "lpg": "LPG",
+      "induction": "an induction hob",
+      "improved_biomass": "an improved stove",
+      "coal": "coal",
+      "wood": "wood",
+      "kerosene": "kerosene",
+      "gas": "gas",
+      "biomass": "wood or dung",
+      "car_petrol": "a petrol car",
+      "car_diesel": "a diesel car",
+      "car_cng": "a CNG car",
+      "car_ev": "an electric car",
+      "two_wheeler": "a two-wheeler",
+      "auto_rickshaw": "an auto-rickshaw",
+      "burn_leaves": "Burning leaves",
+      "burn_garbage": "Burning household waste",
+      "no_burning": "Composting and municipal pickup"
+    },
+    "hack": {
+      "seal_gaps": {
+        "title": "Find and close air leaks",
+        "cost": "Free",
+        "step1": "On a windy day, hold a tissue near door and window edges to feel for draughts.",
+        "step2": "Close the gaps with rolled towels, spare cloth or tape.",
+        "step3": "Keep trickle vents and unused rooms closed during smoggy days."
+      },
+      "cooking_vent": {
+        "title": "Vent cooking smoke",
+        "cost": "Free",
+        "step1": "Turn on the extractor fan, or crack a window only while cooking.",
+        "step2": "Use the back burners and lids to cut smoke.",
+        "step3": "Close the window again as soon as you finish."
+      },
+      "avoid_smoke": {
+        "title": "Cut indoor smoke sources",
+        "cost": "Free",
+        "step1": "Skip incense, candles and mosquito coils on smoggy days.",
+        "step2": "Avoid frying at high heat and burning anything indoors.",
+        "step3": "If you must heat with fuel, do it in a ventilated space away from sleepers.",
+        "caution": "Unvented kerosene, charcoal or gas heaters can release carbon monoxide. Never run them in a closed room while people sleep."
+      },
+      "air_out_smart": {
+        "title": "Air out only at the right time",
+        "cost": "Free",
+        "step1": "Open windows only in the 'air out' windows shown on your dashboard.",
+        "step2": "Open two windows on opposite sides for a short, strong draught.",
+        "step3": "Close them again when the air gets worse."
+      },
+      "plants_myth": {
+        "title": "Myth: houseplants clean smoggy air",
+        "cost": "Free",
+        "step1": "Houseplants don't meaningfully clean smoggy air. You would need an impractical number of them.",
+        "step2": "Keep plants for how they look, and use sealing and filtering for air quality."
+      },
+      "box_fan_filter": {
+        "title": "Build a box-fan air filter (Corsi-Rosenthal box)",
+        "cost": "Low cost: a box fan, four furnace filters and tape",
+        "step1": "Get a 20-inch box fan and four matching MERV 13 furnace filters.",
+        "step2": "Tape the filters into a cube with the fan on top, blowing air out.",
+        "step3": "Place it in the room you use most and run it on low or medium.",
+        "step4": "Replace the filters when they are visibly dirty."
+      },
+      "weatherstrip": {
+        "title": "Weatherstrip doors and windows",
+        "cost": "Low cost: foam tape or draught strips",
+        "step1": "Measure the gaps around doors and windows.",
+        "step2": "Stick foam tape or draught strips along them.",
+        "step3": "Pay most attention to the bedroom."
+      },
+      "respirator": {
+        "title": "Keep a few N95, KN95 or FFP2 respirators",
+        "cost": "Low cost: a few respirators",
+        "step1": "Choose a respirator that seals around the nose and chin.",
+        "step2": "Wear it for the time you are outside or in busy traffic.",
+        "step3": "Cloth and surgical masks don't filter fine smog particles."
+      },
+      "purifier": {
+        "title": "Buy a HEPA purifier for the bedroom",
+        "cost": "Investment: depends on size and brand",
+        "step1": "Look for a HEPA purifier with its CADR (clean air delivery rate) listed.",
+        "step2": "For your room you need about {cadr} m³/h ({cfm} CFM) to change the air 4 to 5 times an hour.",
+        "step2_generic": "Aim for a CADR of room volume (m³) x 5 per hour; use the sizing calculator on this page.",
+        "step3": "Place it away from walls and run it overnight with the door closed.",
+        "step4": "Replace filters as the maker advises."
+      }
+    },
+    "swap": {
+      "transport": {
+        "feasibility": "Works on days and routes where {to} is practical; even a few days a week helps.",
+        "first_step": "Try {to} once this week."
+      },
+      "heating": {
+        "feasibility": "Depends on your budget, electricity supply and safety needs.",
+        "first_step": "Ask a local supplier or neighbour about the cost of {to}, and heat only the rooms you use."
+      },
+      "cooking": {
+        "feasibility": "Cleaner cooking depends on fuel availability and cost.",
+        "first_step": "Find out where to get {to} locally, or ask about community or subsidy schemes."
+      },
+      "waste": {
+        "feasibility": "Burning is avoidable almost everywhere with a pickup or a compost heap.",
+        "first_step": "Set up a compost heap or ask your municipality or neighbourhood association about waste pickup."
+      },
+      "generic": {
+        "current": "Heating several rooms",
+        "alternative": "Heating one sealed room",
+        "feasibility": "Costs nothing and works with any heater you already use safely.",
+        "first_step": "Close doors to rooms you don't use and heat just the one where the family gathers."
+      }
+    }
   }
 }
