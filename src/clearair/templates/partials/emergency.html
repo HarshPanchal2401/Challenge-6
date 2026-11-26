@@ -1,0 +1,20 @@
+{# Emergency guidance. Uses the native Popover API: no JavaScript, Esc closes it, focus is managed by the browser. #}
+<div id="emergency" popover role="dialog" aria-labelledby="emergency-title"
+     class="m-auto max-h-[90dvh] w-[min(36rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
+  <div class="flex items-start gap-3">
+    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-danger-muted text-danger">{{ icon('triangle-alert', 'size-5') }}</span>
+    <h2 id="emergency-title" class="pt-1.5 text-lg font-bold">{{ t('emergency.title') }}</h2>
+  </div>
+  <ul class="mt-4 list-disc space-y-2 ps-6 leading-relaxed">
+    {% for key in ['chest', 'breath', 'lips', 'confusion', 'child'] %}
+    <li>{{ t('emergency.symptoms.' ~ key) }}</li>
+    {% endfor %}
+  </ul>
+  <p class="mt-4 rounded-xl bg-danger-muted p-4 font-semibold leading-relaxed">{{ t('emergency.call') }}</p>
+  <p class="mt-3 text-sm leading-relaxed text-muted-foreground">{{ t('emergency.inhaler') }}</p>
+  <h3 class="mt-5 font-semibold">{{ t('emergency.co_title') }}</h3>
+  <p class="mt-1 text-sm leading-relaxed">{{ t('emergency.co_body') }}</p>
+  <div class="mt-6 flex justify-end">
+    <button type="button" popovertarget="emergency" popovertargetaction="hide" class="btn btn-secondary">{{ t('emergency.close') }}</button>
+  </div>
+</div>

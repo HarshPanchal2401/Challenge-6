@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+
+# Built by `uv run clearair-css`; committed so the app runs without a CSS build.
+src/clearair/static/css/app.css linguist-generated=true -diff

@@ -1,0 +1,43 @@
+{% from "components/ui.html" import theme_toggle, emergency_button %}
+<header class="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+  <div class="container-page flex h-16 items-center gap-2">
+    <a href="/" class="me-auto inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold tracking-tight md:me-4">
+      <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">{{ icon('wind', 'size-5') }}</span>
+      <span class="text-lg">{{ t('app.name') }}</span>
+    </a>
+
+    <nav aria-label="{{ t('a11y.main_nav') }}" class="me-auto hidden xl:block">
+      <ul class="flex items-center gap-1">
+        {% for page in nav %}
+        <li>
+          <a href="{{ page.path }}" class="nav-link"{% if current_path == page.path %} aria-current="page"{% endif %}>
+            {{ t('nav.' ~ page.key) }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    {{ emergency_button(t) }}
+    {{ theme_toggle(t) }}
+
+    {# Mobile menu: <details> needs no JavaScript and is keyboard-accessible. #}
+    <details class="group xl:hidden">
+      <summary class="btn btn-ghost btn-icon list-none [&::-webkit-details-marker]:hidden" aria-label="{{ t('a11y.open_menu') }}">
+        <span class="group-open:hidden">{{ icon('menu') }}</span>
+        <span class="hidden group-open:inline">{{ icon('x') }}</span>
+      </summary>
+      <nav aria-label="{{ t('a11y.main_nav') }}" class="absolute inset-x-0 top-16 border-b border-border bg-background shadow-lg">
+        <ul class="container-page grid gap-1 py-3 sm:grid-cols-2">
+          {% for page in nav %}
+          <li>
+            <a href="{{ page.path }}" class="nav-link w-full"{% if current_path == page.path %} aria-current="page"{% endif %}>
+              {{ icon(page.icon, 'size-5') }} {{ t('nav.' ~ page.key) }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

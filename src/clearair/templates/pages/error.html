@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import button, page_header %}
+
+{% block title %}{{ t('errors.not_found_title') if status_code == 404 else status_code }} · {{ t('app.name') }}{% endblock %}
+
+{% block content %}
+<div class="container-page">
+  {{ page_header(t('errors.not_found_title') if status_code == 404 else status_code|string, t('errors.not_found_body') if status_code == 404 else None) }}
+  {{ button(t('placeholder.back_home'), href='/', variant='secondary') }}
+</div>
+{% endblock %}

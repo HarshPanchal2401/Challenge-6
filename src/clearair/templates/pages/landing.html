@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import button, feature_card %}
+
+{% block content %}
+<section class="container-page grid items-center gap-10 py-12 sm:py-20 md:grid-cols-[3fr_2fr]">
+  <div class="flex flex-col items-start gap-5">
+    <span class="badge">{{ icon('shield-check', 'size-3.5') }} {{ t('landing.eyebrow') }}</span>
+    <h1 class="text-balance text-4xl font-bold tracking-tight sm:text-5xl">{{ t('landing.title') }}</h1>
+    <p class="max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">{{ t('landing.lead') }}</p>
+    <div class="flex flex-wrap gap-3">
+      {{ button(t('landing.cta'), href='/onboarding', icon_name='arrow-right') }}
+      {{ button(t('landing.cta_secondary'), href='/dashboard', variant='secondary') }}
+    </div>
+  </div>
+
+  {# Live AQI for the detected city is filled in by Phase 2 (air-quality data). #}
+  <aside id="live-aqi" class="card flex flex-col gap-3 p-6" aria-labelledby="live-aqi-title">
+    <div class="flex items-center gap-2 text-muted-foreground">
+      {{ icon('map-pin', 'size-4') }}
+      <h2 id="live-aqi-title" class="text-sm font-semibold uppercase tracking-wide">{{ t('landing.live_title') }}</h2>
+    </div>
+    <p class="leading-relaxed">{{ t('landing.live_body') }}</p>
+    {# Neutral AQI scale preview: colour is always paired with a text label. #}
+    <ol class="mt-2 grid grid-cols-6 gap-1" aria-hidden="true">
+      {# Full class names (not built from a variable) so Tailwind's scanner finds them. #}
+      {% for cls in ['bg-aqi-good', 'bg-aqi-moderate', 'bg-aqi-usg', 'bg-aqi-unhealthy', 'bg-aqi-very-unhealthy', 'bg-aqi-hazardous'] %}
+      <li class="h-2 rounded-full {{ cls }}"></li>
+      {% endfor %}
+    </ol>
+  </aside>
+</section>
+
+<section class="container-page py-8" aria-labelledby="features-title">
+  <h2 id="features-title" class="mb-6 text-2xl font-bold tracking-tight">{{ t('landing.features_title') }}</h2>
+  <div class="grid gap-4 md:grid-cols-3">
+    {{ feature_card('clock', t('landing.features.routine_title'), t('landing.features.routine_body')) }}
+    {{ feature_card('house', t('landing.features.indoor_title'), t('landing.features.indoor_body')) }}
+    {{ feature_card('chart-line', t('landing.features.impact_title'), t('landing.features.impact_body')) }}
+  </div>
+</section>
+
+<section class="container-page py-8" aria-labelledby="privacy-title">
+  <div class="card flex flex-col gap-3 bg-accent p-6 text-accent-foreground sm:flex-row sm:items-start sm:gap-5">
+    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-foreground">{{ icon('lock', 'size-5') }}</span>
+    <div>
+      <h2 id="privacy-title" class="text-lg font-semibold">{{ t('landing.privacy_title') }}</h2>
+      <p class="mt-1 leading-relaxed">{{ t('landing.privacy_body') }}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

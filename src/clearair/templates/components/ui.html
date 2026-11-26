@@ -1,0 +1,51 @@
+{#
+  Reusable UI components (shadcn-style), as Jinja macros.
+  Import with: {% from "components/ui.html" import button, card, ... %}
+#}
+
+{% macro button(label, href=None, variant="primary", icon_name=None, type="button") -%}
+  {% set cls = "btn btn-" ~ variant %}
+  {% if href %}
+  <a href="{{ href }}" class="{{ cls }}">{{ label }}{% if icon_name %} {{ icon(icon_name, 'size-4 rtl:-scale-x-100') }}{% endif %}</a>
+  {% else %}
+  <button type="{{ type }}" class="{{ cls }}">{{ label }}{% if icon_name %} {{ icon(icon_name, 'size-4 rtl:-scale-x-100') }}{% endif %}</button>
+  {% endif %}
+{%- endmacro %}
+
+{% macro card(class_="") -%}
+  <div class="card {{ class_ }}">{{ caller() }}</div>
+{%- endmacro %}
+
+{% macro feature_card(icon_name, title, body) -%}
+  <article class="card flex flex-col gap-3 p-5">
+    <span class="grid size-10 place-items-center rounded-xl bg-accent text-accent-foreground">{{ icon(icon_name, 'size-5') }}</span>
+    <h3 class="text-base font-semibold">{{ title }}</h3>
+    <p class="text-sm leading-relaxed text-muted-foreground">{{ body }}</p>
+  </article>
+{%- endmacro %}
+
+{% macro page_header(title, description=None) -%}
+  <header class="flex flex-col gap-2 pb-6 pt-8 sm:pt-12">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ title }}</h1>
+    {% if description %}<p class="max-w-2xl text-muted-foreground">{{ description }}</p>{% endif %}
+  </header>
+{%- endmacro %}
+
+{% macro emergency_button(t) -%}
+  <button type="button" popovertarget="emergency" class="btn min-h-11 border border-danger/40 px-3 text-danger hover:bg-danger-muted">
+    {{ icon('triangle-alert', 'size-4') }}
+    <span class="hidden sm:inline">{{ t('emergency.link') }}</span>
+    <span class="sr-only sm:hidden">{{ t('emergency.link') }}</span>
+  </button>
+{%- endmacro %}
+
+{% macro theme_toggle(t) -%}
+  <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle
+          data-label-template="{{ t('theme.toggle') }}"
+          data-mode-system="{{ t('theme.system') }}" data-mode-light="{{ t('theme.light') }}" data-mode-dark="{{ t('theme.dark') }}"
+          aria-label="{{ t('theme.toggle', mode=t('theme.system')) }}">
+    <span data-theme-icon="system">{{ icon('monitor') }}</span>
+    <span data-theme-icon="light" hidden>{{ icon('sun') }}</span>
+    <span data-theme-icon="dark" hidden>{{ icon('moon') }}</span>
+  </button>
+{%- endmacro %}

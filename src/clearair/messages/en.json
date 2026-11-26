@@ -1,0 +1,122 @@
+{
+  "app": {
+    "name": "ClearAir",
+    "tagline": "Calm, practical help for smoggy days",
+    "description": "ClearAir helps families plan their day around air pollution, clean the air at home on any budget, and cut their own emissions, with every number explained."
+  },
+  "a11y": {
+    "skip_to_content": "Skip to main content",
+    "open_menu": "Open menu",
+    "main_nav": "Main navigation",
+    "external": "(opens in a new tab)"
+  },
+  "nav": {
+    "dashboard": "Today",
+    "plan": "Daily plan",
+    "indoor": "Indoor air",
+    "alternatives": "Alternatives",
+    "impact": "My impact",
+    "chat": "Ask ClearAir",
+    "community": "Community",
+    "settings": "Settings"
+  },
+  "theme": {
+    "label": "Colour theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Match device",
+    "toggle": "Change colour theme (currently: {mode})"
+  },
+  "emergency": {
+    "link": "Emergency symptoms?",
+    "title": "Seek emergency care now if you notice:",
+    "symptoms": {
+      "chest": "Chest pain, pressure or tightness",
+      "breath": "Severe breathlessness, or being unable to speak in full sentences",
+      "lips": "Bluish or grey lips, face or fingertips",
+      "confusion": "Confusion, fainting, or unusual drowsiness",
+      "child": "In babies and children: very fast breathing, the skin pulling in between the ribs, or being hard to wake"
+    },
+    "co_title": "Carbon monoxide warning",
+    "co_body": "Headache, dizziness, nausea or tiredness while a stove, heater or charcoal is burning indoors can mean carbon monoxide poisoning. Turn it off if safe, get everyone into fresh air, and call for help.",
+    "call": "Call your local emergency number. Common numbers: 112 (EU and India), 911 (USA), 120 (China), 1122 (Pakistan), 102 (Nepal), 103 (Mongolia).",
+    "inhaler": "If someone has an asthma or COPD action plan from their doctor, follow it while you get help.",
+    "close": "Close"
+  },
+  "footer": {
+    "disclaimer_title": "Health disclaimer",
+    "disclaimer": "ClearAir gives general information about air pollution, not medical advice. It cannot diagnose or treat any condition. Talk to a doctor about health concerns, especially for children, older adults, pregnancy, or heart and lung conditions.",
+    "privacy": "Your household profile stays on this device. When we ask the AI for suggestions, we send only health-condition flags and household counts, never names.",
+    "data": "Air quality and weather data:",
+    "data_source": "Open-Meteo",
+    "data_license": "(CC BY 4.0)",
+    "rights": "Built to help families breathe easier."
+  },
+  "landing": {
+    "eyebrow": "Winter smog guide for families",
+    "title": "Breathe easier on smoggy days",
+    "lead": "ClearAir reads today's air-quality forecast for your city and turns it into a simple plan for your family: when to go out, when to open the windows, and how to clean the air at home on any budget.",
+    "cta": "Get my family's plan",
+    "cta_secondary": "See today's air",
+    "live_title": "Air quality near you",
+    "live_body": "Search for your city to see live air quality and the next 48 hours.",
+    "features_title": "What ClearAir does",
+    "features": {
+      "routine_title": "A daily plan around the smog",
+      "routine_body": "Hour-by-hour advice on the best times to go outside, air out your home, exercise and commute, based on the local forecast.",
+      "indoor_title": "Cleaner air at home",
+      "indoor_body": "Free fixes first, then low-cost and longer-term options, from sealing gaps to a DIY box-fan filter.",
+      "impact_title": "Clear, honest numbers",
+      "impact_body": "Every suggestion shows how much it may reduce your exposure, your emissions and your costs, with the method explained."
+    },
+    "privacy_title": "Our privacy promise",
+    "privacy_body": "No account needed. Your family's details stay on your device. We never send names to the AI, and you can clear everything in one tap."
+  },
+  "pages": {
+    "onboarding": {
+      "title": "Set up your household",
+      "description": "Four short steps: where you live, who's at home, your home, and your daily routine."
+    },
+    "dashboard": {
+      "title": "Today's air",
+      "description": "Live air quality, the 48-hour forecast, and today's top actions for your family."
+    },
+    "plan": {
+      "title": "Your daily plan",
+      "description": "A time-by-time routine that keeps outdoor time to the cleanest hours."
+    },
+    "indoor": {
+      "title": "Indoor air",
+      "description": "Practical ways to clean the air at home, grouped by budget."
+    },
+    "alternatives": {
+      "title": "Lower-emission alternatives",
+      "description": "Realistic swaps for heating, cooking, transport and energy, with their impact."
+    },
+    "impact": {
+      "title": "My impact",
+      "description": "The exposure and emissions you've avoided this season."
+    },
+    "chat": {
+      "title": "Ask ClearAir",
+      "description": "Questions about today's air, answered using your local data."
+    },
+    "community": {
+      "title": "Community",
+      "description": "Tips, school walking groups, and toolkits for organisers."
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Profile, language, units and your data."
+    }
+  },
+  "placeholder": {
+    "badge": "Coming soon",
+    "body": "This section is being built. In the meantime, the emergency guidance and health information on every page are ready to use.",
+    "back_home": "Back to home"
+  },
+  "errors": {
+    "not_found_title": "Page not found",
+    "not_found_body": "We couldn't find that page."
+  }
+}

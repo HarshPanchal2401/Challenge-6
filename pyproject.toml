@@ -1,0 +1,81 @@
+[project]
+name = "clearair"
+version = "0.1.0"
+description = "ClearAir: a GenAI assistant helping families navigate winter smog and urban air pollution."
+authors = [
+    { name = "harshpanchal-241", email = "harshpanchal.nexuslink@gmail.com" }
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "jinja2>=3.1.6",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+# `uv run clearair-dev`  -> dev server with auto-reload
+# `uv run clearair-css`  -> build Tailwind CSS (add --watch to rebuild on change)
+clearair-dev = "clearair.cli:dev"
+clearair-css = "clearair.cli:build_css"
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "mypy>=2.4.1",
+    "pytailwindcss>=0.4.2",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+# ---------------------------------------------------------------- tooling ---
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",   # pycodestyle + pyflakes
+    "I",             # isort
+    "B",             # bugbear
+    "UP",            # pyupgrade
+    "SIM",           # simplify
+    "RUF",           # ruff-specific
+    "N",             # naming
+    "S",             # bandit (security)
+    "PTH",           # prefer pathlib
+]
+ignore = [
+    "B008",  # FastAPI's Depends()/Query() defaults are idiomatic
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest works
+"src/clearair/ui/icons.py" = ["E501"]  # SVG path data copied verbatim from Lucide
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["clearair"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["clearair"]
+branch = true

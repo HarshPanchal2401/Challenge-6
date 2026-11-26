@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{ locale.lang }}" dir="{{ locale.direction }}" data-air="{% block air_band %}unknown{% endblock %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('app.name') }}: {{ t('app.tagline') }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ t('app.description') }}{% endblock %}">
+  <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1620" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="{{ static_url('icons/favicon.svg') }}" type="image/svg+xml">
+  {# Apply the saved theme before first paint to avoid a light/dark flash. #}
+  <script>(function(){var m;try{m=localStorage.getItem("clearair-theme")}catch(e){}if(m==="dark"||((!m||m==="system")&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")})()</script>
+  <link rel="stylesheet" href="{{ static_url('css/app.css') }}">
+  <script src="{{ static_url('js/app.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="flex min-h-dvh flex-col">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-3 focus:shadow-lg">
+    {{ t('a11y.skip_to_content') }}
+  </a>
+
+  {% include "partials/header.html" %}
+
+  <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+  {% include "partials/emergency.html" %}
+</body>
+</html>

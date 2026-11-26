@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import button, page_header %}
+
+{% block title %}{{ t('pages.' ~ page.key ~ '.title') }} · {{ t('app.name') }}{% endblock %}
+{% block description %}{{ t('pages.' ~ page.key ~ '.description') }}{% endblock %}
+
+{% block content %}
+<div class="container-page">
+  {{ page_header(t('pages.' ~ page.key ~ '.title'), t('pages.' ~ page.key ~ '.description')) }}
+  <div class="card flex flex-col items-start gap-4 p-6">
+    <span class="badge">{{ icon('info', 'size-3.5') }} {{ t('placeholder.badge') }}</span>
+    <p class="max-w-xl leading-relaxed text-muted-foreground">{{ t('placeholder.body') }}</p>
+    {{ button(t('placeholder.back_home'), href='/', variant='secondary') }}
+  </div>
+</div>
+{% endblock %}
