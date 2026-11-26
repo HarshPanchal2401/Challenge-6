@@ -69,6 +69,6 @@ def test_happy_path_location_onboarding_plan(base_url: str) -> None:
             # My impact: tick an action and see the total appear.
             page.goto(f"{base_url}/impact")
             page.click("[data-log]")
-            page.wait_for_selector("text=actions logged", timeout=15000)
+            page.wait_for_selector(r"text=/\d+ actions? logged/", timeout=15000)
         finally:
             browser.close()

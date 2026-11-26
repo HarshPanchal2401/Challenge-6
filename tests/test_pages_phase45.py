@@ -212,3 +212,11 @@ def test_impact_without_location_and_bad_counts(client: TestClient) -> None:
     set_location(client, *DELHI)
     bad = client.post("/fragments/impact", json={"counts": {"x": "many"}})
     assert bad.status_code == 422
+
+
+def test_impact_singular_and_exposure_only_wording(client: TestClient) -> None:
+    set_location(client, *DELHI)
+    first = client.post("/fragments/impact", json={"profile": FULL_PROFILE}).text
+    purifier = next(i for i in re.findall(r'data-log="([^"]+)"', first) if i.startswith("purifier"))
+    res = client.post("/fragments/impact", json={"counts": {purifier: 1}, "today": [purifier]})
+    assert "1 action logged" in res.text and "no carbon total" in res.text

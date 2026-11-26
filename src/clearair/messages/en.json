@@ -797,7 +797,9 @@
     "done": "Done today",
     "log": "I did this today",
     "times": "Logged {n} times",
-    "note": "Totals add up each logged day using ClearAir's estimates. They are ranges, not exact measurements. Your log stays on this device."
+    "note": "Totals add up each logged day using ClearAir's estimates. They are ranges, not exact measurements. Your log stays on this device.",
+    "actions_logged_one": "1 action logged",
+    "exposure_only": "These actions cut the smog you breathe in rather than emissions, so there is no carbon total to add up. Every logged day still counts."
   },
   "dash": {
     "next_title": "What would you like to do?",
