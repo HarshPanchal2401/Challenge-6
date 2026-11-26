@@ -113,9 +113,9 @@
         {% if not totals.co2e_kg and not totals.pm25_g %}<p class="text-sm text-muted-foreground">{{ t('tracker.exposure_only') }}</p>{% endif %}
       </div>
     {% endif %}
-    <details class="mt-2 text-[15px] leading-relaxed text-body">
+    <details class="pop mt-2 self-start">
       <summary class="btn btn-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden">{{ t('tracker.how_title') }}</summary>
-      <div class="mt-3 flex max-w-3xl flex-col gap-2">
+      <div class="flex flex-col gap-2">
         <p>{{ t('tracker.how_air') }}</p>
         <p>{{ t('tracker.how_co2') }}</p>
         <p>{{ t('tracker.note') }}</p>

@@ -35,9 +35,9 @@
         <dd class="text-sm text-body">{{ t('whatif.trips_note') }}</dd>
       </div>
     </dl>
-    <details class="text-sm text-body">
+    <details class="pop self-start text-sm text-body">
       <summary class="btn btn-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden">{{ t('whatif.how') }}</summary>
-      <p class="mt-3 max-w-3xl leading-relaxed">{{ t('whatif.how_body', km=fmt.number(whatif.km_day), low=fmt.number(whatif.co2_low_day, 1), high=fmt.number(whatif.co2_high_day, 1)) }}</p>
+      <p>{{ t('whatif.how_body', km=fmt.number(whatif.km_day), low=fmt.number(whatif.co2_low_day, 1), high=fmt.number(whatif.co2_high_day, 1)) }}</p>
     </details>
   </section>
   {% endif %}
