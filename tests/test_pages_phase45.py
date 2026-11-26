@@ -1,5 +1,7 @@
 """Onboarding, settings and AI fragment routes (rule-based planner by default in tests)."""
 
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -130,3 +132,12 @@ def test_create_app_builds_provider_state() -> None:
     app = create_app()
     with TestClient(app):
         assert app.state.provider is None  # MOCK_AI default: rule-based planner
+
+
+def test_worse_options_are_not_shown_as_negative_savings(client: TestClient) -> None:
+    """Switching to the bus can raise exposure: say "More", never "Less ... -6%"."""
+    set_location(client, *DELHI)
+    html = post_fragment(client, "plan").text
+    assert "Less PM2.5 breathed in:</span> <strong>-" not in html
+    assert "Lower-emission option:</strong> Lower-emission option" not in html
+    assert re.search(r"(More|Change in) PM2\.5 breathed in", html)

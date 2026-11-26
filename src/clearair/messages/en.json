@@ -378,7 +378,7 @@
         "advice": "Outside air is clearly cleaner than indoors now. Open windows for a short while, then close them."
       }
     },
-    "lower_commute": "Lower-emission option: {to}.",
+    "lower_commute": "Try {to} instead.",
     "lower_cooking": "Cleaner cooking option: {to}.",
     "lower_night": "A bedroom purifier lowers overnight exposure.",
     "action": {
@@ -727,7 +727,13 @@
       "high": "Confidence: high"
     },
     "note": "Ranges reflect uncertainty in published emission factors.",
-    "upfront": "Upfront cost"
+    "upfront": "Upfront cost",
+    "exposure_more": "More PM2.5 breathed in",
+    "exposure_mixed": "Change in PM2.5 breathed in",
+    "pm25_more": "More PM2.5 emitted",
+    "pm25_mixed": "Change in PM2.5 emitted",
+    "co2e_more": "More CO₂e emitted",
+    "co2e_mixed": "Change in CO₂e emitted"
   },
   "settings": {
     "profile": "Your household profile",
