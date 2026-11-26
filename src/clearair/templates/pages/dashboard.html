@@ -19,6 +19,17 @@
     {% include "partials/aqi_hero.html" %}
     {% if chart %}{% include "partials/pm_chart.html" %}{% endif %}
     {% include "partials/best_windows.html" %}
+    <section aria-labelledby="next-title">
+      <h2 id="next-title" class="mb-3 text-xl font-semibold">{{ t('dash.next_title') }}</h2>
+      <div class="grid gap-3 sm:grid-cols-3">
+        {% for href, ic, key in [('/plan', 'clock', 'plan'), ('/chat', 'message-circle', 'chat'), ('/impact', 'chart-line', 'impact')] %}
+        <a href="{{ href }}" class="card flex flex-col gap-1 p-4 transition-colors hover:bg-muted">
+          <span class="flex items-center gap-2 font-semibold">{{ icon(ic, 'size-5') }} {{ t('dash.' ~ key) }}</span>
+          <span class="text-sm text-muted-foreground">{{ t('dash.' ~ key ~ '_body') }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
   {% else %}
     {{ air_error(error, t, '/dashboard') }}
   {% endif %}

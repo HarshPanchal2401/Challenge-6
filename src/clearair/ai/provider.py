@@ -7,7 +7,7 @@ and return it from `ai.service.provider_for`. Nothing else changes.
 from typing import Literal, Protocol
 
 Tier = Literal["main", "fast"]
-Kind = Literal["plan", "hacks", "alternatives"]
+Kind = Literal["plan", "hacks", "alternatives", "chat"]
 
 
 class ProviderError(Exception):

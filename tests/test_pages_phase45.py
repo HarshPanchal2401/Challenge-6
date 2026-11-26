@@ -24,10 +24,10 @@ def test_setup_pages_render(client: TestClient, path: str) -> None:
     assert res.status_code == 200 and "<h1" in res.text
 
 
-def test_onboarding_has_four_steps_and_never_asks_for_names(client: TestClient) -> None:
+def test_onboarding_is_short_and_never_asks_for_names(client: TestClient) -> None:
     html = client.get("/onboarding").text
-    assert html.count("data-step") >= 4
-    assert "data-skip" in html
+    assert html.count("<select") == 2 and html.count('type="checkbox"') == 6  # 5 questions
+    assert "Skip, use general advice" in html
     assert 'name="name"' not in html and "Your name" not in html
 
 
@@ -36,7 +36,7 @@ def test_ai_pages_ask_for_location_first_then_load_fragment(client: TestClient, 
     assert "data-ai-fragment" not in client.get(path).text  # location picker instead
     set_location(client, *DELHI)
     html = client.get(path).text
-    assert "data-ai-fragment" in html and "data-need-profile" in html
+    assert "data-ai-fragment" in html and "data-need-profile" in html  # nudge, not a gate
 
 
 def test_plan_fragment_renders_rule_based_plan_with_impact_numbers(client: TestClient) -> None:
@@ -45,7 +45,7 @@ def test_plan_fragment_renders_rule_based_plan_with_impact_numbers(client: TestC
     assert res.status_code == 200
     assert "Your top 3 actions" in res.text and "Hour by hour" in res.text
     assert "built-in guidance" in res.text  # rules banner, no AI configured
-    assert "How we estimated this" in res.text  # impact chip with assumptions
+    assert "See how we worked this out" in res.text  # impact chip with assumptions
 
 
 @pytest.mark.parametrize("kind", ["hacks", "alternatives"])
@@ -138,6 +138,77 @@ def test_worse_options_are_not_shown_as_negative_savings(client: TestClient) -> 
     """Switching to the bus can raise exposure: say "More", never "Less ... -6%"."""
     set_location(client, *DELHI)
     html = post_fragment(client, "plan").text
-    assert "Less PM2.5 breathed in:</span> <strong>-" not in html
+    assert "Less smog breathed in:</span> <strong>-" not in html
     assert "Lower-emission option:</strong> Lower-emission option" not in html
-    assert re.search(r"(More|Change in) PM2\.5 breathed in", html)
+    assert re.search(r"(More|Change in) smog breathed in", html)
+
+
+def test_nav_is_short(client: TestClient) -> None:
+    html = client.get("/").text
+    for label in ("Today", "My plan", "Ask ClearAir", "My impact", "Settings"):
+        assert label in html
+    assert "Indoor air" not in html.split("</header>")[0]
+
+
+def test_chat_and_impact_pages_render(client: TestClient) -> None:
+    assert "data-chat-form" not in client.get("/chat").text  # asks for location first
+    set_location(client, *DELHI)
+    chat = client.get("/chat").text
+    assert "data-chat-form" in chat and chat.count("data-starter") == 4
+    assert "data-impact" in client.get("/impact").text
+
+
+@pytest.mark.parametrize(
+    ("question", "needle"),
+    [
+        ("Can my kids play outside?", "calmer"),
+        ("Do I need a mask?", "N95"),
+        ("Should I open the windows?", "windows"),
+        ("When can I go for a run?", "cleanest time"),
+        ("Do I need a purifier?", "HEPA"),
+        ("blah blah", "Tap a question"),
+    ],
+)
+def test_chat_rule_answers(client: TestClient, question: str, needle: str) -> None:
+    set_location(client, *DELHI)
+    res = client.post("/fragments/chat", json={"profile": FULL_PROFILE, "question": question})
+    assert res.status_code == 200 and "Right now the air is" in res.text
+    assert needle.lower() in res.text.lower()
+
+
+def test_chat_validates_and_throttles(client: TestClient) -> None:
+    set_location(client, *DELHI)
+    assert client.post("/fragments/chat", json={"question": "x"}).status_code == 422
+    assert client.post("/fragments/chat", json={"question": "y" * 400}).status_code == 422
+    throttle = Throttle(limit=1)
+    client.app.dependency_overrides[get_throttle] = lambda: throttle  # type: ignore[attr-defined]
+    ok = client.post("/fragments/chat", json={"question": "Do I need a mask?"})
+    assert ok.status_code == 200
+    assert client.post("/fragments/chat", json={"question": "Do I need a mask?"}).status_code == 429
+
+
+def test_chat_without_location_is_friendly(client: TestClient) -> None:
+    res = client.post("/fragments/chat", json={"question": "Do I need a mask?"})
+    assert res.status_code == 400 and "Choose your location" in res.text
+
+
+def test_impact_fragment_lists_actions_and_adds_up_logs(client: TestClient) -> None:
+    set_location(client, *DELHI)
+    empty = client.post("/fragments/impact", json={"profile": FULL_PROFILE})
+    assert empty.status_code == 200 and "Nothing logged yet" in empty.text
+    assert "data-log=" in empty.text
+    ids = re.findall(r'data-log="([^"]+)"', empty.text)
+    bus = next(i for i in ids if i.startswith("commute_"))
+    done = client.post(
+        "/fragments/impact",
+        json={"profile": FULL_PROFILE, "counts": {bus: 3}, "today": [bus]},
+    )
+    assert "3 actions logged" in done.text and "Done today" in done.text
+    assert "Logged 3 times" in done.text and "Carbon pollution" in done.text
+
+
+def test_impact_without_location_and_bad_counts(client: TestClient) -> None:
+    assert client.post("/fragments/impact", json={}).status_code == 400
+    set_location(client, *DELHI)
+    bad = client.post("/fragments/impact", json={"counts": {"x": "many"}})
+    assert bad.status_code == 422

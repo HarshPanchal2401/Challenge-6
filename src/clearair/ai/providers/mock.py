@@ -7,6 +7,7 @@ from clearair.ai.provider import Kind, Tier
 # Fixture replies for MOCK_AI=true. They include one unknown impactRef on purpose, so the
 # "drop references the server didn't compute" path is exercised in development too.
 _MOCK: dict[Kind, dict[str, object]] = {
+    "chat": {"answer": "[mock] Keep outdoor time to the cleaner hours and close windows at peaks."},
     "plan": {
         "summary": "[mock] A calm, practical day: keep outdoor time to the cleaner hours.",
         "timeBlocks": [

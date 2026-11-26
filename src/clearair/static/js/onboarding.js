@@ -1,102 +1,51 @@
-// Four-step, skippable onboarding wizard. Without JS all steps show and the form simply can't save.
+// Quick setup: five questions on one screen. Everything else uses sensible defaults, and answers
+// are merged into any existing profile so nothing saved earlier is lost.
 (() => {
   "use strict";
 
-  const form = document.querySelector("[data-wizard]");
+  const form = document.querySelector("[data-onboarding]");
   if (!form) return;
-  const steps = [...form.querySelectorAll("[data-step]")];
-  const total = steps.length;
-  const label = document.querySelector("[data-step-label]");
-  const bar = document.querySelector("[data-progress]");
-  const back = form.querySelector("[data-back]");
-  const next = form.querySelector("[data-next]");
-  const finish = form.querySelector("[data-finish]");
-  let current = 0;
+  const $ = (id) => form.querySelector("#" + id);
+  const MOTORISED = ["two_wheeler", "auto_rickshaw", "car_petrol", "car_diesel", "car_cng", "car_ev", "bus", "metro"];
+  const DEFAULT_KM = 10;
+  const CONDITIONS = { lung: "asthma", heart: "heart_disease", pregnant: "pregnancy" };
 
-  const get = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
-  function set(obj, path, value) {
-    const keys = path.split(".");
-    const last = keys.pop();
-    keys.reduce((o, k) => (o[k] ??= {}), obj)[last] = value;
+  function fill(p) {
+    if (!p) return;
+    $("kids").checked = (p.household?.children || 0) > 0;
+    $("older").checked = (p.household?.elderly || 0) > 0;
+    const conds = p.household?.conditions || [];
+    for (const [id, cond] of Object.entries(CONDITIONS)) $(id).checked = conds.includes(cond);
+    if (p.home?.heatingFuel) $("heating").value = p.home.heatingFuel;
+    if (p.lifestyle?.commuteMode) $("commute").value = p.lifestyle.commuteMode;
+    $("purifier").checked = Boolean(p.home?.hasPurifier);
   }
 
-  function fields() {
-    return [...form.querySelectorAll("[data-path]")];
+  function collect(existing) {
+    const p = structuredClone(existing || { version: 1 });
+    p.household = { adults: 2, elderly: 0, ...p.household };
+    p.home = { ...p.home };
+    p.lifestyle = { ...p.lifestyle };
+    p.household.children = $("kids").checked ? Math.max(1, p.household.children || 0) : 0;
+    p.household.elderly = $("older").checked ? Math.max(1, p.household.elderly || 0) : 0;
+    p.household.conditions = Object.entries(CONDITIONS)
+      .filter(([id]) => $(id).checked)
+      .map(([, cond]) => cond);
+    p.home.heatingFuel = $("heating").value;
+    p.home.hasPurifier = $("purifier").checked;
+    const mode = $("commute").value;
+    p.lifestyle.commuteMode = mode;
+    if (MOTORISED.includes(mode) && !p.lifestyle.commuteKmOneWay) p.lifestyle.commuteKmOneWay = DEFAULT_KM;
+    if (mode === "none") p.lifestyle.commuteKmOneWay = 0;
+    return p;
   }
 
-  function fill(profile) {
-    if (!profile) return;
-    for (const el of fields()) {
-      const value = get(profile, el.dataset.path);
-      if (value == null) continue;
-      if (el.type === "checkbox") {
-        el.checked = el.dataset.value ? value.includes(el.dataset.value) : Boolean(value);
-      } else {
-        el.value = value;
-      }
-    }
-    const goals = profile.lifestyle?.goals;
-    if (goals?.length) form.querySelector("[name=priority]").value = goals[0];
-  }
-
-  function collect() {
-    const profile = { version: 1 };
-    for (const el of fields()) {
-      const path = el.dataset.path;
-      if (el.type === "checkbox" && el.dataset.value) {
-        const list = get(profile, path) || [];
-        if (el.checked) list.push(el.dataset.value);
-        set(profile, path, list);
-      } else if (el.type === "checkbox") {
-        set(profile, path, el.checked);
-      } else if (el.type === "number") {
-        if (el.value !== "") set(profile, path, Number(el.value));
-      } else if (el.value !== "") {
-        set(profile, path, el.value);
-      }
-    }
-    const first = form.querySelector("[name=priority]").value;
-    const all = ["health", "emissions", "money"];
-    set(profile, "lifestyle.goals", [first, ...all.filter((g) => g !== first)]);
-    return profile;
-  }
-
-  function show(index) {
-    current = Math.max(0, Math.min(total - 1, index));
-    steps.forEach((s, i) => (s.hidden = i !== current));
-    back.hidden = current === 0;
-    next.hidden = current === total - 1;
-    finish.hidden = current !== total - 1;
-    label.textContent = label.dataset.template.replace("{n}", current + 1).replace("{total}", total);
-    bar.value = current + 1;
-    steps[current].querySelector("h2")?.focus();
-  }
-
-  function valid() {
-    const inputs = [...steps[current].querySelectorAll("input, select")];
-    return inputs.every((i) => i.reportValidity());
-  }
-
-  function save() {
-    const ok = window.ClearAir.profile.save(collect());
-    if (!ok) {
-      document.querySelector("[data-save-error]").hidden = false;
-      return;
-    }
-    window.location.href = "/plan";
-  }
-
-  next.addEventListener("click", () => valid() && show(current + 1));
-  back.addEventListener("click", () => show(current - 1));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (valid()) save();
-  });
-  document.querySelector("[data-skip]")?.addEventListener("click", () => {
-    window.ClearAir.profile.save(collect()); // defaults for anything left blank
-    window.location.href = "/plan";
+    const store = window.ClearAir.profile;
+    if (store.save(collect(store.load()))) window.location.href = "/plan";
+    else form.querySelector("[data-save-error]").classList.remove("hidden");
   });
 
   fill(window.ClearAir.profile.load());
-  show(0);
 })();

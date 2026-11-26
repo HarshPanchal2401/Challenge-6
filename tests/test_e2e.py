@@ -52,13 +52,23 @@ def test_happy_path_location_onboarding_plan(base_url: str) -> None:
             page.click("#location-results button, [data-location-picker] ul button")
             page.wait_for_url("**/onboarding")
 
-            page.click("[data-next]")  # step 2: household
-            page.fill("[data-path='household.children']", "1")
-            page.click("[data-skip]")  # saves what's filled in, defaults for the rest
+            page.check("#kids")
+            page.select_option("#heating", "wood")
+            page.click("button[type=submit]")
             page.wait_for_url("**/plan")
 
             page.wait_for_selector("text=Your top 3 actions", timeout=15000)
             assert page.locator("#timeline").count() == 1
             assert page.evaluate("localStorage.getItem('clearair-profile')") is not None
+
+            # Ask ClearAir: a starter question gets an answer.
+            page.goto(f"{base_url}/chat")
+            page.click("[data-starter]")
+            page.wait_for_selector("text=Right now the air is", timeout=15000)
+
+            # My impact: tick an action and see the total appear.
+            page.goto(f"{base_url}/impact")
+            page.click("[data-log]")
+            page.wait_for_selector("text=actions logged", timeout=15000)
         finally:
             browser.close()

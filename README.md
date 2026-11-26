@@ -88,6 +88,7 @@ tests, run `uv run playwright install chromium` once.
 | `GET /api/air-quality?lat=&lon=` | Current US/EU/India indices, dominant pollutant, headline, best windows, 48-hour chart series |
 | `GET /api/geocode?q=&lang=` | City search results (Open-Meteo geocoding, cached for a week) |
 | `GET /api/health` | Version and AI mode |
+| `POST /fragments/{plan,hacks,alternatives,chat,impact}` | Server-rendered HTML for the pages above (profile in the JSON body) |
 
 ## Environment variables
 
@@ -193,6 +194,16 @@ Deliberate honesty choices:
 `health/` holds EPA's cautionary statements by AQI category, WHO 2021 guideline values and the
 rule-based quick answers (mask, ventilate, kids' play). `ai/fallback.py` builds a full plan, hacks
 and alternatives from these, in the same schemas the LLM will use.
+
+## Using the app
+
+| Page | What it does |
+|---|---|
+| **Today** | Live air quality, forecast chart, best times, and three shortcuts |
+| **My plan** | Hour-by-hour steps, plus tabs for *Home air* fixes and *Greener swaps*. Works without any setup; personalising takes 5 quick questions |
+| **Ask ClearAir** | Short answers to questions like "Can my kids play outside?" (AI when configured, rule-based otherwise) |
+| **My impact** | Tick "I did this today" on actions; totals (carbon and smoke particles avoided) come from the impact engine. The log stays on your device |
+| **Settings** | Edit your household, change location, clear all local data |
 
 ## How the AI is used (and kept honest)
 

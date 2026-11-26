@@ -12,6 +12,7 @@
   clearBtn?.addEventListener("click", async () => {
     if (!window.confirm(clearBtn.dataset.confirm)) return;
     window.ClearAir?.profile.clear();
+    window.ClearAir?.log.clear();
     try {
       await fetch("/settings/clear", { method: "POST" });
     } catch {

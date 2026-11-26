@@ -17,10 +17,10 @@ class Page:
 PAGES: tuple[Page, ...] = (
     Page("dashboard", "/dashboard", "wind"),
     Page("plan", "/plan", "clock"),
-    Page("indoor", "/indoor", "house"),
-    Page("alternatives", "/alternatives", "leaf"),
-    Page("impact", "/impact", "chart-line"),
+    Page("indoor", "/indoor", "house", in_nav=False),
+    Page("alternatives", "/alternatives", "leaf", in_nav=False),
     Page("chat", "/chat", "message-circle"),
+    Page("impact", "/impact", "chart-line"),
     Page("community", "/community", "users", feature_flag="feature_community"),
     Page("settings", "/settings", "sliders"),
     Page("onboarding", "/onboarding", "map-pin", in_nav=False),

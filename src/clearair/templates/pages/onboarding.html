@@ -4,113 +4,52 @@
 {% block description %}{{ t('pages.onboarding.description') }}{% endblock %}
 {% block head %}<script src="{{ static_url('js/profile.js') }}" defer></script><script src="{{ static_url('js/onboarding.js') }}" defer></script>{% endblock %}
 
-{% macro field(label, path, kind='number', min=None, max=None, step=None, help=None, default=None) -%}
-  {% set id = 'f-' ~ path|replace('.', '-') %}
-  <div class="flex flex-col gap-1.5">
-    <label for="{{ id }}" class="text-sm font-medium">{{ label }}</label>
-    <input id="{{ id }}" type="{{ kind }}" data-path="{{ path }}" {% if min is not none %}min="{{ min }}"{% endif %} {% if max is not none %}max="{{ max }}"{% endif %}
-           {% if step %}step="{{ step }}"{% endif %} {% if default is not none %}value="{{ default }}"{% endif %}
-           {% if kind == 'number' %}inputmode="decimal"{% endif %} {% if help %}aria-describedby="{{ id }}-help"{% endif %}
-           class="min-h-11 w-full rounded-lg border border-border bg-card px-3 text-base">
-    {% if help %}<p id="{{ id }}-help" class="text-sm text-muted-foreground">{{ help }}</p>{% endif %}
-  </div>
-{%- endmacro %}
-
-{% macro choice(label, path, group, values, default) -%}
-  {% set id = 'f-' ~ path|replace('.', '-') %}
-  <div class="flex flex-col gap-1.5">
-    <label for="{{ id }}" class="text-sm font-medium">{{ label }}</label>
-    <select id="{{ id }}" data-path="{{ path }}" class="min-h-11 w-full rounded-lg border border-border bg-card px-3 text-base">
-      {% for v in values %}<option value="{{ v }}" {% if v == default %}selected{% endif %}>{{ t('options.' ~ group ~ '.' ~ v) }}</option>{% endfor %}
-    </select>
-  </div>
-{%- endmacro %}
-
-{% macro check(label, path, value=None) -%}
+{% macro check(id, label) -%}
   <label class="flex min-h-11 items-center gap-3 text-base">
-    <input type="checkbox" data-path="{{ path }}" {% if value %}data-value="{{ value }}"{% endif %} class="size-5 rounded border-border accent-[var(--primary)]">
+    <input type="checkbox" id="{{ id }}" class="size-5 rounded border-border accent-[var(--primary)]">
     <span>{{ label }}</span>
   </label>
 {%- endmacro %}
 
+{% macro choice(id, label, group, values) -%}
+  <div class="flex flex-col gap-1.5">
+    <label for="{{ id }}" class="text-base font-semibold">{{ label }}</label>
+    <select id="{{ id }}" class="min-h-11 w-full rounded-lg border border-border bg-card px-3 text-base">
+      {% for v in values %}<option value="{{ v }}">{{ t('options.' ~ group ~ '.' ~ v) }}</option>{% endfor %}
+    </select>
+  </div>
+{%- endmacro %}
+
 {% block content %}
-<div class="container-page max-w-2xl pb-12">
+<div class="container-page max-w-xl pb-12">
   {{ page_header(t('pages.onboarding.title'), t('pages.onboarding.description')) }}
 
-  <div class="mb-4 flex items-center justify-between gap-3 text-sm text-muted-foreground">
-    <span data-step-label data-template="{{ t('wizard.step_of', n='{n}', total='{total}') }}">{{ t('wizard.step_of', n=1, total=4) }}</span>
-    <progress data-progress max="4" value="1" class="h-2 w-40" aria-hidden="true"></progress>
-  </div>
-
-  <form data-wizard novalidate class="card flex flex-col gap-6 p-5 sm:p-6">
-    <fieldset data-step class="flex flex-col gap-4 border-0 p-0">
-      <legend class="sr-only">{{ t('wizard.s1') }}</legend>
-      <h2 tabindex="-1" class="text-xl font-semibold focus:outline-none">{{ t('wizard.s1') }}</h2>
-      <p class="text-muted-foreground">{{ t('wizard.s1_help') }}</p>
-      <p class="flex items-center gap-2 font-medium">{{ icon('map-pin', 'size-5') }} {{ place.label if place else t('wizard.no_location') }}</p>
+  <form data-onboarding novalidate class="card flex flex-col gap-6 p-5 sm:p-6">
+    <section class="flex flex-col gap-2" aria-labelledby="q-where">
+      <h2 id="q-where" class="text-base font-semibold">{{ t('wizard.q_where') }}</h2>
+      <p class="flex items-center gap-2">{{ icon('map-pin', 'size-5') }} <span>{{ place.label if place else t('wizard.no_location') }}</span></p>
       <a class="btn btn-secondary self-start" href="/location?next=/onboarding">{{ t('wizard.change_location') if place else t('wizard.choose_location') }}</a>
+    </section>
+
+    <fieldset class="flex flex-col gap-1 border-0 p-0">
+      <legend class="mb-1 text-base font-semibold">{{ t('wizard.q_who') }}</legend>
+      {{ check('kids', t('wizard.kids')) }}
+      {{ check('older', t('wizard.older')) }}
+      {{ check('lung', t('wizard.lung')) }}
+      {{ check('heart', t('wizard.heart')) }}
+      {{ check('pregnant', t('wizard.pregnant')) }}
     </fieldset>
 
-    <fieldset data-step hidden class="flex flex-col gap-4 border-0 p-0">
-      <legend class="sr-only">{{ t('wizard.s2') }}</legend>
-      <h2 tabindex="-1" class="text-xl font-semibold focus:outline-none">{{ t('wizard.s2') }}</h2>
-      <div class="grid gap-4 sm:grid-cols-3">
-        {{ field(t('wizard.adults'), 'household.adults', min=0, max=20, default=2) }}
-        {{ field(t('wizard.children'), 'household.children', min=0, max=20, default=0) }}
-        {{ field(t('wizard.elderly'), 'household.elderly', min=0, max=20, default=0) }}
-      </div>
-      <div role="group" aria-labelledby="cond-label" class="flex flex-col">
-        <p id="cond-label" class="mb-1 text-sm font-medium">{{ t('wizard.conditions') }}</p>
-        {% for c in conditions %}{{ check(t('options.condition.' ~ c), 'household.conditions', c) }}{% endfor %}
-      </div>
-    </fieldset>
+    {{ choice('heating', t('wizard.q_heating'), 'heating', heating) }}
+    {{ choice('commute', t('wizard.q_commute'), 'commute', commute) }}
+    {{ check('purifier', t('wizard.purifier')) }}
 
-    <fieldset data-step hidden class="flex flex-col gap-4 border-0 p-0">
-      <legend class="sr-only">{{ t('wizard.s3') }}</legend>
-      <h2 tabindex="-1" class="text-xl font-semibold focus:outline-none">{{ t('wizard.s3') }}</h2>
-      <div class="grid gap-4 sm:grid-cols-2">
-        {{ choice(t('wizard.home_type'), 'home.homeType', 'home_type', ['apartment', 'house', 'informal'], 'apartment') }}
-        {{ choice(t('wizard.window_sealing'), 'home.windowSealing', 'sealing', ['good', 'average', 'poor'], 'average') }}
-        {{ choice(t('wizard.heating_fuel'), 'home.heatingFuel', 'heating', heating, 'none') }}
-        {{ field(t('wizard.heated_rooms'), 'home.heatedRooms', min=0, max=20, default=1) }}
-        {{ choice(t('wizard.cooking_fuel'), 'home.cookingFuel', 'cooking', cooking, 'lpg') }}
-        {{ field(t('wizard.cooking_kg'), 'home.cookingFuelKgPerWeek', min=0.1, max=500, step='any', help=t('wizard.cooking_kg_help')) }}
-      </div>
-      {{ check(t('wizard.purifier'), 'home.hasPurifier') }}
-      {{ check(t('wizard.ac_filter'), 'home.hasAcFilter') }}
-    </fieldset>
-
-    <fieldset data-step hidden class="flex flex-col gap-4 border-0 p-0">
-      <legend class="sr-only">{{ t('wizard.s4') }}</legend>
-      <h2 tabindex="-1" class="text-xl font-semibold focus:outline-none">{{ t('wizard.s4') }}</h2>
-      <div class="grid gap-4 sm:grid-cols-2">
-        {{ choice(t('wizard.commute_mode'), 'lifestyle.commuteMode', 'commute', commute, 'none') }}
-        {{ field(t('wizard.commute_km'), 'lifestyle.commuteKmOneWay', min=0, max=200, step='any', default=0) }}
-        {{ field(t('wizard.commute_days'), 'lifestyle.commuteDaysPerWeek', min=0, max=7, default=5) }}
-        {{ choice(t('wizard.budget'), 'lifestyle.budget', 'budget', ['tight', 'moderate', 'comfortable'], 'moderate') }}
-        {{ field(t('wizard.day_start'), 'lifestyle.dayStart', 'time', default='09:00') }}
-        {{ field(t('wizard.day_end'), 'lifestyle.dayEnd', 'time', default='17:00') }}
-        {{ choice(t('wizard.exercise'), 'lifestyle.outdoorExercise', 'exercise', ['none', 'weekly', 'daily'], 'none') }}
-        {{ choice(t('wizard.exercise_time'), 'lifestyle.exerciseTime', 'exercise_time', ['morning', 'afternoon', 'evening'], 'morning') }}
-        <div class="flex flex-col gap-1.5">
-          <label for="f-priority" class="text-sm font-medium">{{ t('wizard.priority') }}</label>
-          <select id="f-priority" name="priority" class="min-h-11 w-full rounded-lg border border-border bg-card px-3 text-base">
-            {% for g in ['health', 'emissions', 'money'] %}<option value="{{ g }}">{{ t('options.goal.' ~ g) }}</option>{% endfor %}
-          </select>
-        </div>
-      </div>
-      {{ check(t('wizard.pets'), 'lifestyle.pets') }}
-      {{ check(t('wizard.burns'), 'lifestyle.burnsWasteOrLeaves') }}
-    </fieldset>
-
-    <p class="hidden text-sm text-danger" data-save-error role="alert" hidden>{{ t('ai.error') }}</p>
     <p class="text-sm text-muted-foreground">{{ icon('shield-check', 'size-4 inline') }} {{ t('wizard.saved_note') }}</p>
+    <p class="hidden text-sm text-danger" data-save-error role="alert">{{ t('ai.error') }}</p>
 
     <div class="flex flex-wrap items-center gap-3">
-      <button type="button" class="btn btn-secondary" data-back hidden>{{ t('wizard.back') }}</button>
-      <button type="button" class="btn btn-primary" data-next>{{ t('wizard.next') }}</button>
-      <button type="submit" class="btn btn-primary" data-finish hidden>{{ t('wizard.finish') }}</button>
-      <button type="button" class="btn btn-ghost ms-auto" data-skip>{{ t('wizard.skip') }}</button>
+      <button type="submit" class="btn btn-primary">{{ t('wizard.finish') }}</button>
+      <a href="/plan" class="btn btn-ghost">{{ t('wizard.skip') }}</a>
     </div>
   </form>
 </div>

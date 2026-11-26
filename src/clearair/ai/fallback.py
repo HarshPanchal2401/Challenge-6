@@ -217,8 +217,11 @@ ACTION_KEY = {
 ACTION_ORDER = tuple(ACTION_KEY)
 
 
-def _action_for(est: ImpactEstimate, t: Translator) -> Action:
-    kind = next(k for p, k in ACTION_KEY.items() if est.id.startswith(p))
+def action_for(est: ImpactEstimate, t: Translator) -> Action | None:
+    """Plain-language title and detail for an impact estimate (None if it has no copy)."""
+    kind = next((k for p, k in ACTION_KEY.items() if est.id.startswith(p)), None)
+    if kind is None:
+        return None
     params: dict[str, str] = {}
     if "_to_" in est.id:
         params["to"] = t(f"fallback.name.{est.id.rsplit('_to_', 1)[1]}")
@@ -237,7 +240,7 @@ def _actions(
         if prefix == "respirator_outside" and level < 3:
             continue  # masks matter when air is clearly unhealthy
         by_prefix += [e for e in impacts if e.id.startswith(prefix) and e not in by_prefix][:1]
-    actions = [_action_for(e, t) for e in by_prefix[:3]]
+    actions = [a for e in by_prefix[:3] if (a := action_for(e, t))]
     for generic in ("windows", "check_air"):
         if len(actions) < 3:
             actions.append(

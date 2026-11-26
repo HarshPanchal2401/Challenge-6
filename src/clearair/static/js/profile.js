@@ -35,5 +35,47 @@
     },
   };
 
-  window.ClearAir = Object.assign(window.ClearAir || {}, { profile: localStore });
+  // Log of "I did this today" ticks for the impact tracker: { actionId: ["2026-11-26", ...] }.
+  const LOG_KEY = "clearair-log";
+  const readLog = () => {
+    try {
+      return JSON.parse(localStorage.getItem(LOG_KEY)) || {};
+    } catch {
+      return {};
+    }
+  };
+  const writeLog = (log) => {
+    try {
+      localStorage.setItem(LOG_KEY, JSON.stringify(log));
+    } catch {
+      /* storage unavailable: ticks last until the page closes */
+    }
+  };
+  const logStore = {
+    today: () => new Date().toLocaleDateString("sv-SE"), // local date as YYYY-MM-DD
+    counts() {
+      const log = readLog();
+      return Object.fromEntries(Object.entries(log).map(([id, days]) => [id, days.length]));
+    },
+    doneOn(day) {
+      return Object.entries(readLog()).filter(([, days]) => days.includes(day)).map(([id]) => id);
+    },
+    toggle(id, day) {
+      const log = readLog();
+      const days = new Set(log[id] || []);
+      if (days.has(day)) days.delete(day);
+      else days.add(day);
+      log[id] = [...days].slice(-366);
+      writeLog(log);
+    },
+    clear() {
+      try {
+        localStorage.removeItem(LOG_KEY);
+      } catch {
+        /* nothing to clear */
+      }
+    },
+  };
+
+  window.ClearAir = Object.assign(window.ClearAir || {}, { profile: localStore, log: logStore });
 })();

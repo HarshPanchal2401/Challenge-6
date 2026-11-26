@@ -73,7 +73,11 @@ class Alternatives(_Schema):
     swaps: list[Swap] = Field(min_length=1, max_length=12)
 
 
-Output = DailyPlan | IndoorHacks | Alternatives
+class ChatReply(_Schema):
+    answer: str = Field(min_length=1, max_length=900)
+
+
+Output = DailyPlan | IndoorHacks | Alternatives | ChatReply
 
 
 # Fields holding items that may carry an impactRef.

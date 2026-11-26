@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import ValidationError
 
 from clearair import location as loc
+from clearair.ai import chat as chat_ai
 from clearair.air import service
 from clearair.air.openmeteo import UpstreamError
 from clearair.air.summary import AirSummary, InsufficientDataError
@@ -18,7 +19,7 @@ from clearair.config import get_settings
 from clearair.deps import get_cache, get_http, get_now
 from clearair.i18n import resolve_locale, translator
 from clearair.i18n.formatting import Formatter
-from clearair.profile import CommuteMode, Condition, CookingFuel, HeatingFuel
+from clearair.profile import CommuteMode, HeatingFuel
 from clearair.ui.charts import build_pm_chart
 from clearair.ui.navigation import PAGES, Page, is_enabled
 from clearair.ui.templating import templates
@@ -32,7 +33,16 @@ Now = Annotated[datetime, Depends(get_now)]
 SearchQuery = Annotated[str, Query(max_length=80)]
 
 # Pages that are fully implemented; the rest render a placeholder until their phase lands.
-IMPLEMENTED = {"dashboard", "plan", "indoor", "alternatives", "onboarding", "settings"}
+IMPLEMENTED = {
+    "dashboard",
+    "plan",
+    "indoor",
+    "alternatives",
+    "chat",
+    "impact",
+    "onboarding",
+    "settings",
+}
 
 
 async def _load_air(
@@ -176,6 +186,26 @@ for _key, _kind in AI_PAGES.items():
     _register_ai_page(_key, _kind)
 
 
+def _needs_place(key: str, template: str, extra: dict[str, Any] | None = None) -> None:
+    page = PAGE_BY_KEY[key]
+
+    async def view(request: Request) -> HTMLResponse:
+        place = loc.from_cookie(request)
+        if place is None:
+            return templates.TemplateResponse(
+                request, "pages/location.html", {"query": "", "results": None, "next": page.path}
+            )
+        return templates.TemplateResponse(
+            request, template, {"page": page, "place": place, **(extra or {})}
+        )
+
+    router.add_api_route(page.path, view, methods=["GET"], name=key)
+
+
+_needs_place("chat", "pages/chat.html", {"starters": chat_ai.STARTERS})
+_needs_place("impact", "pages/impact.html")
+
+
 @router.get("/onboarding", name="onboarding")
 async def onboarding(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
@@ -184,9 +214,7 @@ async def onboarding(request: Request) -> HTMLResponse:
         {
             "page": PAGE_BY_KEY["onboarding"],
             "place": loc.from_cookie(request),
-            "conditions": [c.value for c in Condition],
             "heating": [f.value for f in HeatingFuel],
-            "cooking": [f.value for f in CookingFuel],
             "commute": [m.value for m in CommuteMode],
         },
     )

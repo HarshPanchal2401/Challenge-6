@@ -10,6 +10,7 @@ import asyncio
 import hashlib
 import json
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -18,7 +19,14 @@ from pydantic import ValidationError
 from clearair.ai import fallback
 from clearair.ai.provider import Kind, LLMProvider, ProviderError, RateLimited, Tier
 from clearair.ai.providers import GroqProvider
-from clearair.ai.schemas import Alternatives, DailyPlan, IndoorHacks, Output, drop_unknown_refs
+from clearair.ai.schemas import (
+    Alternatives,
+    ChatReply,
+    DailyPlan,
+    IndoorHacks,
+    Output,
+    drop_unknown_refs,
+)
 from clearair.air.summary import AirSummary
 from clearair.cache import Cache
 from clearair.config import Settings
@@ -37,6 +45,7 @@ SCHEMAS: dict[Kind, type[Output]] = {
     "plan": DailyPlan,
     "hacks": IndoorHacks,
     "alternatives": Alternatives,
+    "chat": ChatReply,
 }
 
 SYSTEM = """You are ClearAir, a calm, practical assistant helping a family cope with air pollution.
@@ -62,6 +71,11 @@ SCHEMA_HINT: dict[Kind, str] = {
     "hacks": (
         '{"hacks": [{"title": str, "tier": "free|low_cost|investment", "steps": [str], '
         '"estimatedCost": str, "impactRef": str?, "caution": str?}]}. Free tier first.'
+    ),
+    "chat": (
+        '{"answer": str}. At most 90 words, plain sentences, no markdown. Answer only from the '
+        "facts given. If the question is not about air quality, health protection or reducing "
+        "emissions, politely say you can only help with those."
     ),
     "alternatives": (
         '{"swaps": [{"category": "heating|cooking|transport|energy|waste", "current": str, '
@@ -181,20 +195,18 @@ async def _ask_tier(
         return _parse(kind, raw, valid_ids)
 
 
-async def generate(
+async def run_chain(
     kind: Kind,
-    ctx: Context,
-    impacts: list[ImpactEstimate],
-    t: Translator,
-    locale: str,
     provider: LLMProvider | None,
     cache: Cache,
+    key: str,
+    user: str,
+    valid_ids: set[str],
+    rules: Callable[[], Output],
 ) -> Result:
-    valid_ids = {e.id for e in impacts}
+    """cache -> LLM (main, then fast) -> rule-based output. See the module docstring."""
     if provider is None:
-        return Result(_rules(kind, ctx, impacts, t), "rules")
-
-    key = cache_key(kind, ctx, impacts, locale)
+        return Result(rules(), "rules")
     cached = await cache.get(key)
     if cached:
         try:
@@ -202,8 +214,7 @@ async def generate(
         except ValidationError:
             log.warning("Discarding invalid cached AI output %s", key)
 
-    user = json.dumps(_facts(kind, ctx, impacts, t), default=str)
-    system = f"{SYSTEM}\n\nSchema: {SCHEMA_HINT[kind]}"
+    system = SYSTEM + "\n\nSchema: " + SCHEMA_HINT[kind]
     busy = False
     tiers: tuple[Tier, ...] = ("main", "fast")
     for tier in tiers:
@@ -218,4 +229,25 @@ async def generate(
         else:
             await cache.set(key, out.model_dump_json(by_alias=True), CACHE_TTL_S)
             return Result(out, "ai")
-    return Result(_rules(kind, ctx, impacts, t), "rules", busy=busy)
+    return Result(rules(), "rules", busy=busy)
+
+
+async def generate(
+    kind: Kind,
+    ctx: Context,
+    impacts: list[ImpactEstimate],
+    t: Translator,
+    locale: str,
+    provider: LLMProvider | None,
+    cache: Cache,
+) -> Result:
+    user = json.dumps(_facts(kind, ctx, impacts, t), default=str)
+    return await run_chain(
+        kind,
+        provider,
+        cache,
+        cache_key(kind, ctx, impacts, locale),
+        user,
+        {e.id for e in impacts},
+        lambda: _rules(kind, ctx, impacts, t),
+    )

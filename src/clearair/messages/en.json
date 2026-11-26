@@ -12,7 +12,7 @@
   },
   "nav": {
     "dashboard": "Today",
-    "plan": "Daily plan",
+    "plan": "My plan",
     "indoor": "Indoor air",
     "alternatives": "Alternatives",
     "impact": "My impact",
@@ -78,32 +78,32 @@
   },
   "pages": {
     "onboarding": {
-      "title": "Set up your household",
-      "description": "Four short steps: where you live, who's at home, your home, and your daily routine."
+      "title": "Personalise in 30 seconds",
+      "description": "Five quick questions. Everything else uses sensible defaults, and you can skip this and still get advice."
     },
     "dashboard": {
       "title": "Today's air",
       "description": "Live air quality, the 48-hour forecast, and today's top actions for your family."
     },
     "plan": {
-      "title": "Your daily plan",
-      "description": "A time-by-time routine that keeps outdoor time to the cleanest hours."
+      "title": "My plan",
+      "description": "What to do hour by hour, in plain steps."
     },
     "indoor": {
-      "title": "Indoor air",
-      "description": "Practical ways to clean the air at home, grouped by budget."
+      "title": "Cleaner air at home",
+      "description": "Simple fixes for your home, free ones first."
     },
     "alternatives": {
-      "title": "Lower-emission alternatives",
-      "description": "Realistic swaps for heating, cooking, transport and energy, with their impact."
+      "title": "Greener swaps",
+      "description": "Realistic changes that cut smoke and emissions."
     },
     "impact": {
       "title": "My impact",
-      "description": "The exposure and emissions you've avoided this season."
+      "description": "Tick off what you did today and see what it adds up to."
     },
     "chat": {
       "title": "Ask ClearAir",
-      "description": "Questions about today's air, answered using your local data."
+      "description": "Ask a quick question about today's air. Answers use your local forecast."
     },
     "community": {
       "title": "Community",
@@ -549,9 +549,9 @@
     "step_of": "Step {n} of {total}",
     "next": "Next",
     "back": "Back",
-    "skip": "Skip for now",
-    "finish": "Save and see my plan",
-    "saved_note": "Saved on this device only. Names are never asked for or sent anywhere.",
+    "skip": "Skip, use general advice",
+    "finish": "Show my plan",
+    "saved_note": "Saved on this device only. We never ask for names.",
     "s1": "Location",
     "s2": "Household",
     "s3": "Your home",
@@ -583,7 +583,16 @@
     "pets": "We have pets that go outside",
     "burns": "We sometimes burn waste or leaves",
     "budget": "Budget for improvements",
-    "priority": "Most important to you"
+    "priority": "Most important to you",
+    "q_where": "Where do you live?",
+    "q_who": "Who is at home? (tick any)",
+    "kids": "Children under 16",
+    "older": "Adults over 65",
+    "lung": "Someone with asthma or a lung condition",
+    "heart": "Someone with a heart condition",
+    "pregnant": "Someone who is pregnant",
+    "q_heating": "How do you heat your home?",
+    "q_commute": "How do you usually get to work or school?"
   },
   "options": {
     "condition": {
@@ -705,12 +714,20 @@
       "waste": "Waste"
     },
     "lower_emission": "Lower-emission option",
-    "plan_for": "Plan for {day}"
+    "plan_for": "Plan for {day}",
+    "nudge_title": "Want advice that fits your home?",
+    "nudge_body": "This is general advice. Answer 4 quick questions to personalise it.",
+    "nudge_cta": "Personalise (30 seconds)",
+    "tabs": {
+      "plan": "Daily plan",
+      "indoor": "Home air",
+      "alternatives": "Greener swaps"
+    }
   },
   "impact_chip": {
-    "exposure": "Less PM2.5 breathed in",
-    "pm25": "PM2.5 not emitted",
-    "co2e": "CO₂e avoided",
+    "exposure": "Less smog breathed in",
+    "pm25": "Smoke particles not released",
+    "co2e": "Carbon pollution avoided",
     "range": "{low} to {high}",
     "per": {
       "day": "per day",
@@ -719,7 +736,7 @@
       "season": "per season",
       "once": "one-off"
     },
-    "details": "How we estimated this",
+    "details": "See how we worked this out",
     "sources": "Sources",
     "confidence": {
       "low": "Confidence: low",
@@ -728,12 +745,12 @@
     },
     "note": "Ranges reflect uncertainty in published emission factors.",
     "upfront": "Upfront cost",
-    "exposure_more": "More PM2.5 breathed in",
-    "exposure_mixed": "Change in PM2.5 breathed in",
-    "pm25_more": "More PM2.5 emitted",
-    "pm25_mixed": "Change in PM2.5 emitted",
-    "co2e_more": "More CO₂e emitted",
-    "co2e_mixed": "Change in CO₂e emitted"
+    "exposure_more": "More smog breathed in",
+    "exposure_mixed": "Change in smog breathed in",
+    "pm25_more": "More smoke particles released",
+    "pm25_mixed": "Change in smoke particles released",
+    "co2e_more": "More carbon pollution",
+    "co2e_mixed": "Change in carbon pollution"
   },
   "settings": {
     "profile": "Your household profile",
@@ -749,5 +766,46 @@
     "clear": "Clear all my data",
     "cleared": "All local data cleared.",
     "confirm": "Clear your profile and location from this device?"
+  },
+  "chat": {
+    "now": "Right now the air is {category} (US AQI {aqi}).",
+    "default": "I can help with masks, children's play, opening windows and the best time to go out. Tap a question below.",
+    "purifier": "A HEPA air purifier in the room where you spend most time helps most. Keep doors closed and run it on a medium setting. The Home air tab has sizing tips.",
+    "outdoor_best": "The cleanest time to be outside is {day}, {range}.",
+    "outdoor_none": "There is no clearly clean window in the next 2 days, so keep time outside short.",
+    "placeholder": "Type a question, e.g. Can I go for a run?",
+    "send": "Ask",
+    "you": "You",
+    "assistant": "ClearAir",
+    "thinking": "Thinking...",
+    "privacy": "Please don't type names or personal details. Questions are sent to an AI service to answer.",
+    "starters_title": "Try asking",
+    "starters": {
+      "kids": "Can my kids play outside today?",
+      "mask": "Do I need a mask?",
+      "windows": "Should I open the windows?",
+      "outdoors": "When is the best time to go out?"
+    }
+  },
+  "tracker": {
+    "total_title": "What you've done so far",
+    "empty": "Nothing logged yet. Tick an action below on the days you do it.",
+    "actions_logged": "{n} actions logged",
+    "co2e": "Carbon pollution avoided",
+    "pm25": "Smoke particles not released",
+    "list_title": "Actions you can log",
+    "done": "Done today",
+    "log": "I did this today",
+    "times": "Logged {n} times",
+    "note": "Totals add up each logged day using ClearAir's estimates. They are ranges, not exact measurements. Your log stays on this device."
+  },
+  "dash": {
+    "next_title": "What would you like to do?",
+    "plan": "See my plan for today",
+    "plan_body": "Hour-by-hour steps to protect your family.",
+    "chat": "Ask a question",
+    "chat_body": "Masks, windows, kids, best time to go out.",
+    "impact": "Track my impact",
+    "impact_body": "Tick off what you did and watch it add up."
   }
 }

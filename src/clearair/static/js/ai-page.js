@@ -13,12 +13,12 @@
   let controller;
 
   async function load() {
-    const profile = window.ClearAir?.profile.load();
-    if (!profile) {
-      box.hidden = true;
+    // No profile? Show general advice (the server uses defaults) with a gentle nudge to personalise.
+    const saved = window.ClearAir?.profile.load();
+    const profile = saved || {};
+    if (!saved) {
       needProfile.classList.remove("hidden");
       needProfile.classList.add("flex");
-      return;
     }
     controller?.abort();
     controller = new AbortController();
