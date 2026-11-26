@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import button, page_header %}
+{% block title %}{{ t('pages.settings.title') }} · {{ t('app.name') }}{% endblock %}
+{% block description %}{{ t('pages.settings.description') }}{% endblock %}
+{% block head %}<script src="{{ static_url('js/profile.js') }}" defer></script><script src="{{ static_url('js/settings.js') }}" defer></script>{% endblock %}
+
+{% block content %}
+<div class="container-page max-w-2xl pb-12">
+  {{ page_header(t('pages.settings.title'), t('pages.settings.description')) }}
+  <div class="flex flex-col gap-4">
+    <section class="card flex flex-col items-start gap-3 p-5" aria-labelledby="s-profile">
+      <h2 id="s-profile" class="text-lg font-semibold">{{ t('settings.profile') }}</h2>
+      <p class="text-muted-foreground">{{ t('settings.profile_body') }}</p>
+      <p class="font-medium" data-profile-status data-set="{{ t('settings.profile_set') }}" data-none="{{ t('settings.profile_none') }}">{{ t('settings.profile_none') }}</p>
+      {{ button(t('settings.edit'), href='/onboarding', variant='secondary') }}
+    </section>
+
+    <section class="card flex flex-col items-start gap-3 p-5" aria-labelledby="s-loc">
+      <h2 id="s-loc" class="text-lg font-semibold">{{ t('settings.location') }}</h2>
+      <p class="flex items-center gap-2">{{ icon('map-pin', 'size-4') }} {{ place.label if place else t('wizard.no_location') }}</p>
+      {{ button(t('location.change'), href='/location?next=/settings', variant='secondary') }}
+    </section>
+
+    <section class="card flex flex-col items-start gap-2 p-5" aria-labelledby="s-lang">
+      <h2 id="s-lang" class="text-lg font-semibold">{{ t('settings.language') }}</h2>
+      <p class="text-muted-foreground">{{ t('settings.language_body') }}</p>
+    </section>
+
+    <section class="card flex flex-col items-start gap-3 p-5" aria-labelledby="s-data">
+      <h2 id="s-data" class="text-lg font-semibold">{{ t('settings.data') }}</h2>
+      <p class="text-muted-foreground">{{ t('settings.data_body') }}</p>
+      <button type="button" class="btn btn-danger" data-clear data-confirm="{{ t('settings.confirm') }}">{{ t('settings.clear') }}</button>
+      <p role="status" hidden data-cleared class="font-medium">{{ t('settings.cleared') }}</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

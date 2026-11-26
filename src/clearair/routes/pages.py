@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 import httpx
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import ValidationError
 
 from clearair import location as loc
@@ -18,6 +18,7 @@ from clearair.config import get_settings
 from clearair.deps import get_cache, get_http, get_now
 from clearair.i18n import resolve_locale, translator
 from clearair.i18n.formatting import Formatter
+from clearair.profile import CommuteMode, Condition, CookingFuel, HeatingFuel
 from clearair.ui.charts import build_pm_chart
 from clearair.ui.navigation import PAGES, Page, is_enabled
 from clearair.ui.templating import templates
@@ -31,7 +32,7 @@ Now = Annotated[datetime, Depends(get_now)]
 SearchQuery = Annotated[str, Query(max_length=80)]
 
 # Pages that are fully implemented; the rest render a placeholder until their phase lands.
-IMPLEMENTED = {"dashboard"}
+IMPLEMENTED = {"dashboard", "plan", "indoor", "alternatives", "onboarding", "settings"}
 
 
 async def _load_air(
@@ -126,6 +127,7 @@ async def location_save(
     name: Annotated[str, Form(max_length=80)] = "",
     region: Annotated[str, Form(max_length=80)] = "",
     country: Annotated[str, Form(max_length=80)] = "",
+    cc: Annotated[str, Form(max_length=2)] = "",
     source: Annotated[str, Form()] = "search",
     next: Annotated[str, Form()] = "/dashboard",
 ) -> RedirectResponse:
@@ -138,12 +140,74 @@ async def location_save(
             name=name or translator(resolve_locale(request).code)("location.my_location"),
             region=region or None,
             country=country or None,
+            cc=cc or None,
             source="device" if source == "device" else "ip" if source == "ip" else "search",
         )
     except ValidationError as exc:
         raise HTTPException(422, "Invalid location") from exc
     response = RedirectResponse(loc.safe_next(next), status_code=303)
     loc.save(response, request, place)
+    return response
+
+
+# ------------------------------------------------------------- AI pages, setup --
+
+AI_PAGES = {"plan": "plan", "indoor": "hacks", "alternatives": "alternatives"}
+PAGE_BY_KEY = {p.key: p for p in PAGES}
+
+
+def _register_ai_page(key: str, kind: str) -> None:
+    page = PAGE_BY_KEY[key]
+
+    async def view(request: Request) -> HTMLResponse:
+        place = loc.from_cookie(request)
+        if place is None:
+            return templates.TemplateResponse(
+                request, "pages/location.html", {"query": "", "results": None, "next": page.path}
+            )
+        return templates.TemplateResponse(
+            request, "pages/ai_page.html", {"page": page, "kind": kind, "place": place}
+        )
+
+    router.add_api_route(page.path, view, methods=["GET"], name=key)
+
+
+for _key, _kind in AI_PAGES.items():
+    _register_ai_page(_key, _kind)
+
+
+@router.get("/onboarding", name="onboarding")
+async def onboarding(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request,
+        "pages/onboarding.html",
+        {
+            "page": PAGE_BY_KEY["onboarding"],
+            "place": loc.from_cookie(request),
+            "conditions": [c.value for c in Condition],
+            "heating": [f.value for f in HeatingFuel],
+            "cooking": [f.value for f in CookingFuel],
+            "commute": [m.value for m in CommuteMode],
+        },
+    )
+
+
+@router.get("/settings", name="settings")
+async def settings_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request,
+        "pages/settings.html",
+        {"page": PAGE_BY_KEY["settings"], "place": loc.from_cookie(request)},
+    )
+
+
+@router.post("/settings/clear", name="settings_clear")
+async def settings_clear(request: Request) -> Response:
+    """Forget the saved location (the profile itself is cleared by the browser)."""
+    if not loc.is_same_origin(request):
+        raise HTTPException(403)
+    response = Response(status_code=204)
+    loc.clear(response)
     return response
 
 

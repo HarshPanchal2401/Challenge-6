@@ -27,7 +27,7 @@ ClearAir runs entirely on free tiers: [Groq](https://console.groq.com) (LLM), [O
 | UI components | shadcn-style Jinja macros (`templates/components/ui.html`) and inline [Lucide](https://lucide.dev) SVG icons |
 | AI | [Groq](https://console.groq.com/docs) through the official `groq` Python SDK, server-side only |
 | Validation | [Pydantic v2](https://docs.pydantic.dev) for API inputs and LLM structured outputs |
-| Persistence | Local-first: profile and plans live in the browser (IndexedDB). No login |
+| Persistence | Local-first: the profile lives in the browser (localStorage behind a small store interface, swappable for IndexedDB). No login |
 | Caching | In-memory LRU, or [Upstash Redis](https://upstash.com) (free tier) when configured |
 | i18n | JSON message catalogs: English, then Hindi, Urdu (RTL), Simplified Chinese, Polish |
 | Quality | `ruff` (lint + format), `mypy --strict`, `pytest` + coverage, Playwright for end-to-end tests |
@@ -123,7 +123,7 @@ src/clearair/
   location.py          saved-location cookie (rounded), Vercel IP suggestion, redirect safety
   impact/              deterministic impact engine with cited factors                      (Phase 3)
   health/              AQI bands and sensitive-group guidance                              (Phase 3)
-  storage/             persistence interfaces (local-first; Supabase-ready)                (Phase 4)
+  static/js/profile.js browser profile store (interface + localStorage implementation)
 tests/
 ```
 
@@ -194,14 +194,50 @@ Deliberate honesty choices:
 rule-based quick answers (mask, ventilate, kids' play). `ai/fallback.py` builds a full plan, hacks
 and alternatives from these, in the same schemas the LLM will use.
 
+## How the AI is used (and kept honest)
+
+1. The browser sends the saved household profile to `POST /fragments/{plan|hacks|alternatives}`.
+   Only the server talks to Groq; `GROQ_API_KEY` never reaches the client (a test scans the JS).
+2. The server computes every number (AQI, windows, impact estimates) in code.
+3. The prompt contains only `Profile.ai_context()` (counts and condition flags, no names) plus those
+   pre-computed facts. The model must return JSON matching the Pydantic schemas in `ai/schemas.py`
+   and may only *reference* impact estimates by id; unknown ids are dropped.
+4. Failure chain: 429 -> retry once -> other model -> rule-based planner (with an "AI suggestions are
+   busy" banner). Invalid JSON/schema -> retry once with the error appended -> rule-based planner.
+5. Results are cached for an hour per (profile flags, day, AQI bucket), and each client IP is limited
+   to 20 AI requests per 10 minutes.
+
+Groq's Llama 3.x models were deprecated for the free tier in 2026, so `.env.example` points at
+`openai/gpt-oss-120b` and `openai/gpt-oss-20b`. Model names live only in `.env`. ClearAir asks for
+JSON mode and validates with Pydantic, so any chat model that can return JSON works.
+
+**Mock mode:** with `MOCK_AI=true` (the default) or no key, no AI calls are made and the rule-based
+planner answers, so the whole app is usable offline. Tests use `MockProvider` and scripted fakes.
+
 ## Deployment (Vercel free tier)
 
-_To be documented once the app is feature-complete._ FastAPI runs on Vercel's Python runtime.
+1. Push the repo to GitHub and import it in Vercel (Python runtime; the entry point is `clearair.main:app`
+   via an `api/index.py` shim: `from clearair.main import app`).
+2. Set `GROQ_API_KEY`, `GROQ_MODEL_MAIN`, `GROQ_MODEL_FAST` and `MOCK_AI=false` in Project Settings.
+3. Optional: add Upstash Redis (free tier) and set `UPSTASH_REDIS_REST_URL/_TOKEN` so the cache and
+   forecasts are shared between serverless instances.
+4. The compiled CSS is committed, so no build step is needed.
+
+> Not yet deployed or load-tested on Vercel: treat step 1 as a starting point and verify.
 
 ## Swapping the LLM provider
 
-_To be documented in Phase 5._ All AI calls go through a small `LLMProvider` interface
-(`clearair/ai/provider.py`), so Groq can be replaced (OpenRouter, Gemini, Claude) without touching pages.
+All AI calls go through the `LLMProvider` protocol in `clearair/ai/provider.py`:
+
+```python
+class LLMProvider(Protocol):
+    name: str
+
+    async def complete_json(self, *, kind, tier, system, user) -> str: ...
+```
+
+Implement it (see `ai/providers/groq.py`; map the provider's rate-limit error to `RateLimited`), then
+return it from `provider_for()` in `ai/service.py`. Pages, caching, validation and fallbacks are unchanged.
 
 ## Privacy
 

@@ -39,6 +39,16 @@ async def get_summary(
     longitude: float,
     now: datetime | None = None,
 ) -> AirSummary:
+    return (await get_air(client, cache, latitude, longitude, now))[1]
+
+
+async def get_air(
+    client: httpx.AsyncClient,
+    cache: Cache,
+    latitude: float,
+    longitude: float,
+    now: datetime | None = None,
+) -> tuple[Forecast, AirSummary]:
     """Raises `openmeteo.UpstreamError` (nothing cached) or `InsufficientDataError`."""
     now = now or datetime.now(UTC)
     lat, lon = round_coord(latitude), round_coord(longitude)
@@ -56,7 +66,8 @@ async def get_summary(
         now=now,
     )
     forecast = Forecast.model_validate_json(fetched.data)
-    return summarize(forecast, now, fetched_at=fetched.fetched_at, stale=fetched.stale)
+    summary = summarize(forecast, now, fetched_at=fetched.fetched_at, stale=fetched.stale)
+    return forecast, summary
 
 
 async def search_places(

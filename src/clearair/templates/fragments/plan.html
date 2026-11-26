@@ -1,0 +1,52 @@
+{% from "components/impact.html" import chip with context %}
+{% set risk_cls = {'low': 'bg-aqi-good', 'moderate': 'bg-aqi-moderate', 'high': 'bg-aqi-unhealthy', 'very_high': 'bg-aqi-very-unhealthy'} %}
+{% set risk_icon = {'low': 'smile', 'moderate': 'meh', 'high': 'frown', 'very_high': 'triangle-alert'} %}
+{% set loc_icon = {'indoor': 'house', 'outdoor': 'sun', 'transit': 'route'} %}
+<div class="flex flex-col gap-5">
+  {% include "fragments/_banner.html" %}
+  <section class="card p-5">
+    <p class="text-lg leading-relaxed">{{ out.summary }}</p>
+  </section>
+
+  <section aria-labelledby="top3">
+    <h2 id="top3" class="mb-3 text-xl font-semibold">{{ t('ai.top3') }}</h2>
+    <ol class="grid gap-3 md:grid-cols-3">
+      {% for a in out.top_three_actions %}
+      <li class="card flex flex-col p-4">
+        <span class="mb-2 grid size-7 place-items-center rounded-full bg-accent text-sm font-semibold text-accent-foreground" aria-hidden="true">{{ loop.index }}</span>
+        <h3 class="font-semibold">{{ a.title }}</h3>
+        <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{{ a.detail }}</p>
+        {{ chip(impacts.get(a.impact_ref) if a.impact_ref else None, t, fmt) }}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section aria-labelledby="timeline">
+    <h2 id="timeline" class="mb-3 text-xl font-semibold">{{ t('ai.timeline') }}</h2>
+    <ol class="flex flex-col gap-3">
+      {% for b in out.time_blocks %}
+      <li class="card p-4">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="font-mono text-sm font-semibold tabular-nums">{{ b.start }}–{{ b.end }}</span>
+          <h3 class="font-semibold">{{ b.activity }}</h3>
+          <span class="badge">{{ icon(loc_icon[b.location], 'size-3.5') }} {{ t('ai.location.' ~ b.location) }}</span>
+          <span class="badge"><span class="size-2.5 rounded-full {{ risk_cls[b.risk_level] }}" aria-hidden="true"></span>{{ icon(risk_icon[b.risk_level], 'size-3.5') }} {{ t('ai.risk.' ~ b.risk_level) }}</span>
+        </div>
+        <p class="mt-2 leading-relaxed">{{ b.advice }}</p>
+        {% if b.lower_emission_option %}<p class="mt-1 text-sm text-muted-foreground">{{ icon('leaf', 'size-4 inline') }} <strong>{{ t('ai.lower_emission') }}:</strong> {{ b.lower_emission_option }}</p>{% endif %}
+        {{ chip(impacts.get(b.impact_ref) if b.impact_ref else None, t, fmt) }}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  {% if out.health_notes %}
+  <section aria-labelledby="notes" class="card p-5">
+    <h2 id="notes" class="mb-2 text-lg font-semibold">{{ t('ai.health_notes') }}</h2>
+    <ul class="list-disc space-y-1 ps-5 text-sm leading-relaxed">
+      {% for n in out.health_notes %}<li>{{ n }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>

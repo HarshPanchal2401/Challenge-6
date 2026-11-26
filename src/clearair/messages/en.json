@@ -544,5 +544,204 @@
         "first_step": "Close doors to rooms you don't use and heat just the one where the family gathers."
       }
     }
+  },
+  "wizard": {
+    "step_of": "Step {n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip for now",
+    "finish": "Save and see my plan",
+    "saved_note": "Saved on this device only. Names are never asked for or sent anywhere.",
+    "s1": "Location",
+    "s2": "Household",
+    "s3": "Your home",
+    "s4": "Daily routine",
+    "s1_help": "We use your city to fetch the air forecast.",
+    "choose_location": "Choose location",
+    "change_location": "Change location",
+    "no_location": "No location chosen yet.",
+    "adults": "Adults",
+    "children": "Children (under 16)",
+    "elderly": "Older adults (65+)",
+    "conditions": "Health conditions in the household (optional)",
+    "home_type": "Home type",
+    "window_sealing": "How well do windows and doors seal?",
+    "heating_fuel": "Main heating",
+    "heated_rooms": "Rooms you heat",
+    "cooking_fuel": "Main cooking fuel",
+    "cooking_kg": "Cooking fuel used per week, in kg (optional)",
+    "cooking_kg_help": "Only needed to estimate cooking emissions. Leave blank if unsure.",
+    "purifier": "We have an air purifier",
+    "ac_filter": "We have an AC or ventilation filter",
+    "commute_mode": "How do you usually commute?",
+    "commute_km": "Distance one way (km)",
+    "commute_days": "Commute days per week",
+    "day_start": "Work or school starts",
+    "day_end": "Work or school ends",
+    "exercise": "Outdoor exercise",
+    "exercise_time": "Usual exercise time",
+    "pets": "We have pets that go outside",
+    "burns": "We sometimes burn waste or leaves",
+    "budget": "Budget for improvements",
+    "priority": "Most important to you"
+  },
+  "options": {
+    "condition": {
+      "asthma": "Asthma",
+      "copd": "COPD",
+      "heart_disease": "Heart disease",
+      "pregnancy": "Pregnancy",
+      "allergies": "Allergies"
+    },
+    "home_type": {
+      "apartment": "Apartment",
+      "house": "House",
+      "informal": "Informal housing"
+    },
+    "sealing": {
+      "good": "Well sealed",
+      "average": "Average",
+      "poor": "Drafty"
+    },
+    "heating": {
+      "none": "No heating",
+      "electric": "Electric",
+      "heat_pump": "Heat pump",
+      "gas": "Natural gas",
+      "lpg": "LPG",
+      "coal": "Coal",
+      "wood": "Wood",
+      "kerosene": "Kerosene",
+      "district": "District heating"
+    },
+    "cooking": {
+      "lpg": "LPG",
+      "gas": "Natural gas",
+      "electric": "Electric",
+      "induction": "Induction",
+      "biomass": "Wood or dung",
+      "coal": "Coal",
+      "kerosene": "Kerosene"
+    },
+    "commute": {
+      "none": "No regular commute",
+      "walk": "Walk",
+      "cycle": "Cycle",
+      "bus": "Bus",
+      "metro": "Metro or train",
+      "two_wheeler": "Motorbike or scooter",
+      "auto_rickshaw": "Auto-rickshaw",
+      "car_petrol": "Car (petrol)",
+      "car_diesel": "Car (diesel)",
+      "car_cng": "Car (CNG)",
+      "car_ev": "Electric car"
+    },
+    "exercise": {
+      "none": "Rarely",
+      "weekly": "A few times a week",
+      "daily": "Daily"
+    },
+    "exercise_time": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "budget": {
+      "tight": "Tight: free options first",
+      "moderate": "Moderate",
+      "comfortable": "Comfortable"
+    },
+    "goal": {
+      "health": "Our health",
+      "emissions": "Lower emissions",
+      "money": "Saving money"
+    }
+  },
+  "ai": {
+    "loading": "Preparing your suggestions...",
+    "need_profile_title": "Tell us about your household first",
+    "need_profile_body": "Suggestions are tailored to your home and routine. It takes about a minute, and you can skip any step.",
+    "need_profile_cta": "Set up my household",
+    "need_location": "Choose your location first so we can use today's air forecast.",
+    "throttled": "You've asked for a lot of suggestions in a short time. Please wait a few minutes and try again.",
+    "error": "Something went wrong loading your suggestions. Please try again.",
+    "busy": "AI suggestions are busy right now. Showing ClearAir's built-in guidance instead; it uses the same data.",
+    "rules": "Showing ClearAir's built-in guidance based on today's air and your household.",
+    "ai": "Written by AI from your household details and today's air. Every number comes from ClearAir's own calculations.",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "top3": "Your top 3 actions",
+    "timeline": "Hour by hour",
+    "health_notes": "Health notes",
+    "retry": "Try again",
+    "location": {
+      "indoor": "Indoors",
+      "outdoor": "Outdoors",
+      "transit": "On the move"
+    },
+    "risk": {
+      "low": "Low risk",
+      "moderate": "Moderate risk",
+      "high": "High risk",
+      "very_high": "Very high risk"
+    },
+    "tier": {
+      "free": "Free",
+      "low_cost": "Low cost",
+      "investment": "Bigger investment"
+    },
+    "hack_cost": "Estimated cost",
+    "hack_steps": "Steps",
+    "caution": "Safety note",
+    "swap_current": "Now",
+    "swap_alternative": "Instead",
+    "swap_feasibility": "How realistic is it?",
+    "swap_first_step": "First step",
+    "category": {
+      "heating": "Heating",
+      "cooking": "Cooking",
+      "transport": "Getting around",
+      "energy": "Energy",
+      "waste": "Waste"
+    },
+    "lower_emission": "Lower-emission option",
+    "plan_for": "Plan for {day}"
+  },
+  "impact_chip": {
+    "exposure": "Less PM2.5 breathed in",
+    "pm25": "PM2.5 not emitted",
+    "co2e": "CO₂e avoided",
+    "range": "{low} to {high}",
+    "per": {
+      "day": "per day",
+      "week": "per week",
+      "month": "per month",
+      "season": "per season",
+      "once": "one-off"
+    },
+    "details": "How we estimated this",
+    "sources": "Sources",
+    "confidence": {
+      "low": "Confidence: low",
+      "medium": "Confidence: medium",
+      "high": "Confidence: high"
+    },
+    "note": "Ranges reflect uncertainty in published emission factors.",
+    "upfront": "Upfront cost"
+  },
+  "settings": {
+    "profile": "Your household profile",
+    "profile_body": "Stored only in this browser. Nothing is sent to ClearAir's servers until you ask for suggestions, and then only counts and condition flags, never names.",
+    "profile_set": "Profile saved on this device.",
+    "profile_none": "No profile saved yet.",
+    "edit": "Edit household",
+    "location": "Location",
+    "language": "Language",
+    "language_body": "English is the only language available so far. More are on the way.",
+    "data": "Your data",
+    "data_body": "Remove your profile from this browser and forget your location.",
+    "clear": "Clear all my data",
+    "cleared": "All local data cleared.",
+    "confirm": "Clear your profile and location from this device?"
   }
 }

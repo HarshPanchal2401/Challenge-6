@@ -11,6 +11,7 @@
         <input type="hidden" name="name" value="{{ place.name }}">
         <input type="hidden" name="region" value="{{ place.admin1 or '' }}">
         <input type="hidden" name="country" value="{{ place.country or '' }}">
+        <input type="hidden" name="cc" value="{{ place.country_code or '' }}">
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-start hover:bg-muted">
           {{ icon('map-pin', 'size-4 shrink-0 text-muted-foreground') }}

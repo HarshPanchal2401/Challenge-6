@@ -29,6 +29,7 @@ class SavedLocation(BaseModel):
     name: str = Field(default="", max_length=80)
     region: str | None = Field(default=None, max_length=80)
     country: str | None = Field(default=None, max_length=80)
+    cc: str | None = Field(default=None, pattern=r"^[A-Za-z]{2}$")  # ISO country code
     source: Literal["search", "device", "ip"] = "search"
 
     @field_validator("lat", "lon")

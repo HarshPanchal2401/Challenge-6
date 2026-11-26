@@ -13,9 +13,11 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 from clearair import __version__
+from clearair.ai.service import provider_for
+from clearair.ai.throttle import Throttle
 from clearair.cache import build_cache
 from clearair.config import get_settings
-from clearair.routes import api, pages
+from clearair.routes import api, fragments, pages
 from clearair.ui.templating import STATIC_DIR, templates
 
 SECURITY_HEADERS = {
@@ -60,6 +62,8 @@ def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
                 if settings.upstash_redis_rest_token
                 else None,
             )
+            app.state.provider = provider_for(settings)
+            app.state.throttle = Throttle()
             yield
 
     app = FastAPI(
@@ -97,6 +101,7 @@ def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
 
     app.mount("/static", CachedStaticFiles(directory=STATIC_DIR), name="static")
     app.include_router(api.router)
+    app.include_router(fragments.router)
     app.include_router(pages.router)
     return app
 

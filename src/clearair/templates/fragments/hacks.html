@@ -1,0 +1,25 @@
+{% from "components/impact.html" import chip with context %}
+<div class="flex flex-col gap-5">
+  {% include "fragments/_banner.html" %}
+  {% for tier in ['free', 'low_cost', 'investment'] %}
+    {% set items = out.hacks|selectattr('tier', 'equalto', tier)|list %}
+    {% if items %}
+    <section aria-labelledby="tier-{{ tier }}">
+      <h2 id="tier-{{ tier }}" class="mb-3 text-xl font-semibold">{{ t('ai.tier.' ~ tier) }}</h2>
+      <ul class="grid gap-3 md:grid-cols-2">
+        {% for h in items %}
+        <li class="card flex flex-col p-4">
+          <h3 class="font-semibold">{{ h.title }}</h3>
+          <p class="mt-1 text-sm text-muted-foreground">{{ t('ai.hack_cost') }}: {{ h.estimated_cost }}</p>
+          <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm leading-relaxed">
+            {% for s in h.steps %}<li>{{ s }}</li>{% endfor %}
+          </ol>
+          {% if h.caution %}<p class="mt-3 flex items-start gap-2 rounded-lg bg-danger-muted px-3 py-2 text-sm">{{ icon('triangle-alert', 'size-4 mt-0.5 shrink-0') }} <span><strong>{{ t('ai.caution') }}:</strong> {{ h.caution }}</span></p>{% endif %}
+          {{ chip(impacts.get(h.impact_ref) if h.impact_ref else None, t, fmt) }}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  {% endfor %}
+</div>

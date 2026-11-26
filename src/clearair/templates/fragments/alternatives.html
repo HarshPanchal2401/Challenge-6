@@ -1,0 +1,16 @@
+{% from "components/impact.html" import chip with context %}
+<div class="flex flex-col gap-5">
+  {% include "fragments/_banner.html" %}
+  <ul class="grid gap-3 md:grid-cols-2">
+    {% for s in out.swaps %}
+    <li class="card flex flex-col p-4">
+      <span class="badge self-start">{{ t('ai.category.' ~ s.category) }}</span>
+      <p class="mt-2 text-sm text-muted-foreground">{{ t('ai.swap_current') }}: {{ s.current }}</p>
+      <h3 class="font-semibold">{{ t('ai.swap_alternative') }}: {{ s.alternative }}</h3>
+      <p class="mt-2 text-sm leading-relaxed"><strong>{{ t('ai.swap_feasibility') }}</strong> {{ s.feasibility_notes }}</p>
+      <p class="mt-1 text-sm leading-relaxed"><strong>{{ t('ai.swap_first_step') }}:</strong> {{ s.first_step }}</p>
+      {{ chip(impacts.get(s.impact_ref) if s.impact_ref else None, t, fmt) }}
+    </li>
+    {% endfor %}
+  </ul>
+</div>

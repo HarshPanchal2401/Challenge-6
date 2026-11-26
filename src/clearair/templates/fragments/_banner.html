@@ -1,0 +1,7 @@
+{% if result.busy %}
+<p class="flex items-start gap-2 rounded-lg border border-border bg-muted px-3 py-2 text-sm" role="status">{{ icon('info', 'size-4 mt-0.5 shrink-0') }} <span>{{ t('ai.busy') }}</span></p>
+{% elif result.source == 'ai' %}
+<p class="flex items-start gap-2 text-sm text-muted-foreground">{{ icon('sparkles', 'size-4 mt-0.5 shrink-0') }} <span>{{ t('ai.ai') }}</span></p>
+{% else %}
+<p class="flex items-start gap-2 text-sm text-muted-foreground">{{ icon('info', 'size-4 mt-0.5 shrink-0') }} <span>{{ t('ai.rules') }}</span></p>
+{% endif %}
