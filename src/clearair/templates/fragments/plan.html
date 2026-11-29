@@ -20,6 +20,8 @@
           {% if is_now %}<span class="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{{ t('ai.now') }}</span>{% endif %}
         </div>
         <p class="text-[15px] leading-relaxed text-body">{{ b.advice }}</p>
+        {% if b.reason %}<p class="text-xs text-muted-foreground"><strong>{{ t('explain.why') }}:</strong> {{ b.reason }}</p>{% endif %}
+        {% if b.alternative %}<p class="text-xs text-body"><strong>{{ t('explain.alternative') }}:</strong> {{ b.alternative }}</p>{% endif %}
         {% if b.lower_emission_option %}<p class="flex items-start gap-1.5 text-sm text-green-ink">{{ icon('leaf', 'size-4 mt-0.5 shrink-0') }} <span><strong>{{ t('ai.lower_emission') }}:</strong> {{ b.lower_emission_option }}</span></p>{% endif %}
         {{ chip(impacts.get(b.impact_ref) if b.impact_ref else None, t, fmt) }}
       </li>
@@ -32,12 +34,30 @@
       <h2 id="top3" class="text-[19px] font-bold">{{ t('ai.top3') }}</h2>
       <ol class="flex flex-col gap-3">
         {% for a in out.top_three_actions %}
-        <li class="flex gap-3">
+        {% set aid = a.impact_ref or ('plan:' ~ (a.title | lower | replace(' ', '-'))[:40]) %}
+        <li class="flex gap-3" data-rec-card="{{ aid }}">
           <span class="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary-ink" aria-hidden="true">{{ loop.index }}</span>
-          <div class="flex min-w-0 flex-col gap-1">
+          <div class="flex min-w-0 flex-1 flex-col gap-1">
             <h3 class="font-semibold leading-snug">{{ a.title }}</h3>
-            <p class="text-sm leading-relaxed text-muted-foreground">{{ a.detail }}</p>
+            <p class="text-sm leading-snug text-body">{{ a.detail }}</p>
             {{ chip(impacts.get(a.impact_ref) if a.impact_ref else None, t, fmt) }}
+            <div class="mt-1.5 flex flex-wrap gap-1.5">
+              <button type="button" class="feedback-pill" data-feedback="helpful" data-feedback-id="{{ aid }}">{{ t('feedback.helpful') }}</button>
+              <button type="button" class="feedback-pill" data-feedback="unhelpful" data-feedback-id="{{ aid }}">{{ t('feedback.not_helpful') }}</button>
+              {% if a.reason or a.personal_benefit or a.environmental_benefit or a.evidence %}
+              <details class="pop inline-block">
+                <summary class="feedback-pill cursor-pointer list-none [&::-webkit-details-marker]:hidden">{{ t('explain.why') }}</summary>
+                <div class="flex w-64 flex-col gap-1.5 rounded-2xl border border-border bg-card p-3 text-xs leading-relaxed text-card-foreground shadow-lg">
+                  {% if a.reason %}<p><strong>{{ t('explain.why') }}:</strong> {{ a.reason }}</p>{% endif %}
+                  {% if a.personal_benefit %}<p class="text-primary-ink"><strong>{{ t('explain.personal') }}:</strong> {{ a.personal_benefit }}</p>{% endif %}
+                  {% if a.environmental_benefit %}<p class="text-green-ink"><strong>{{ t('explain.environmental') }}:</strong> {{ a.environmental_benefit }}</p>{% endif %}
+                  {% if a.evidence %}<p class="text-muted-foreground"><strong>{{ t('explain.evidence') }}:</strong> {{ a.evidence }}</p>{% endif %}
+                </div>
+              </details>
+              {% endif %}
+              {% if a.alternative %}<button type="button" class="feedback-pill text-primary" data-show-alt="p-{{ aid }}">{{ t('feedback.alternative') }}</button>{% endif %}
+            </div>
+            {% if a.alternative %}<p class="hidden rounded-xl bg-muted px-3 py-2 text-xs text-body" data-alt-box="p-{{ aid }}"><strong>{{ t('explain.alternative') }}:</strong> {{ a.alternative }}</p>{% endif %}
           </div>
         </li>
         {% endfor %}

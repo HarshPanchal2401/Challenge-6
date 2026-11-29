@@ -9,8 +9,8 @@
     <circle cx="100" cy="100" r="7" class="gauge-hub"/>
   </svg>
   <figcaption class="-mt-2 text-center">
-    <span class="block text-[40px] font-bold leading-none">{{ value }}</span>
-    <span class="text-sm font-semibold">{{ sub or label }}</span>
+    <span class="block text-[40px] font-bold leading-none" data-gauge-value>{{ value }}</span>
+    <span class="text-sm font-semibold" data-gauge-label>{{ sub or label }}</span>
   </figcaption>
 </figure>
 {%- endmacro %}

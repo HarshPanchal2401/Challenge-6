@@ -337,12 +337,48 @@
   .award[data-on="true"] .award-icon { animation: pop 0.5s ease-out; }
   @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
-  /* Confetti (celebrations) */
-  .confetti-bit {
-    position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 60;
-    pointer-events: none; animation: confetti-fall 1.6s ease-in forwards;
+  /* Top-right status toast notifications (2s auto-dismiss). */
+  .clearair-toast {
+    position: fixed;
+    top: 1.25rem;
+    inset-inline-end: 1.25rem;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: min(22rem, calc(100vw - 2.5rem));
+    padding: 0.65rem 1rem;
+    border-radius: 0.875rem;
+    background: var(--green-soft);
+    color: var(--green-ink);
+    border: 1px solid var(--lvl0-dot);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+    pointer-events: none;
+    animation: clearair-toast-in 0.18s ease-out both;
   }
-  @keyframes confetti-fall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: 0.2; } }
+  .clearair-toast::before {
+    content: "✓";
+    display: inline-grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: var(--lvl0-dot);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  @keyframes clearair-toast-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .clearair-toast { animation: none; }
+  }
 
   /* Map markers */
   .aqi-pin {

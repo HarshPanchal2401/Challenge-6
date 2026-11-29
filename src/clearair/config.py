@@ -7,7 +7,7 @@ so they can be swapped without code changes when Groq's model list changes.
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -43,6 +43,21 @@ class Settings(BaseSettings):
 
     # --- App -----------------------------------------------------------------
     debug: bool = False
+
+    @field_validator("debug", mode="before")
+    @classmethod
+    def _parse_debug(cls, value: object) -> bool:
+        # Windows toolchains sometimes set DEBUG=release; treat non-boolean strings safely as False.
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            norm = value.strip().lower()
+            if norm in {"1", "true", "yes", "on", "debug"}:
+                return True
+            if norm in {"0", "false", "no", "off", "release", ""}:
+                return False
+            return False
+        return bool(value)
 
     @property
     def ai_enabled(self) -> bool:

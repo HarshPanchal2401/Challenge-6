@@ -5,6 +5,21 @@
   const LEVEL_TOPS = [50, 100, 150, 200, 300];
   const levelOf = (aqi) => (aqi == null ? null : LEVEL_TOPS.findIndex((t) => aqi <= t) + 1 || 6) - 1;
 
+  const airDetails = document.querySelector("[data-air-details]");
+
+  function whenExploring(load) {
+    if (!airDetails || airDetails.open) {
+      load();
+      return;
+    }
+    function onToggle() {
+      if (!airDetails.open) return;
+      airDetails.removeEventListener("toggle", onToggle);
+      load();
+    }
+    airDetails.addEventListener("toggle", onToggle);
+  }
+
   // ------------------------------------------------------------------ map --
   const box = document.querySelector("[data-air-map]");
   if (box) {
@@ -57,7 +72,8 @@
           n.textContent = label(p);
           const c = document.createElement("span");
           c.className = "truncate text-xs text-muted-foreground";
-          c.textContent = names[p.level] || "";
+          const cat = names[p.level] || "";
+          c.textContent = p.distance_km ? `${cat} · ${p.distance_km} km` : cat;
           text.append(n, c);
           btn.append(rank, dot, text);
           btn.addEventListener("click", () => {
@@ -95,22 +111,55 @@
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
+      // Zoom with Ctrl + mouse wheel (or Cmd + scroll on macOS) without hijacking normal page scroll.
+      let zoomCooldown = 0;
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          if (!e.ctrlKey && !e.metaKey) return;
+          e.preventDefault();
+          const now = Date.now();
+          if (now - zoomCooldown < 90 || !e.deltaY) return;
+          zoomCooldown = now;
+          const next = map.getZoom() + (e.deltaY < 0 ? 1 : -1);
+          const bounded = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), next));
+          map.setZoomAround(map.mouseEventToLatLng(e), bounded);
+        },
+        { passive: false },
+      );
+      const mapKey = window.ClearAir?.fragCache?.key("air-map", `${box.dataset.lat},${box.dataset.lon}`);
+      const cachedMap = mapKey ? window.ClearAir.fragCache.get(mapKey, 15 * 60 * 1000) : null;
+      const applyMap = (data) => {
+        points = data.points;
+        points.forEach((p) => {
+          const m = window.L.marker([p.lat, p.lon], { icon: pin(p), zIndexOffset: p.kind === "you" ? 1000 : 0, title: label(p) });
+          m.bindPopup(`<strong>${label(p).replace(/[<>&]/g, "")}</strong><br>US AQI ${p.aqi ?? "–"} · ${names[p.level] || ""}`);
+          markers.set(p, m);
+        });
+        render();
+      };
+      if (cachedMap) {
+        try {
+          applyMap(JSON.parse(cachedMap));
+          return;
+        } catch {
+          /* fall through to fetch */
+        }
+      }
       fetch(`/api/air-map?lat=${box.dataset.lat}&lon=${box.dataset.lon}`)
         .then((r) => (r.ok ? r.json() : Promise.reject(r)))
         .then((data) => {
-          points = data.points;
-          points.forEach((p) => {
-            const m = window.L.marker([p.lat, p.lon], { icon: pin(p), zIndexOffset: p.kind === "you" ? 1000 : 0, title: label(p) });
-            m.bindPopup(`<strong>${label(p).replace(/[<>&]/g, "")}</strong><br>US AQI ${p.aqi ?? "–"} · ${names[p.level] || ""}`);
-            markers.set(p, m);
-          });
-          render();
+          if (mapKey) window.ClearAir.fragCache.set(mapKey, JSON.stringify(data));
+          applyMap(data);
         })
         .catch(() => {
           list.replaceChildren(Object.assign(document.createElement("li"), { className: "text-sm text-muted-foreground", textContent: "–" }));
         });
     }
-    start();
+    whenExploring(start);
+    airDetails?.addEventListener("toggle", () => {
+      if (airDetails.open) map?.invalidateSize();
+    });
   }
 
   // -------------------------------------------------------------- history --
@@ -135,8 +184,16 @@
 
     async function load(days) {
       try {
-        const res = await fetch(`/api/air-history?lat=${hist.dataset.lat}&lon=${hist.dataset.lon}&days=${days}`);
-        const data = res.ok ? await res.json() : { days: [] };
+        const hk = window.ClearAir?.fragCache?.key("air-hist", `${hist.dataset.lat},${hist.dataset.lon},${days}`);
+        const cachedHist = hk ? window.ClearAir.fragCache.get(hk, 30 * 60 * 1000) : null;
+        let data;
+        if (cachedHist) {
+          data = JSON.parse(cachedHist);
+        } else {
+          const res = await fetch(`/api/air-history?lat=${hist.dataset.lat}&lon=${hist.dataset.lon}&days=${days}`);
+          data = res.ok ? await res.json() : { days: [] };
+          if (res.ok && hk) window.ClearAir.fragCache.set(hk, JSON.stringify(data));
+        }
         const rows = data.days;
         if (!rows.length) return;
         const peak = Math.max(...rows.map((r) => r.max), 1);
@@ -183,6 +240,6 @@
         load(Number(b.dataset.days));
       }),
     );
-    load(7);
+    whenExploring(() => load(7));
   }
 })();

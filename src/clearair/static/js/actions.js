@@ -1,6 +1,5 @@
-// Shared behaviour for server-rendered fragments: "I did this" toggles (saved in this browser's
-// impact log), tabs, and the "what if" days stepper. Call ClearAir.actions.bind(root) after
-// inserting a fragment.
+// Shared behaviour for server-rendered fragments: "I did this" toggles, tabs, what-if calculator
+// (CO2 + km + financial savings), skip/alternative actions, and recommendation feedback.
 (() => {
   "use strict";
 
@@ -40,7 +39,52 @@
         saveLabel(btn.dataset.log, btn.dataset.label);
         const on = log.doneOn(log.today()).includes(btn.dataset.log);
         paint(btn, on);
+        if (on) {
+          window.ClearAir?.feedback?.set(btn.dataset.log, "accepted");
+          notify(btn.dataset.label || "Done");
+        }
         document.dispatchEvent(new CustomEvent("clearair:logged"));
+      });
+    });
+  }
+
+  function bindFeedback(root) {
+    const fb = window.ClearAir?.feedback;
+    const saved = fb ? fb.all() : {};
+    root.querySelectorAll("[data-feedback]").forEach((btn) => {
+      const id = btn.dataset.feedbackId;
+      const picked = saved[id] === btn.dataset.feedback;
+      if (picked) {
+        btn.classList.add("is-picked");
+        btn.setAttribute("aria-pressed", "true");
+      }
+      btn.addEventListener("click", () => {
+        const vote = btn.dataset.feedback;
+        fb?.set(id, vote);
+        root.querySelectorAll(`[data-feedback][data-feedback-id="${CSS.escape(id)}"]`).forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("is-picked", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+      });
+    });
+    root.querySelectorAll("[data-skip]").forEach((btn) => {
+      const id = btn.dataset.skip;
+      if (saved[id] === "skipped") {
+        btn.closest("[data-checklist-item]")?.classList.add("opacity-60");
+      }
+      btn.addEventListener("click", () => {
+        fb?.set(id, "skipped");
+        const card = btn.closest("[data-checklist-item]");
+        card?.classList.add("opacity-60");
+        const alt = card?.querySelector(`[data-alt-box="chk-${id}"]`);
+        alt?.classList.remove("hidden");
+      });
+    });
+    root.querySelectorAll("[data-show-alt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const box = root.querySelector(`[data-alt-box="${CSS.escape(btn.dataset.showAlt)}"]`);
+        box?.classList.toggle("hidden");
       });
     });
   }
@@ -66,6 +110,9 @@
     const low = Number(box.dataset.low);
     const high = Number(box.dataset.high);
     const km = Number(box.dataset.km);
+    const mlow = Number(box.dataset.mlow || 0);
+    const mhigh = Number(box.dataset.mhigh || 0);
+    const currency = box.dataset.currency || "USD";
     const daysEl = box.querySelector("[data-days]");
     let days = Number(daysEl.textContent) || 3;
     const out = (k) => box.querySelector(`[data-out="${k}"]`);
@@ -76,6 +123,13 @@
       out("co2").textContent = lo === hi ? String(lo) : box.dataset.range.replace("{low}", lo).replace("{high}", hi);
       out("km").textContent = String(Math.round(days * WEEKS * km));
       out("trips").textContent = String(Math.round(days * 2 * WEEKS));
+      const moneyEl = out("money");
+      if (moneyEl) {
+        const mlo = Math.round(days * WEEKS * mlow);
+        const mhi = Math.round(days * WEEKS * mhigh);
+        const txt = mlo === mhi ? String(mlo) : box.dataset.range.replace("{low}", mlo).replace("{high}", mhi);
+        moneyEl.textContent = `${txt} ${currency}`;
+      }
     };
     box.querySelector("[data-days-less]").addEventListener("click", () => {
       days = Math.max(0, days - 1);
@@ -88,21 +142,25 @@
     render();
   }
 
-  // A short confetti burst for finished goals (skipped when the user prefers less motion).
-  function celebrate() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const colors = ["#2457c5", "#3daa63", "#f2c230", "#f08c3a", "#b23a7a", "#7ea6f2"];
-    for (let i = 0; i < 70; i++) {
-      const bit = document.createElement("span");
-      bit.className = "confetti-bit";
-      bit.style.left = `${Math.random() * 100}vw`;
-      bit.style.background = colors[i % colors.length];
-      bit.style.setProperty("--dx", `${(Math.random() - 0.5) * 240}px`);
-      bit.style.setProperty("--rot", `${Math.random() * 720}deg`);
-      bit.style.animationDelay = `${Math.random() * 0.4}s`;
-      document.body.append(bit);
-      setTimeout(() => bit.remove(), 2400);
+  let toastTimer = null;
+  let toastEl = null;
+
+  // Show a concise top-right notification toast for 2 seconds.
+  function notify(message) {
+    if (!message) return;
+    if (toastTimer) clearTimeout(toastTimer);
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.className = "clearair-toast";
+      toastEl.setAttribute("role", "status");
+      toastEl.setAttribute("aria-live", "polite");
     }
+    toastEl.textContent = String(message).trim();
+    if (!toastEl.isConnected) document.body.append(toastEl);
+    toastTimer = setTimeout(() => {
+      toastEl?.remove();
+      toastTimer = null;
+    }, 2000);
   }
 
   // Home air: steps done -> progress bar and "your air now" estimate.
@@ -124,8 +182,9 @@
         now.closest("[data-air-now-box]").className = `lvl lvl-${best.dataset.level} flex flex-col rounded-2xl px-4 py-3`;
       }
       const all = done.length === steps.length;
-      plan.querySelector("[data-home-done]").hidden = !all;
-      if (all && fromClick) celebrate();
+      const doneBanner = plan.querySelector("[data-home-done]");
+      doneBanner.hidden = !all;
+      if (all && fromClick) notify(doneBanner.textContent?.trim() || "All steps done");
     };
     plan.addEventListener("click", (e) => {
       if (e.target.closest("[data-log]")) setTimeout(() => update(true), 0);
@@ -134,11 +193,12 @@
   }
 
   window.ClearAir = Object.assign(window.ClearAir || {}, {
-    celebrate,
+    notify,
     actions: {
       labels: readLabels,
       bind(root) {
         bindLogs(root);
+        bindFeedback(root);
         bindTabs(root);
         bindWhatIf(root);
         bindHomePlan(root);

@@ -6,7 +6,9 @@ compute the impact numbers in code, ask the LLM to explain them (or use the rule
 and return a server-rendered, auto-escaped fragment. The AI is never called from the browser.
 """
 
+import json
 import logging
+import re
 from datetime import date, datetime, timedelta
 from typing import Annotated, Literal, cast
 
@@ -17,21 +19,22 @@ from pydantic import BaseModel, Field, model_validator
 
 from clearair import location as loc
 from clearair.ai import chat as chat_ai
+from clearair.ai import fallback as ai_fallback
 from clearair.ai import service as ai
 from clearair.ai.fallback import action_for
 from clearair.ai.provider import Kind, LLMProvider
 from clearair.ai.throttle import Throttle, client_id
-from clearair.air import service
+from clearair.air import live, service
 from clearair.air.openmeteo import UpstreamError
 from clearair.air.summary import InsufficientDataError
 from clearair.cache import Cache
 from clearair.deps import get_cache, get_http, get_now, get_provider, get_throttle
-from clearair.i18n import resolve_locale, translator
+from clearair.i18n import LOCALE_COOKIE, LOCALES, resolve_locale, translator
 from clearair.i18n.formatting import Formatter
 from clearair.impact import tracker
 from clearair.impact.scenarios import Context, compute_impacts, context_for
 from clearair.profile import Profile
-from clearair.ui import home_steps, whatif
+from clearair.ui import home_steps, today as today_view, whatif
 from clearair.ui.templating import templates
 
 log = logging.getLogger(__name__)
@@ -48,16 +51,29 @@ TEMPLATE: dict[str, str] = {
 class FragmentRequest(BaseModel):
     profile: Profile = Field(default_factory=Profile)
     day: Literal["today", "tomorrow"] = "today"
+    refresh: bool = False
+
+
+_IMAGE_URL_RE = re.compile(r"^data:image/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$")
 
 
 class ChatRequest(BaseModel):
     profile: Profile = Field(default_factory=Profile)
     messages: list[chat_ai.Turn] = Field(min_length=1, max_length=40)
+    image_data_url: str | None = Field(default=None, alias="imageDataUrl", max_length=2_000_000)
 
     @model_validator(mode="after")
     def _ends_with_question(self) -> "ChatRequest":
+        if self.image_data_url is not None and not _IMAGE_URL_RE.match(self.image_data_url):
+            raise ValueError("imageDataUrl must be a base64 jpeg, png, or webp data URL")
         last = self.messages[-1]
-        if last.role != "user" or not 2 <= len(last.content.strip()) <= chat_ai.MAX_QUESTION:
+        if last.role != "user":
+            raise ValueError("the last message must be from the user")
+        text_len = len(last.content.strip())
+        if self.image_data_url:
+            if text_len > chat_ai.MAX_QUESTION:
+                raise ValueError("question exceeds max length")
+        elif not 2 <= text_len <= chat_ai.MAX_QUESTION:
             raise ValueError("the last message must be a user question of 2-300 characters")
         return self
 
@@ -135,6 +151,19 @@ Provider = Annotated[LLMProvider | None, Depends(get_provider)]
 ThrottleDep = Annotated[Throttle, Depends(get_throttle)]
 
 
+def _effective_locale(request: Request, profile: Profile) -> tuple[str, str]:
+    """Cookie locale wins; otherwise use profile language if chosen; else resolve_locale."""
+    cookie = request.cookies.get(LOCALE_COOKIE, "")
+    if cookie in LOCALES and cookie in ("en", "hi", "gu"):
+        return cookie, LOCALES[cookie].lang
+    if profile.language in LOCALES and request.cookies.get(LOCALE_COOKIE) is None:
+        # Respect explicit profile preference if no locale cookie overrides it
+        if profile.language != "en":
+            return profile.language, LOCALES[profile.language].lang
+    loc_obj = resolve_locale(request)
+    return loc_obj.code, loc_obj.lang
+
+
 @router.post("/chat", name="fragment_chat", response_model=None)
 async def chat(
     body: ChatRequest,
@@ -146,8 +175,8 @@ async def chat(
     throttle: ThrottleDep,
 ) -> StreamingResponse | PlainTextResponse:
     """Stream the chatbot's plain-text reply (the browser renders it with textContent)."""
-    locale = resolve_locale(request)
-    t = translator(locale.code)
+    loc_code, lang_tag = _effective_locale(request, body.profile)
+    t = translator(loc_code)
     if not throttle.allow(client_id(request)):
         return PlainTextResponse(t("ai.throttled"), status_code=429)
     try:
@@ -156,8 +185,13 @@ async def chat(
         return PlainTextResponse(t(err.key), status_code=err.response.status_code)
     place = loc.from_cookie(request)
     label = place.label if place else ""
-    fmt = Formatter(locale.lang, t)
-    stream = chat_ai.stream_reply(body.messages, ctx, label, t, fmt, provider, now)
+    fmt = Formatter(lang_tag, t)
+    question = body.messages[-1].content
+    citations = chat_ai.citations_for(question, ctx.country_code)
+    stream = chat_ai.stream_reply(
+        body.messages, ctx, label, t, fmt, provider, now, image_data_url=body.image_data_url
+    )
+
     return StreamingResponse(
         stream,
         media_type="text/plain; charset=utf-8",
@@ -165,8 +199,24 @@ async def chat(
             "Cache-Control": "no-store",
             "X-Accel-Buffering": "no",
             "X-ClearAir-Mode": "ai" if provider else "basic",
+            "X-ClearAir-Stale": "true" if ctx.summary.stale else "false",
+            "X-ClearAir-Citations": json.dumps(citations, ensure_ascii=True),
         },
     )
+
+
+_PRECAUTION_ALIASES = {
+    "home:purifier": "purifier_bedroom",
+    "home:seal": "seal_gaps",
+}
+_FIXED_PRECAUTION_WEIGHTS = {
+    "home:close": 0.15,
+    "home:smoke": 0.10,
+    "check:kitchen_exhaust": 0.10,
+    "check:mask": 0.15,
+    "check:outdoor_window": 0.10,
+    "check:no_idle": 0.05,
+}
 
 
 @router.post("/impact", name="fragment_impact")
@@ -178,12 +228,12 @@ async def impact(
         ctx = await _context(request, body.profile, http, cache, now)
     except _Error as err:
         return err.response
-    locale = resolve_locale(request)
-    t = translator(locale.code)
-    fmt = Formatter(locale.lang, t)
+    loc_code, lang_tag = _effective_locale(request, body.profile)
+    t = translator(loc_code)
+    fmt = Formatter(lang_tag, t)
     impacts = compute_impacts(ctx)
     by_id = {e.id: e for e in impacts}
-    log = {k: _dates(v) for k, v in body.log.items()}
+    log = {k: list(dict.fromkeys(_dates(v))) for k, v in body.log.items()}
     today = date.fromisoformat(body.today) if body.today else ctx.day
     week = tracker.week(log, today)
     counts = {k: len(set(v)) for k, v in log.items()}
@@ -196,14 +246,18 @@ async def impact(
             green = bool(est.co2e_avoided_kg or est.pm25_avoided_g)
             return (action.title, green) if action else None
         label = body.labels.get(action_id)
-        return (label, action_id.startswith("swap:")) if label else None
+        return (label, action_id.startswith("swap:") or action_id == "check:no_idle") if label else None
 
     span = {d for d, _ in week.days}
     entries = []
+    seen_entries: set[tuple[date, str]] = set()
     for action_id, dates in log.items():
         named = describe(action_id)
         if named:
-            entries += [(d, named[0], named[1]) for d in set(dates) if d in span]
+            for d in set(dates):
+                if d in span and (d, named[0]) not in seen_entries:
+                    seen_entries.add((d, named[0]))
+                    entries.append((d, named[0], named[1]))
     entries.sort(key=lambda e: e[0], reverse=True)
     rows = [
         {
@@ -216,29 +270,36 @@ async def impact(
         if (action := action_for(est, t)) is not None
     ]
     peak = max((n for _, n in week.days), default=0) or 1
-    # Health meter: how much less smog you breathe today, combining today's actions.
+    # Daily Precaution Score (non-medical): combines logged precaution & exposure-reducing steps today.
     left = 1.0
+    credited_ids: set[str] = set()
     for action_id, dates in log.items():
-        est = by_id.get(action_id)
-        if est and est.exposure_reduction_pct and today in dates:
+        if today not in dates:
+            continue
+        mapped = _PRECAUTION_ALIASES.get(action_id, action_id)
+        if mapped in credited_ids:
+            continue
+        credited_ids.add(mapped)
+        est = by_id.get(mapped)
+        if est and est.exposure_reduction_pct:
             mid = (est.exposure_reduction_pct.low + est.exposure_reduction_pct.high) / 200
             left *= 1 - max(0.0, min(mid, 0.95))
+        elif action_id in _FIXED_PRECAUTION_WEIGHTS:
+            left *= 1 - _FIXED_PRECAUTION_WEIGHTS[action_id]
     health_pct = round((1 - left) * 100)
     days_logged = {d for dates in log.values() for d in dates}
     per_day: dict[date, int] = {}
     for dates in log.values():
         for d in set(dates):
             per_day[d] = per_day.get(d, 0) + 1
+    purifier_id = next((i for i in by_id if i.startswith("purifier")), "")
+    sleeper_count = counts.get(purifier_id, 0) + counts.get("home:purifier", 0)
     awards = [
         ("first", "check", bool(days_logged)),
         ("streak3", "flame", week.streak >= 3),
         ("streak7", "sparkles", week.streak >= 7),
         ("full_day", "sun", max(per_day.values(), default=0) >= 3),
-        (
-            "sleeper",
-            "house",
-            counts.get(next((i for i in by_id if i.startswith("purifier")), ""), 0) >= 3,
-        ),
+        ("sleeper", "house", sleeper_count >= 3),
         ("commuter", "route", sum(n for i, n in counts.items() if i.startswith("commute_")) >= 3),
     ]
     return templates.TemplateResponse(
@@ -257,6 +318,62 @@ async def impact(
             "awards": awards,
             "fmt": fmt,
         },
+    )
+
+
+@router.post("/weekly-summary", name="fragment_weekly_summary")
+async def weekly_summary(
+    body: ImpactRequest,
+    request: Request,
+    http: Http,
+    cache: CacheDep,
+    now: Now,
+    provider: Provider,
+    throttle: ThrottleDep,
+) -> HTMLResponse:
+    """Weekly AI summary grounded in locally logged actions, deterministic totals, and 7-day AQI."""
+    try:
+        ctx = await _context(request, body.profile, http, cache, now)
+    except _Error as err:
+        return err.response
+    loc_code, lang_tag = _effective_locale(request, body.profile)
+    t = translator(loc_code)
+    fmt = Formatter(lang_tag, t)
+    impacts = compute_impacts(ctx)
+    log_dates = {k: list(dict.fromkeys(_dates(v))) for k, v in body.log.items()}
+    today = date.fromisoformat(body.today) if body.today else ctx.day
+    week = tracker.week(log_dates, today)
+    week_totals = tracker.totals(impacts, week.counts)
+    place = loc.from_cookie(request)
+    history_days: list[dict[str, object]] = []
+    if place is not None:
+        try:
+            hist = await live.history(http, cache, place.lat, place.lon, 7)
+            history_days = list(hist.get("days", []))
+        except UpstreamError:
+            history_days = []
+
+    rules_fn = lambda: ai_fallback.fallback_weekly_summary(week, week_totals, history_days, t, fmt)
+    if not throttle.allow(client_id(request)):
+        result = ai.Result(rules_fn(), "rules", busy=True)
+    else:
+        facts = {
+            "place": place.label if place else "",
+            "weekStart": week.days[0][0].isoformat(),
+            "weekEnd": week.days[-1][0].isoformat(),
+            "activeDays": week.active_days,
+            "streak": week.streak,
+            "totalActionsCompleted": sum(week.counts.values()),
+            "co2eAvoidedKg": week_totals.co2e_kg.model_dump() if week_totals.co2e_kg else None,
+            "pm25AvoidedG": week_totals.pm25_g.model_dump() if week_totals.pm25_g else None,
+            "weeklyAqiHistory": history_days,
+            "household": ctx.profile.ai_context(),
+        }
+        result = await ai.generate_weekly_summary(facts, loc_code, provider, cache, rules_fn)
+    return templates.TemplateResponse(
+        request,
+        "fragments/weekly_summary.html",
+        {"result": result, "out": result.output, "t": t, "fmt": fmt},
     )
 
 
@@ -280,10 +397,23 @@ async def fragment(
     except _Error as err:
         return err.response
     impacts = compute_impacts(ctx)
-    locale = resolve_locale(request)
-    t = translator(locale.code)
+    loc_code, lang_tag = _effective_locale(request, body.profile)
+    t = translator(loc_code)
+    fmt = Formatter(lang_tag, t)
     ai_kind: Kind = "plan" if kind == "today" else cast(Kind, kind)  # Today: the plan's top 3
-    result = await ai.generate(ai_kind, ctx, impacts, t, locale.code, provider, cache)
+    result = await ai.generate(
+        ai_kind, ctx, impacts, t, loc_code, provider, cache, force_refresh=body.refresh
+    )
+    checklist = (
+        today_view.build_checklist(ctx.summary, ctx.profile, list(impacts), t, fmt, now)
+        if kind == "today"
+        else None
+    )
+    quick = (
+        today_view.build(ctx.summary, now, ctx.profile.has_sensitive_member, t, fmt).quick
+        if kind == "today"
+        else None
+    )
     return templates.TemplateResponse(
         request,
         TEMPLATE[kind],
@@ -292,10 +422,12 @@ async def fragment(
             "home": home_steps.build(pm, ctx.profile)
             if kind == "hacks" and (pm := ctx.summary.current.pm2_5) is not None
             else None,
+            "checklist": checklist,
+            "quick": quick,
             "result": result,
             "out": result.output,
             "impacts": {e.id: e for e in impacts},
-            "fmt": Formatter(locale.lang, t),
+            "fmt": fmt,
             "day": body.day,
             "now_local": now.astimezone(ctx.tz).strftime("%H:%M") if body.day == "today" else None,
         },

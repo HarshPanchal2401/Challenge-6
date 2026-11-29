@@ -20,14 +20,21 @@
         {% set cost = h.estimated_cost | trim %}
         <span class="badge shrink-0">{{ t('ai.tier.free') if tier == 'free' or cost in ('', '0', '0.0', '0.00', '$0') else cost }}</span>
       </div>
+      {% if h.reason %}<p class="text-xs text-body"><strong>{{ t('explain.why') }}:</strong> {{ h.reason }}</p>{% endif %}
+      {% if h.personal_benefit %}<p class="text-xs text-primary-ink"><strong>{{ t('explain.personal') }}:</strong> {{ h.personal_benefit }}</p>{% endif %}
       <ol class="list-decimal space-y-1 ps-5 text-[15px] leading-relaxed text-body">
         {% for s in h.steps %}<li>{{ s }}</li>{% endfor %}
       </ol>
+      {% if h.evidence %}<p class="text-[11px] text-muted-foreground"><strong>{{ t('explain.evidence') }}:</strong> {{ h.evidence }}</p>{% endif %}
       {{ chip(impacts.get(h.impact_ref) if h.impact_ref else None, t, fmt) }}
       {% if h.caution %}<p class="flex items-start gap-2 text-[13px] leading-relaxed text-danger">{{ icon('triangle-alert', 'size-4 mt-0.5 shrink-0') }} <span><strong>{{ t('ai.caution') }}:</strong> {{ h.caution }}</span></p>{% endif %}
-      <button type="button" class="btn btn-secondary done-toggle mt-auto self-start" data-log="{{ log_id }}" data-label="{{ h.title }}" aria-pressed="false">
-        {{ icon('check', 'size-4') }} <span data-off>{{ t('tracker.log') }}</span><span data-on hidden>{{ t('tracker.done') }}</span>
-      </button>
+      <div class="mt-auto flex flex-wrap items-center gap-2 pt-1">
+        <button type="button" class="btn btn-secondary done-toggle" data-log="{{ log_id }}" data-label="{{ h.title }}" aria-pressed="false">
+          {{ icon('check', 'size-4') }} <span data-off>{{ t('tracker.log') }}</span><span data-on hidden>{{ t('tracker.done') }}</span>
+        </button>
+        <button type="button" class="feedback-pill" data-feedback="helpful" data-feedback-id="{{ log_id }}">{{ t('feedback.helpful') }}</button>
+        <button type="button" class="feedback-pill" data-feedback="unhelpful" data-feedback-id="{{ log_id }}">{{ t('feedback.not_helpful') }}</button>
+      </div>
     </li>
     {% endfor %}
   </ul>

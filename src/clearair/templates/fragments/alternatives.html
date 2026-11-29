@@ -4,6 +4,7 @@
   {% if whatif %}
   <section aria-labelledby="whatif-title" class="card flex flex-col gap-5 p-5 lg:p-7" data-whatif
            data-low="{{ whatif.co2_low_day }}" data-high="{{ whatif.co2_high_day }}" data-km="{{ whatif.km_day }}"
+           data-mlow="{{ whatif.money_low_day }}" data-mhigh="{{ whatif.money_high_day }}" data-currency="{{ whatif.currency }}"
            data-range="{{ t('impact_chip.range', low='{low}', high='{high}') }}">
     <div class="flex flex-col gap-1">
       <h2 id="whatif-title" class="text-[22px] font-bold">{{ t('whatif.title') }}</h2>
@@ -18,7 +19,7 @@
       <button type="button" class="btn btn-secondary btn-icon rounded-full" data-days-more aria-label="{{ t('whatif.more') }}">{{ icon('plus', 'size-5') }}</button>
       <span class="text-base text-body">{{ t('whatif.days_week') }}</span>
     </div>
-    <dl class="grid gap-3 sm:grid-cols-3">
+    <dl class="grid gap-3 sm:grid-cols-4">
       <div class="rounded-[18px] bg-green-soft p-4 text-green-ink">
         <dt class="text-sm font-semibold">{{ t('whatif.co2') }}</dt>
         <dd class="mt-1 text-[28px] font-bold leading-tight"><span data-out="co2">–</span> kg</dd>
@@ -28,6 +29,11 @@
         <dt class="text-sm font-semibold">{{ t('whatif.km') }}</dt>
         <dd class="mt-1 text-[28px] font-bold leading-tight"><span data-out="km">–</span> km</dd>
         <dd class="text-sm">{{ t('whatif.per_month') }}</dd>
+      </div>
+      <div class="rounded-[18px] bg-muted p-4">
+        <dt class="text-sm font-semibold text-body">{{ t('whatif.money') }}</dt>
+        <dd class="mt-1 text-[28px] font-bold leading-tight"><span data-out="money">–</span></dd>
+        <dd class="text-sm text-body">{{ t('whatif.money_note') }}</dd>
       </div>
       <div class="rounded-[18px] bg-muted p-4">
         <dt class="text-sm font-semibold text-body">{{ t('whatif.trips') }}</dt>
@@ -56,11 +62,18 @@
           <span>{{ s.alternative | plain(t) }}</span>
         </p>
         <p class="text-[15px] leading-relaxed text-body">{{ s.feasibility_notes }}</p>
+        {% if s.personal_benefit %}<p class="text-xs text-primary-ink"><strong>{{ t('explain.personal') }}:</strong> {{ s.personal_benefit }}</p>{% endif %}
+        {% if s.environmental_benefit %}<p class="text-xs text-green-ink"><strong>{{ t('explain.environmental') }}:</strong> {{ s.environmental_benefit }}</p>{% endif %}
         <p class="text-[15px] leading-relaxed"><strong>{{ t('ai.swap_first_step') }}:</strong> {{ s.first_step }}</p>
+        {% if s.evidence %}<p class="text-[11px] text-muted-foreground"><strong>{{ t('explain.evidence') }}:</strong> {{ s.evidence }}</p>{% endif %}
         {{ chip(impacts.get(s.impact_ref) if s.impact_ref else None, t, fmt) }}
-        <button type="button" class="btn btn-secondary done-toggle mt-auto self-start" data-log="{{ pick_id }}" data-label="{{ s.alternative }}" aria-pressed="false">
-          {{ icon('check', 'size-4') }} <span data-off>{{ t('tracker.log') }}</span><span data-on hidden>{{ t('tracker.done') }}</span>
-        </button>
+        <div class="mt-auto flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" class="btn btn-secondary done-toggle" data-log="{{ pick_id }}" data-label="{{ s.alternative }}" aria-pressed="false">
+            {{ icon('check', 'size-4') }} <span data-off>{{ t('tracker.log') }}</span><span data-on hidden>{{ t('tracker.done') }}</span>
+          </button>
+          <button type="button" class="feedback-pill" data-feedback="helpful" data-feedback-id="{{ pick_id }}">{{ t('feedback.helpful') }}</button>
+          <button type="button" class="feedback-pill" data-feedback="unhelpful" data-feedback-id="{{ pick_id }}">{{ t('feedback.not_helpful') }}</button>
+        </div>
       </li>
       {% endfor %}
     </ul>

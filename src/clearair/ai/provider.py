@@ -5,15 +5,15 @@ and return it from `ai.service.provider_for`. Nothing else changes.
 """
 
 from collections.abc import AsyncIterator
-from typing import Literal, Protocol, TypedDict
+from typing import Any, Literal, Protocol, TypedDict
 
 Tier = Literal["main", "fast"]
-Kind = Literal["plan", "hacks", "alternatives", "chat"]
+Kind = Literal["plan", "hacks", "alternatives", "chat", "weekly_summary"]
 
 
 class Message(TypedDict):
     role: Literal["system", "user", "assistant"]
-    content: str
+    content: str | list[dict[str, Any]]
 
 
 class ProviderError(Exception):

@@ -1,12 +1,12 @@
 {# 48-hour PM2.5 chart. Expects: chart (ui.charts.PmChart), t. Marks in SVG, text in HTML. #}
-<figure class="card p-5 sm:p-6" aria-labelledby="chart-title" data-pm-chart>
+<figure class="card p-5" aria-labelledby="chart-title" data-pm-chart>
   <figcaption>
     <h2 id="chart-title" class="text-lg font-semibold">{{ t('chart.title') }}</h2>
     <p class="mt-1 text-sm text-muted-foreground">{{ t('chart.subtitle') }}</p>
   </figcaption>
 
   {# Time flows left to right in every locale, including RTL ones. #}
-  <div dir="ltr" class="mt-6 ps-9">
+  <div dir="ltr" class="mt-4 ps-9">
     {# Window labels sit in their own row above the plot so they never collide with the line. #}
     <div class="relative h-5 text-[11px] font-medium text-muted-foreground" aria-hidden="true">
       {% for s in chart.shades %}
@@ -14,7 +14,7 @@
       {% endfor %}
     </div>
 
-    <div class="relative h-56 sm:h-64" tabindex="0" role="group" data-chart-plot
+    <div class="dash-chart-plot relative" tabindex="0" role="group" data-chart-plot
          aria-label="{{ t('chart.aria', now=chart.now_label, peak=chart.peak_label or chart.now_label) }} {{ t('chart.keyboard_hint') }}"
          data-points="{{ chart.points_json }}">
       {% for s in chart.shades %}

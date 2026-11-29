@@ -16,6 +16,7 @@ from clearair.air.summary import AirSummary
 from clearair.impact import emissions as em
 from clearair.impact.emissions import Emission, Tri
 from clearair.impact.exposure import Block, Micro, outdoor_lookup, reduction_pct
+from clearair.impact.financial import commute_cost_delta
 from clearair.impact.factors import (
     COOKING_EFFICIENCY,
     EXPOSURE_RATIOS,
@@ -420,6 +421,7 @@ def commute_switch(ctx: Context, to_mode: str) -> ImpactEstimate:
     quantities = []
     if mode in PRIVATE_MODES:
         quantities.append(Quantity(amount=Range.of(weekly_km, weekly_km, 0), unit="km_driven"))
+    money = commute_cost_delta(mode, to_mode, weekly_km, ctx.country_code)
     assumptions = [*_routine_assumptions(ctx, current)]
     assumptions.append(
         Assumption(key="travel_speed", params={"speed": TRAVEL_SPEED_KMH[to_mode], "mode": to_mode})
@@ -428,12 +430,26 @@ def commute_switch(ctx: Context, to_mode: str) -> ImpactEstimate:
         assumptions.append(Assumption(key="travel_alone"))
     if "metro" in (mode, to_mode) or mode == "car_ev" or to_mode == "car_ev":
         assumptions.append(Assumption(key="grid", params={"country": ctx.country_code or "world"}))
+    if to_mode in ("walk", "cycle") and ctx.summary.current.us.level >= 3:
+        assumptions.append(Assumption(key="severe_active_commute"))
+    if money is not None:
+        assumptions.append(Assumption(key="commute_cost", params={"currency": money[1]}))
+    cost = (
+        CostDelta(
+            period="week",
+            quantities=quantities,
+            amount=money[0] if money else None,
+            currency=money[1] if money else None,
+        )
+        if quantities or money
+        else None
+    )
     return _estimate(
         f"commute_{mode}_to_{to_mode}",
         exposure=_exposure_change(ctx, current, suggested),
         avoided=avoided,
         period="week",
-        cost=CostDelta(period="week", quantities=quantities) if quantities else None,
+        cost=cost,
         confidence="medium",
         assumptions=assumptions,
         sources=_ratio_sources(TRANSIT_MICRO[mode], TRANSIT_MICRO[to_mode]),

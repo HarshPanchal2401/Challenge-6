@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx
 from fastapi import FastAPI
@@ -61,6 +62,7 @@ def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
                 settings.upstash_redis_rest_token.get_secret_value()
                 if settings.upstash_redis_rest_token
                 else None,
+                persist_path=None if transport else Path(".cache/clearair.db"),
             )
             app.state.provider = provider_for(settings)
             app.state.throttle = Throttle()

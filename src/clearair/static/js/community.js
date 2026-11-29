@@ -9,9 +9,14 @@
       try {
         await navigator.clipboard.writeText(text());
         label.textContent = label.dataset.done;
+        window.ClearAir?.notify?.(label.dataset.done);
       } catch {
         /* clipboard blocked: the text is visible and selectable */
       }
+    });
+    kit.querySelector("[data-print]")?.addEventListener("click", () => {
+      kit.open = true;
+      window.print();
     });
     kit.querySelector("[data-download]")?.addEventListener("click", (e) => {
       const url = URL.createObjectURL(new Blob([text()], { type: "text/plain;charset=utf-8" }));

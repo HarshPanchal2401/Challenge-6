@@ -53,6 +53,54 @@
   apply(read());
   window.ClearAir = Object.assign(window.ClearAir || {}, {
     theme: { get: read, set: (mode) => (MODES.includes(mode) ? (write(mode), apply(mode)) : null) },
+    fragCache: {
+      key(kind, extra = "") {
+        const card = document.querySelector("[data-place-card]");
+        const loc = card ? `${card.dataset.lat},${card.dataset.lon}` : "none";
+        const lang = document.documentElement.lang || "en";
+        let prof = "";
+        try {
+          prof = localStorage.getItem("clearair-profile") || "";
+        } catch {
+          prof = "";
+        }
+        // Lightweight FNV-1a hash so keys stay short in sessionStorage
+        const raw = `${loc}|${lang}|${extra}|${prof}`;
+        let h = 2166136261;
+        for (let i = 0; i < raw.length; i++) {
+          h ^= raw.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return `clearair-frag:v1:${kind}:${(h >>> 0).toString(36)}`;
+      },
+      get(k, maxAgeMs = 15 * 60 * 1000) {
+        try {
+          const item = JSON.parse(sessionStorage.getItem(k) || "null");
+          if (item && typeof item.html === "string" && Date.now() - item.ts < maxAgeMs) {
+            return item.html;
+          }
+        } catch {
+          /* ignore */
+        }
+        return null;
+      },
+      set(k, html) {
+        try {
+          sessionStorage.setItem(k, JSON.stringify({ ts: Date.now(), html }));
+        } catch {
+          /* quota exceeded: skip caching */
+        }
+      },
+      clear() {
+        try {
+          Object.keys(sessionStorage)
+            .filter((k) => k.startsWith("clearair-frag:"))
+            .forEach((k) => sessionStorage.removeItem(k));
+        } catch {
+          /* ignore */
+        }
+      },
+    },
   });
 })();
 
@@ -63,29 +111,50 @@
   const cards = document.querySelectorAll("[data-place-card]");
   if (!cards.length) return;
   const first = cards[0];
-  fetch(`/api/air-quality?lat=${first.dataset.lat}&lon=${first.dataset.lon}`)
-    .then((res) => (res.ok ? res.json() : null))
-    .then((air) => {
-      if (!air) return;
-      const level = air.current.us.level;
-      cards.forEach((card) => {
-        let names = [];
-        try {
-          names = JSON.parse(card.dataset.labels);
-        } catch {
-          /* fall back to the number only */
-        }
-        const text = (card.dataset.template || "{category} · AQI {aqi}")
-          .replace("{category}", names[level] || "")
-          .replace("{aqi}", air.current.us.display);
-        card.classList.remove("lvl-unknown");
-        card.classList.add(`lvl-${level}`);
-        card.querySelector("[data-place-text]").textContent = text;
-      });
-    })
-    .catch(() => {
-      /* offline: the card keeps its neutral look */
+  const paintPlace = (air) => {
+    if (!air) return;
+    const prefScale = window.ClearAir?.profile?.load()?.aqiScale || "us";
+    const reading = (prefScale === "in" && air.current.naqi)
+      ? air.current.naqi
+      : (prefScale === "eu" && air.current.eu)
+        ? air.current.eu
+        : air.current.us;
+    const level = air.current.us.level;
+    cards.forEach((card) => {
+      let names = [];
+      try {
+        names = JSON.parse(card.dataset.labels);
+      } catch {
+        /* fall back to the number only */
+      }
+      const text = (card.dataset.template || "{category} · AQI {aqi}")
+        .replace("{category}", names[level] || "")
+        .replace("{aqi}", reading.display);
+      card.classList.remove("lvl-unknown");
+      card.classList.add(`lvl-${level}`);
+      card.querySelector("[data-place-text]").textContent = text;
     });
+  };
+  const airKey = window.ClearAir?.fragCache?.key("place-air", `${first.dataset.lat},${first.dataset.lon}`);
+  const cachedAir = airKey ? window.ClearAir.fragCache.get(airKey, 10 * 60 * 1000) : null;
+  if (cachedAir) {
+    try {
+      paintPlace(JSON.parse(cachedAir));
+    } catch {
+      /* ignore corrupt cache */
+    }
+  } else {
+    fetch(`/api/air-quality?lat=${first.dataset.lat}&lon=${first.dataset.lon}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((air) => {
+        if (!air) return;
+        if (airKey) window.ClearAir.fragCache.set(airKey, JSON.stringify(air));
+        paintPlace(air);
+      })
+      .catch(() => {
+        /* offline: the card keeps its neutral look */
+      });
+  }
 })();
 
 // Popovers: <details class="pop"> opens on hover (mouse) or tap, floats over the page and scrolls.
@@ -154,5 +223,62 @@
       closeOthers(null);
       d.querySelector("summary")?.focus();
     }
+    const mobileMenu = document.querySelector("[data-mobile-menu][open]");
+    if (mobileMenu) {
+      mobileMenu.open = false;
+      mobileMenu.querySelector("summary")?.focus();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const mobileMenu = document.querySelector("[data-mobile-menu][open]");
+    if (mobileMenu && !mobileMenu.contains(e.target)) mobileMenu.open = false;
+  });
+
+  // Quick 1-click saved city switcher underneath the sidebar/header place card.
+  document.addEventListener("DOMContentLoaded", () => {
+    const allPlaces = window.ClearAir?.places?.all?.() || [];
+    if (allPlaces.length < 2) return;
+    document.querySelectorAll("[data-place-wrap]").forEach((wrap) => {
+      const card = wrap.querySelector("[data-place-card]");
+      const tray = wrap.querySelector("[data-quick-cities]");
+      if (!card || !tray) return;
+      const curLat = Number(card.dataset.lat).toFixed(2);
+      const curLon = Number(card.dataset.lon).toFixed(2);
+      const others = allPlaces.filter(
+        (p) => Number(p.lat).toFixed(2) !== curLat || Number(p.lon).toFixed(2) !== curLon,
+      );
+      if (!others.length) return;
+      tray.classList.remove("hidden");
+      tray.classList.add("flex");
+      tray.replaceChildren(
+        ...others.slice(0, 3).map((p) => {
+          const form = document.createElement("form");
+          form.action = "/location";
+          form.method = "post";
+          for (const [k, v] of [
+            ["lat", p.lat],
+            ["lon", p.lon],
+            ["name", p.name],
+            ["region", p.region || ""],
+            ["country", p.country || ""],
+            ["cc", p.cc || ""],
+            ["next", tray.dataset.next || "/dashboard"],
+          ]) {
+            const inp = document.createElement("input");
+            inp.type = "hidden";
+            inp.name = k;
+            inp.value = String(v);
+            form.append(inp);
+          }
+          const btn = document.createElement("button");
+          btn.type = "submit";
+          btn.className = "quick-city-pill";
+          btn.textContent = p.name;
+          form.append(btn);
+          return form;
+        }),
+      );
+    });
   });
 })();

@@ -9,8 +9,14 @@
 <div class="container-page flex flex-col gap-6">
   {{ page_header(t('pages.community.title'), t('pages.community.description')) }}
 
-  {% if best %}
-  <p class="flex flex-wrap items-center gap-2 rounded-[18px] bg-primary-soft px-5 py-4 text-[15px] text-primary-ink">{{ icon('sun', 'size-5') }} {{ t('community.today_line', city=city, best=best) }}</p>
+  {% if summary or best %}
+  <div class="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-primary-soft px-5 py-4 text-[15px] text-primary-ink">
+    <p class="flex flex-wrap items-center gap-2">{{ icon('sun', 'size-5') }}
+      {% if summary %}<span class="font-bold">{{ t('aqi.scale.us') }} {{ summary.current.us.display }} ({{ t('aqi.us.' ~ summary.current.us.category) }})</span> · {% endif %}
+      <span>{{ t('community.today_line', city=city, best=best or t('community.check_app')) }}</span>
+    </p>
+    <span class="text-xs font-medium">{{ t('community.generated_on', date=generated_date) }}</span>
+  </div>
   {% endif %}
 
   <ul class="grid items-start gap-4 md:grid-cols-2">
@@ -22,16 +28,37 @@
       <details class="pop mt-auto self-start" data-kit>
         <summary class="btn btn-soft cursor-pointer list-none self-start [&::-webkit-details-marker]:hidden">{{ t('community.' ~ kit.key ~ '.cta') }}</summary>
         <div class="flex flex-col gap-3">
-          <pre class="whitespace-pre-wrap rounded-[14px] border border-border bg-background p-4 font-sans text-sm leading-relaxed" data-kit-text>{{ t('community.' ~ kit.key ~ '.text', city=city, best=best or t('community.check_app')) }}</pre>
+          {% if kit.key == 'school' and summary %}
+            {% set school_aqi = summary.current.us.display ~ ' (' ~ t('aqi.us.' ~ summary.current.us.category) ~ ')' %}
+            {% set school_status = t('community.school_no_window') %}
+            {% if school_window %}
+              {% set school_status = t('community.school_window', time=fmt.hour_range(school_window.start, school_window.end, summary.timezone), pm=fmt.number(school_window.mean_pm2_5)) %}
+              {% if school_window.level >= 2 %}{% set school_status = school_status ~ ' ' ~ t('community.school_elevated') %}{% endif %}
+            {% endif %}
+          {% endif %}
+          <pre class="whitespace-pre-wrap rounded-[14px] border border-border bg-background p-4 font-sans text-sm leading-relaxed" data-kit-text>{% if kit.key == 'school' and summary %}{{ t('community.school_brief', city=city, date=generated_date, aqi=school_aqi, status=school_status) }}
+
+{% endif %}{{ t('community.' ~ kit.key ~ '.text', city=city, best=best or t('community.check_app'), aqi=(summary.current.us.display ~ ' (' ~ t('aqi.us.' ~ summary.current.us.category) ~ ')' if summary else 'N/A'), date=generated_date) }}</pre>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="btn btn-secondary" data-copy>{{ icon('copy', 'size-4') }} <span data-copy-label data-done="{{ t('community.copied') }}">{{ t('community.copy') }}</span></button>
-            <button type="button" class="btn btn-secondary" data-download="{{ kit.key }}.txt">{{ icon('printer', 'size-4') }} {{ t('community.download') }}</button>
+            <button type="button" class="btn btn-secondary" data-download="{{ kit.key }}.txt">{{ icon('arrow-right', 'size-4 rotate-90') }} {{ t('community.download') }}</button>
+            <button type="button" class="btn btn-secondary" data-print>{{ icon('printer', 'size-4') }} Print</button>
           </div>
         </div>
       </details>
     </li>
     {% endfor %}
   </ul>
+  {% if refs %}
+  <section class="card flex flex-col gap-2 p-5" aria-labelledby="comm-refs">
+    <h2 id="comm-refs" class="text-base font-bold">{{ t('community.refs_title') }}</h2>
+    <ul class="list-disc space-y-1 ps-5 text-sm text-body">
+      {% for r in refs %}
+      <li><a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" class="text-primary underline underline-offset-2">{{ r.title }}</a> — {{ r.publisher }} ({{ r.published }})</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
   <p class="text-sm text-muted-foreground">{{ t('community.note') }}</p>
 </div>
 {% endblock %}

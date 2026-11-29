@@ -22,6 +22,9 @@ class Step:
     priority: Priority
     aqi_after: int | None  # None: prevents spikes rather than lowering the level
     level_after: int | None
+    reason_key: str = ""
+    benefit_key: str = ""
+    cost_key: str = "free"
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +43,10 @@ class HomePlan:
     steps: list[Step]
     people: list[Person]
     sensitive: bool
+    has_purifier: bool = False
+    has_exhaust_fan: bool = False
+    ventilation_habit: str = "closed"
+    budget: str = "moderate"
 
 
 def _aqi(pm: float) -> tuple[int, int]:
@@ -61,17 +68,84 @@ def build(outdoor_pm25: float, profile: Profile) -> HomePlan:
     out_aqi, out_level = _aqi(outdoor_pm25)
     start_aqi, start_level = _aqi(outdoor_pm25 * r["home_open"])
     leaky = profile.home.window_sealing == "poor" or profile.home.home_type == "informal"
+    vent_open = profile.home.ventilation_habit == "often_open"
 
     steps: list[Step] = []
     closed_ratio = r["home_leaky"] if leaky else r["home_closed"]
     a, lv = _aqi(outdoor_pm25 * closed_ratio)
-    steps.append(Step("home:close", "close", "app-window", _priority(out_level, 2), a, lv))
+    close_prio = "now" if (vent_open and out_level >= 2) else _priority(out_level, 2)
+    steps.append(
+        Step(
+            "home:close",
+            "close",
+            "app-window",
+            close_prio,
+            a,
+            lv,
+            reason_key="home_steps.close.reason_open" if vent_open else "home_steps.close.reason",
+            benefit_key="home_steps.close.benefit",
+            cost_key="free",
+        )
+    )
     if profile.home.window_sealing != "good":
         a, lv = _aqi(outdoor_pm25 * r["home_closed"])
-        steps.append(Step("home:seal", "seal", "shield-check", _priority(out_level, 3), a, lv))
-    steps.append(Step("home:smoke", "smoke", "flame", _priority(out_level, 2), None, None))
+        steps.append(
+            Step(
+                "home:seal",
+                "seal",
+                "shield-check",
+                _priority(out_level, 3),
+                a,
+                lv,
+                reason_key="home_steps.seal.reason",
+                benefit_key="home_steps.seal.benefit",
+                cost_key="free",
+            )
+        )
+    smoke_reason = (
+        "home_steps.smoke.reason_exhaust"
+        if profile.home.has_exhaust_fan
+        else "home_steps.smoke.reason_no_exhaust"
+    )
+    steps.append(
+        Step(
+            "home:smoke",
+            "smoke",
+            "flame",
+            _priority(out_level, 2),
+            None,
+            None,
+            reason_key=smoke_reason,
+            benefit_key="home_steps.smoke.benefit",
+            cost_key="free",
+        )
+    )
     a, lv = _aqi(outdoor_pm25 * r["home_purifier"])
-    steps.append(Step("home:purifier", "purifier", "wind", _priority(out_level, 3), a, lv))
+    purifier_cost = (
+        "free"
+        if profile.home.has_purifier
+        else "low_cost"
+        if profile.lifestyle.budget == "tight"
+        else "investment"
+    )
+    purifier_reason = (
+        "home_steps.purifier.reason_own"
+        if profile.home.has_purifier
+        else "home_steps.purifier.reason"
+    )
+    steps.append(
+        Step(
+            "home:purifier",
+            "purifier",
+            "wind",
+            "now" if (profile.home.has_purifier and out_level >= 2) else _priority(out_level, 3),
+            a,
+            lv,
+            reason_key=purifier_reason,
+            benefit_key="home_steps.purifier.benefit",
+            cost_key=purifier_cost,
+        )
+    )
 
     bucket = "low" if out_level <= 1 else "mid" if out_level == 2 else "high"
     h = profile.household
@@ -85,5 +159,15 @@ def build(outdoor_pm25: float, profile: Profile) -> HomePlan:
         if n > 0
     ]
     return HomePlan(
-        out_aqi, out_level, start_aqi, start_level, steps, people, profile.has_sensitive_member
+        out_aqi,
+        out_level,
+        start_aqi,
+        start_level,
+        steps,
+        people,
+        profile.has_sensitive_member,
+        has_purifier=profile.home.has_purifier,
+        has_exhaust_fan=profile.home.has_exhaust_fan,
+        ventilation_habit=profile.home.ventilation_habit,
+        budget=profile.lifestyle.budget,
     )

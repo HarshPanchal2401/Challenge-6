@@ -3,14 +3,33 @@
      class="m-auto max-h-[90dvh] w-[min(36rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
   <div class="flex items-start gap-3">
     <span class="grid size-10 shrink-0 place-items-center rounded-full bg-danger-muted text-danger">{{ icon('triangle-alert', 'size-5') }}</span>
-    <h2 id="emergency-title" class="pt-1.5 text-lg font-bold">{{ t('emergency.title') }}</h2>
+    <div>
+      <h2 id="emergency-title" class="pt-1 text-lg font-bold">{{ t('emergency.title') }}</h2>
+      {% if emergency_guide %}<p class="text-xs font-semibold text-muted-foreground">{{ emergency_guide.region }}</p>{% endif %}
+    </div>
   </div>
   <ul class="mt-4 list-disc space-y-2 ps-6 leading-relaxed">
     {% for key in ['chest', 'breath', 'lips', 'confusion', 'child'] %}
     <li>{{ t('emergency.symptoms.' ~ key) }}</li>
     {% endfor %}
   </ul>
+  {% if emergency_guide %}
+  <div class="mt-4 flex flex-col gap-2 rounded-xl bg-danger-muted p-4" data-emergency-numbers>
+    {% for item in emergency_guide.numbers %}
+    <a href="tel:{{ item.number }}" class="flex items-center justify-between gap-2 rounded-lg bg-card/80 px-3 py-2 text-sm font-semibold text-danger no-underline hover:bg-card">
+      <span>{{ item.label }}</span>
+      <span class="rounded-full bg-danger px-2.5 py-0.5 text-xs font-bold text-danger-foreground">{{ item.number }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  <ul class="mt-3 list-disc space-y-1.5 ps-6 text-sm leading-relaxed text-body" data-emergency-solutions>
+    {% for sol in emergency_guide.solutions %}
+    <li>{{ sol }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
   <p class="mt-4 rounded-xl bg-danger-muted p-4 font-semibold leading-relaxed">{{ t('emergency.call') }}</p>
+  {% endif %}
   <p class="mt-3 text-sm leading-relaxed text-muted-foreground">{{ t('emergency.inhaler') }}</p>
   <h3 class="mt-5 font-semibold">{{ t('emergency.co_title') }}</h3>
   <p class="mt-1 text-sm leading-relaxed">{{ t('emergency.co_body') }}</p>

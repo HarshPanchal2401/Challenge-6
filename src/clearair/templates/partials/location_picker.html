@@ -21,5 +21,13 @@
      data-locating="{{ t('location.locating') }}" data-denied="{{ t('location.geo_denied') }}"></p>
 
   <div id="location-results" aria-live="polite">{% include "partials/location_results.html" %}</div>
+  <div class="hidden flex-col gap-2 border-t border-border pt-3" data-saved-cities-box>
+    <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('location.saved_title') }}</p>
+    <div class="flex flex-wrap gap-2" data-saved-cities></div>
+  </div>
+  <div class="hidden flex-col gap-2" data-recent-searches-box>
+    <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('location.recent_title') }}</p>
+    <div class="flex flex-wrap gap-2" data-recent-searches></div>
+  </div>
   <p id="location-privacy" class="flex gap-2 text-xs leading-relaxed text-muted-foreground">{{ icon('lock', 'size-3.5 mt-0.5 shrink-0') }} {{ t('location.privacy') }}</p>
 </div>

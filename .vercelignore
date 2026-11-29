@@ -1,0 +1,14 @@
+.env
+.env.*
+.git/
+.cache/
+.vercel/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+tests/
+test-results/
+playwright-report/

@@ -19,8 +19,38 @@
           {% for mode in ['light', 'dark', 'system'] %}<button type="button" class="choice" data-value="{{ mode }}" aria-pressed="false">{{ t('theme.' ~ mode) }}</button>{% endfor %}
         </div>
       </div>
-      <div class="flex flex-col gap-1"><span class="font-semibold">{{ t('settings.language') }}</span>
-        <p class="text-[15px] text-muted-foreground">{{ t('settings.language_body') }}</p>
+      <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('settings.language') }}</span>
+        <form action="/settings/locale" method="post" class="flex flex-wrap gap-2" data-locale-form>
+          <input type="hidden" name="next" value="{{ current_path }}">
+          {% for code, label in [('en', 'English'), ('hi', 'हिन्दी (Hindi)'), ('gu', 'ગુજરાતી (Gujarati)')] %}
+          <button type="submit" name="lang" value="{{ code }}" class="choice" aria-pressed="{{ 'true' if locale.code == code else 'false' }}">{{ label }}</button>
+          {% endfor %}
+        </form>
+      </div>
+      <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('settings.aqi_scale') }}</span>
+        <div class="flex flex-wrap gap-2" data-scale-choices>
+          {% for s in ['us', 'in', 'eu'] %}<button type="button" class="choice" data-value="{{ s }}" aria-pressed="false">{{ t('aqi.scale.' ~ s) }}</button>{% endfor %}
+        </div>
+      </div>
+      <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('settings.alerts_title') }}</span>
+        <label class="inline-flex items-center gap-2 text-sm">
+          <input type="checkbox" data-pref-alerts> <span>{{ t('settings.alerts_enable') }}</span>
+        </label>
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <label for="alert-thresh" class="text-muted-foreground">{{ t('settings.alerts_threshold') }}</label>
+          <select id="alert-thresh" class="min-h-11 rounded-xl border border-input bg-card px-3 text-sm" data-pref-threshold>
+            <option value="101">101+ ({{ t('aqi.us.usg') }})</option>
+            <option value="151">151+ ({{ t('aqi.us.unhealthy') }})</option>
+            <option value="201">201+ ({{ t('aqi.us.very_unhealthy') }})</option>
+          </select>
+          <button type="button" class="btn btn-secondary text-xs" data-enable-browser-notif>{{ t('settings.browser_notif') }}</button>
+        </div>
+        <p class="text-xs text-muted-foreground" data-notif-status>{{ t('settings.alerts_note') }}</p>
+      </div>
+      <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('settings.rec_prefs') }}</span>
+        <label class="inline-flex items-center gap-2 text-sm">
+          <input type="checkbox" data-pref-lowcost> <span>{{ t('settings.prefer_low_cost') }}</span>
+        </label>
       </div>
     </section>
 

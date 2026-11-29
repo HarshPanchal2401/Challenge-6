@@ -1,15 +1,82 @@
-{# Today: the plan's three actions, each with "Mark as done" (saved in this browser's impact log). #}
+{# Today: the plan's three actions + personalized daily checklist with complete / skip / alternative / feedback. #}
 {% from "components/impact.html" import chip with context %}
+{% macro action_card(item) %}
+  <article class="card today-action" data-checklist-item="{{ item.id }}">
+    <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <h3 class="today-action-title">{{ item.title }}</h3>
+      <p class="text-sm leading-relaxed text-body">{{ item.reason }}</p>
+      {% if item.comparison %}<span class="text-xs font-medium text-body">{{ item.comparison }}</span>{% endif %}
+      {{ chip(impacts.get(item.impact_ref) if item.impact_ref else None, t, fmt) }}
+    </div>
+    <div class="today-action-controls">
+      <button type="button" class="btn btn-secondary done-toggle today-done" data-log="{{ item.id }}" data-label="{{ item.title }}" aria-pressed="false">
+        {{ icon('check', 'size-4') }} <span data-off>{{ t('checklist.mark_done') }}</span><span data-on hidden>{{ t('tracker.done') }}</span>
+      </button>
+      <button type="button" class="btn btn-ghost" data-open-action-details aria-haspopup="dialog">{{ t('checklist.details') }}</button>
+    </div>
+    <dialog class="today-action-dialog" aria-labelledby="action-title-{{ item.id }}">
+      <h2 id="action-title-{{ item.id }}" class="today-action-title">{{ item.title }}</h2>
+      <div class="today-action-dialog-body">
+        <p>{{ item.personal_benefit }}</p>
+        {% if item.environmental_benefit %}<p>{{ item.environmental_benefit }}</p>{% endif %}
+        <div class="today-action-alternative">
+          <h3 class="font-semibold">{{ t('explain.alternative') }}</h3>
+          <p>{{ item.alternative }}</p>
+        </div>
+        <p class="text-sm text-muted-foreground">{{ item.evidence }}</p>
+      </div>
+      <form method="dialog" class="today-action-dialog-footer">
+        <button type="submit" class="btn btn-ghost" data-skip="{{ item.id }}">{{ t('feedback.skip') }}</button>
+        <button type="submit" class="btn btn-primary" autofocus>{{ t('emergency.close') }}</button>
+      </form>
+    </dialog>
+  </article>
+{% endmacro %}
+{% if checklist %}
+<div class="today-action-grid" data-checklist aria-label="{{ t('checklist.title') }}">
+  {% for item in checklist[:3] %}
+    {{ action_card(item) }}
+  {% endfor %}
+</div>
+{% endif %}
+
+<details class="card today-more">
+  <summary class="today-disclosure">{{ t('checklist.more_suggestions') }}</summary>
+  <div class="mt-2 flex flex-col gap-2">
+{% for item in checklist[3:] %}
+    {{ action_card(item) }}
+{% endfor %}
 {% for a in out.top_three_actions %}
 {% set log_id = a.impact_ref or ('plan:' ~ (a.title | lower | replace(' ', '-'))[:40]) %}
-<div class="card flex items-start gap-3.5 p-4">
-  <button type="button" class="check-btn" data-log="{{ log_id }}" data-label="{{ a.title }}" aria-pressed="false"
-          aria-label="{{ t('today.mark_done', title=a.title) }}">{{ icon('check', 'size-[22px]') }}</button>
-  <div class="flex min-w-0 flex-1 flex-col gap-1">
-    <strong class="text-base leading-snug" data-title>{{ a.title }}</strong>
-    <span class="text-sm leading-relaxed text-muted-foreground">{{ a.detail }}</span>
-    {{ chip(impacts.get(a.impact_ref) if a.impact_ref else None, t, fmt) }}
+<div class="card flex flex-col gap-2 p-4" data-rec-card="{{ log_id }}">
+  <div class="flex items-start gap-3">
+    <button type="button" class="check-btn" data-log="{{ log_id }}" data-label="{{ a.title }}" aria-pressed="false"
+            aria-label="{{ t('today.mark_done', title=a.title) }}">{{ icon('check', 'size-[22px]') }}</button>
+    <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <strong class="text-base leading-snug" data-title>{{ a.title }}</strong>
+      <span class="text-sm leading-snug text-body">{{ a.detail }}</span>
+      {{ chip(impacts.get(a.impact_ref) if a.impact_ref else None, t, fmt) }}
+      <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <button type="button" class="feedback-pill" data-feedback="helpful" data-feedback-id="{{ log_id }}">{{ t('feedback.helpful') }}</button>
+        <button type="button" class="feedback-pill" data-feedback="unhelpful" data-feedback-id="{{ log_id }}">{{ t('feedback.not_helpful') }}</button>
+        {% if a.reason or a.personal_benefit or a.environmental_benefit %}
+        <details class="pop inline-block">
+          <summary class="feedback-pill cursor-pointer list-none [&::-webkit-details-marker]:hidden">{{ t('explain.why') }}</summary>
+          <div class="flex w-64 flex-col gap-1.5 rounded-2xl border border-border bg-card p-3 text-xs leading-relaxed text-card-foreground shadow-lg">
+            {% if a.reason %}<p><strong>{{ t('explain.why') }}:</strong> {{ a.reason }}</p>{% endif %}
+            {% if a.personal_benefit %}<p class="text-primary-ink"><strong>{{ t('explain.personal') }}:</strong> {{ a.personal_benefit }}</p>{% endif %}
+            {% if a.environmental_benefit %}<p class="text-green-ink"><strong>{{ t('explain.environmental') }}:</strong> {{ a.environmental_benefit }}</p>{% endif %}
+          </div>
+        </details>
+        {% endif %}
+        {% if a.alternative %}<button type="button" class="feedback-pill text-primary" data-show-alt="{{ log_id }}">{{ t('feedback.alternative') }}</button>{% endif %}
+      </div>
+      {% if a.alternative %}<p class="hidden rounded-xl bg-muted px-3 py-2 text-xs text-body" data-alt-box="{{ log_id }}"><strong>{{ t('explain.alternative') }}:</strong> {{ a.alternative }}</p>{% endif %}
+    </div>
   </div>
 </div>
 {% endfor %}
+  </div>
+</details>
+
 <div>{% include "fragments/_banner.html" %}</div>

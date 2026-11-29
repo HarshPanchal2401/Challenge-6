@@ -14,35 +14,129 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-page flex flex-col gap-4">
+<div class="container-page today-shell">
   {% if summary %}
   {% set cur = summary.current %}
   {% set tz = summary.timezone %}
   {% call page_header(t(today.greeting), t('today.subtitle', place=place.name or place.label, time=fmt.time(summary.fetched_at, tz))) %}
-    <a href="/plan" class="btn btn-soft">{{ icon('clock', 'size-[18px]') }} {{ t('today.see_day') }}</a>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="badge">{{ t('hero.freshness_stale' if summary.stale else 'hero.freshness_live') }} · {{ t('hero.source_cams') }}</span>
+      <a href="/location?next=/dashboard" class="btn btn-secondary lg:hidden">{{ icon('map-pin', 'size-4') }} {{ t('location.change') }}</a>
+      <a href="/plan" class="btn btn-soft">{{ icon('clock', 'size-[18px]') }} {{ t('today.see_day') }}</a>
+    </div>
   {% endcall %}
 
-  <div class="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-    <div class="flex min-w-0 flex-col gap-4">
-      {# Hero: the answer first, with a gauge. #}
-      <section aria-labelledby="now-title" class="lvl lvl-{{ today.level }} grid items-center gap-4 rounded-3xl p-5 sm:grid-cols-[1fr_auto] lg:p-6">
-        <div class="flex min-w-0 flex-col gap-2">
-          <h2 id="now-title" class="flex items-center gap-2 text-sm font-semibold">{{ t('today.air_now', time=fmt.time(cur.time, tz)) }}
-            <span class="cursor-help" title="{{ t('hero.updated', time=fmt.time(summary.fetched_at, tz)) }} {{ t('hero.method') }}">{{ icon('info', 'size-4', label=t('hero.method')) }}</span></h2>
-          <p class="text-[34px] font-bold leading-tight lg:text-[40px]">{{ t('today.label.' ~ today.level) }}</p>
-          <p class="max-w-xl text-base leading-snug" data-testid="headline">{{ headline(summary, t, fmt) }}</p>
-          <div class="mt-1 flex flex-wrap gap-2 text-[13px]">
-            <span class="chip-soft">{{ icon('flame', 'size-3.5') }} {{ t('hero.dominant', pollutant=t('pollutant.' ~ cur.dominant)) }}</span>
-            {% if cur.pm2_5 is not none %}<span class="chip-soft">PM2.5 <b>{{ fmt.number(cur.pm2_5) }}</b> {{ t('hero.unit_ugm3') }}</span>{% endif %}
-            {% if cur.wind_speed_ms is not none %}<span class="chip-soft">{{ icon('wind', 'size-3.5') }} <b>{{ fmt.number(cur.wind_speed_ms * 3.6) }}</b> {{ t('hero.unit_kmh') }}</span>{% endif %}
-            {% if cur.temperature_c is not none %}<span class="chip-soft">{{ icon('thermometer', 'size-3.5') }} <b>{{ fmt.number(cur.temperature_c) }}°C</b></span>{% endif %}
-            {% for reading in [cur.naqi, cur.eu] if reading %}<span class="chip-soft">{{ t('aqi.scale.' ~ reading.scale) }} <b>{{ reading.display }}</b></span>{% endfor %}
+  <div class="today-overview">
+  <section aria-labelledby="now-title" class="card today-air-card">
+    <div class="flex min-w-0 flex-col gap-2">
+      <h2 id="now-title" class="flex items-center gap-2 text-sm font-semibold">{{ t('today.air_now', time=fmt.time(cur.time, tz)) }}
+        <details class="pop relative inline-block">
+          <summary class="inline-flex size-6 cursor-pointer list-none items-center justify-center rounded-full hover:bg-black/10 [&::-webkit-details-marker]:hidden" aria-label="{{ t('hero.method') }}">{{ icon('info', 'size-4') }}</summary>
+          <div class="w-64 rounded-2xl border border-border bg-card p-3 text-xs font-normal leading-relaxed text-card-foreground shadow-lg">
+            <p class="font-semibold">{{ t('hero.updated', time=fmt.time(summary.fetched_at, tz)) }}</p>
+            <p class="mt-1 text-muted-foreground">{{ t('hero.method') }}</p>
           </div>
-          {% if summary.stale %}<p class="text-sm font-semibold" role="status">{{ t('hero.stale', time=fmt.time(summary.fetched_at, tz)) }}</p>{% endif %}
-        </div>
-        {{ gauge(cur.us.value, today.level, t('aqi.scale.us'), t('aqi.scale.us')) }}
-      </section>
+        </details>
+      </h2>
+      <p class="today-air-status">{{ t('today.label.' ~ today.level) }}</p>
+      <p class="max-w-xl text-base leading-snug" data-testid="headline">{{ headline(summary, t, fmt) }}</p>
+      <div class="mt-1 flex flex-wrap gap-2 text-[13px]">
+        <span class="chip-soft">{{ icon('flame', 'size-3.5') }} {{ t('hero.dominant', pollutant=t('pollutant.' ~ cur.dominant)) }}</span>
+        {% if cur.pm2_5 is not none %}<span class="chip-soft">PM2.5 <b>{{ fmt.number(cur.pm2_5) }}</b> {{ t('hero.unit_ugm3') }}</span>{% endif %}
+        {% if cur.wind_speed_ms is not none %}<span class="chip-soft">{{ icon('wind', 'size-3.5') }} <b>{{ fmt.number(cur.wind_speed_ms * 3.6) }}</b> {{ t('hero.unit_kmh') }}</span>{% endif %}
+        {% if cur.temperature_c is not none %}<span class="chip-soft">{{ icon('thermometer', 'size-3.5') }} <b>{{ fmt.number(cur.temperature_c) }}°C</b></span>{% endif %}
+        {% for reading in [cur.naqi, cur.eu] if reading %}<span class="chip-soft">{{ t('aqi.scale.' ~ reading.scale) }} <b>{{ reading.display }}</b></span>{% endfor %}
+        <details class="pop relative inline-block">
+          <summary class="chip-soft cursor-pointer list-none font-semibold underline underline-offset-2 [&::-webkit-details-marker]:hidden">{{ t('drivers.title') }}</summary>
+          <div class="flex w-80 max-w-[90vw] flex-col gap-2.5 rounded-2xl border border-border bg-card p-3.5 text-xs font-normal leading-relaxed text-card-foreground shadow-lg">
+            <p><strong>{{ t('pollutant.' ~ cur.dominant) }}:</strong> {{ t('pollutant_why.' ~ cur.dominant) }}</p>
+            {% if drivers %}
+            <div class="rounded-xl bg-primary-soft p-2.5 text-primary-ink">
+              <p class="font-bold uppercase tracking-wide">{{ t('drivers.verified_title') }}</p>
+              <ul class="mt-1 list-disc space-y-0.5 ps-4">
+                {% for k in drivers.verified %}<li>{{ t('drivers.verified.' ~ k) }}</li>{% endfor %}
+              </ul>
+            </div>
+            {% if drivers.possible %}
+            <div class="rounded-xl bg-muted p-2.5 text-body">
+              <p class="font-bold uppercase tracking-wide text-muted-foreground">{{ t('drivers.possible_title') }}</p>
+              <ul class="mt-1 list-disc space-y-0.5 ps-4">
+                {% for k in drivers.possible %}<li>{{ t('drivers.possible.' ~ k) }}</li>{% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+            {% endif %}
+          </div>
+        </details>
+      </div>
+      {% if summary.stale %}<p class="text-sm font-semibold" role="status">{{ t('hero.stale', time=fmt.time(summary.fetched_at, tz)) }}</p>{% endif %}
+    </div>
+    <div class="today-gauge lvl lvl-{{ today.level }}" data-hero-gauge
+         data-us='{{ {"val": cur.us.display, "label": t("aqi.scale.us")} | tojson }}'
+         {% if cur.naqi %}data-in='{{ {"val": cur.naqi.display, "label": t("aqi.scale.in")} | tojson }}'{% endif %}
+         {% if cur.eu %}data-eu='{{ {"val": cur.eu.display, "label": t("aqi.scale.eu")} | tojson }}'{% endif %}>
+      {{ gauge(cur.us.value, today.level, t('aqi.scale.us'), t('aqi.scale.us')) }}
+    </div>
+  </section>
 
+  <section aria-label="{{ t('quick.title') }}" class="today-answers">
+    {% for q in today.quick %}
+    <article class="card today-answer">
+      <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">{{ icon(q.icon, 'size-5') }}</span>
+      <div class="min-w-0">
+        <h2 class="text-sm font-semibold">{{ q.question }}</h2>
+        <p class="text-sm leading-relaxed text-body">{{ q.answer }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  </div>
+
+  <div class="hidden flex-col gap-2" data-smart-alerts
+       data-aqi="{{ cur.us.value }}" data-level="{{ today.level }}"
+       data-place="{{ place.name or place.label }}"
+       data-best="{{ today.best }}"
+       data-msg-high="{{ t('alerts.high_aqi', place=place.name or place.label, aqi=cur.us.display) }}"
+       data-msg-clean="{{ t('today.outdoor_alert', best=today.best) }}"
+       data-msg-sensitive="{{ t('alerts.sensitive_warning') }}"
+       data-msg-spike="{{ t('alerts.spike_warning') }}"
+       data-chart='{{ summary.chart[:12] | map(attribute="pm2_5") | list | tojson }}'></div>
+
+  <section aria-labelledby="todo-title" class="today-priorities" data-todo>
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <h2 id="todo-title" class="text-[17px] font-bold">{{ t('checklist.priority_title') }}</h2>
+        <p class="text-sm text-muted-foreground" aria-live="polite" data-done-count data-template="{{ t('today.done_count') }}">&nbsp;</p>
+      </div>
+      <div data-progress hidden>{{ ring(0, 3, 'data-todo-ring') }}</div>
+    </div>
+    <div class="hidden items-center gap-3 rounded-2xl bg-green-soft px-4 py-3 text-green-ink" data-all-done>
+      {{ icon('sparkles', 'size-5 shrink-0') }} <span class="text-sm font-semibold">{{ t('today.all_done') }}</span>
+    </div>
+    <div data-today-actions aria-live="polite" aria-busy="true" class="flex flex-col gap-2">
+      <span class="sr-only">{{ t('ai.loading') }}</span>
+      {% for _ in range(3) %}
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton skeleton-line w-2/3"></div>
+        <div class="skeleton skeleton-line w-full"></div>
+      </div>
+      {% endfor %}
+    </div>
+    <template data-today-error>
+      <div class="card today-load-error">
+        <p role="status">{{ t('today.load_error') }}</p>
+        <button class="btn btn-secondary" type="button" data-retry-today>{{ t('today.retry') }}</button>
+      </div>
+    </template>
+    <a href="/family" class="btn btn-secondary self-start" data-need-profile hidden>{{ icon('heart', 'size-4') }} {{ t('today.personalize') }}</a>
+  </section>
+
+  <details class="card today-explore" data-air-details>
+    <summary class="today-disclosure">
+      <span class="today-disclosure-icon">{{ icon('chart-line', 'size-5') }}</span>
+      <span><strong>{{ t('today.explore') }}</strong><span class="today-disclosure-note">{{ t('today.explore_description') }}</span></span>
+    </summary>
+    <div class="today-explore-content">
       <section aria-labelledby="best-title" class="card flex flex-col gap-3 p-5">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="best-title" class="text-[17px] font-bold">{{ t('today.cleanest_title') }}</h2>
@@ -50,9 +144,10 @@
         </div>
         <ol class="flex h-28 items-end gap-1" aria-label="{{ t('today.bars_label') }}">
           {% for b in today.bars %}
-          <li class="flex h-full flex-1 items-end" title="{{ b.label }}">
+          <li class="flex h-full flex-1 flex-col items-center justify-end gap-1" title="{{ b.label }}">
             <span class="sr-only">{{ b.label }}{% if b.best %} ({{ t('today.best_mark') }}){% endif %}</span>
             <span class="block w-full rounded {{ 'bar-' ~ b.level if b.level is not none else 'bar-none' }}{% if b.best %} outline outline-2 outline-offset-2 outline-primary{% endif %}" style="height: {{ b.height }}%" aria-hidden="true"></span>
+            <span class="h-1 w-1 rounded-full {{ 'bg-primary' if loop.first else 'bg-transparent' }}" aria-hidden="true"></span>
           </li>
           {% endfor %}
         </ol>
@@ -60,90 +155,58 @@
           {% for tick in today.ticks %}<span>{{ tick }}</span>{% endfor %}
         </div>
       </section>
-    </div>
 
-    <div class="flex min-w-0 flex-col gap-4">
-      <section aria-label="{{ t('quick.title') }}" class="grid grid-cols-3 gap-2.5">
-        {% for q in today.quick %}
-        <div class="card flex flex-col items-start gap-2 p-3.5">
-          <span class="grid size-9 place-items-center rounded-full bg-primary-soft text-primary">{{ icon(q.icon, 'size-5') }}</span>
-          <span class="text-xs text-muted-foreground">{{ q.question }}</span>
-          <strong class="text-[15px] leading-snug">{{ q.answer }}</strong>
-        </div>
-        {% endfor %}
-      </section>
+      {% if chart %}{% include "partials/pm_chart.html" %}{% endif %}
 
-      <section aria-labelledby="todo-title" class="card flex flex-col gap-3 p-5" data-todo>
-        <div class="flex items-center justify-between gap-3">
+      {# Map: live AQI around you and in major cities. #}
+      <section aria-labelledby="map-title" class="card flex flex-col gap-3 p-5" data-air-map
+               data-lat="{{ place.lat }}" data-lon="{{ place.lon }}" data-you="{{ t('map.you') }}"
+               data-names='{{ us_category_names(t) | tojson }}'>
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <h2 id="todo-title" class="text-[17px] font-bold">{{ t('today.todo_title') }}</h2>
-            <p class="text-[13px] text-muted-foreground" data-done-count data-template="{{ t('today.done_count') }}">&nbsp;</p>
+            <h2 id="map-title" class="text-[17px] font-bold">{{ t('map.title') }}</h2>
+            <p class="text-[13px] text-muted-foreground">{{ t('map.note') }}</p>
           </div>
-          {{ ring(0, 3, 'data-todo-ring') }}
+          <div class="flex flex-wrap gap-2">
+            <div class="segmented" role="group" aria-label="{{ t('map.which') }}">
+              <button type="button" data-map-scope="nearby" aria-pressed="true">{{ t('map.nearby') }}</button>
+              <button type="button" data-map-scope="city" aria-pressed="false">{{ t('map.cities') }}</button>
+            </div>
+            <div class="segmented" role="group" aria-label="{{ t('map.sort') }}">
+              <button type="button" data-map-sort="desc" aria-pressed="true">{{ t('map.worst') }}</button>
+              <button type="button" data-map-sort="asc" aria-pressed="false">{{ t('map.cleanest') }}</button>
+            </div>
+          </div>
         </div>
-        <div class="hidden items-center gap-3 rounded-2xl bg-green-soft px-4 py-3 text-green-ink" data-all-done>
-          {{ icon('sparkles', 'size-5 shrink-0') }} <span class="text-sm font-semibold">{{ t('today.all_done') }}</span>
+        <div class="dash-map-grid">
+          <div class="dash-map-canvas relative overflow-hidden rounded-2xl border border-border bg-muted" data-map-canvas aria-label="{{ t('map.title') }}"></div>
+          <ol class="dash-map-list flex flex-col gap-1 overflow-y-auto" data-map-list aria-label="{{ t('map.list') }}">
+            <li class="text-sm text-muted-foreground">{{ t('ai.loading') }}</li>
+          </ol>
         </div>
-        <div data-today-actions aria-live="polite" aria-busy="true" class="flex flex-col gap-2">
-          <p class="text-muted-foreground">{{ t('ai.loading') }}</p>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
+          {% for c in us_categories %}<span class="inline-flex items-center gap-1.5"><span class="aqi-pin pin-{{ loop.index0 }} !size-3 !border-0 !shadow-none"></span>{{ t('aqi.us.' ~ c) }}</span>{% endfor %}
+          <span class="ms-auto">Ctrl + scroll to zoom</span>
         </div>
-        <a href="/family" class="hidden text-sm font-semibold text-primary underline underline-offset-4" data-need-profile>{{ t('ai.nudge_cta') }}</a>
+      </section>
+
+      {# History of this city's air. #}
+      <section aria-labelledby="hist-title" class="card flex flex-col gap-3 p-5" data-history
+               data-lat="{{ place.lat }}" data-lon="{{ place.lon }}"
+               data-labels='{{ {"avg": t("history.avg"), "best": t("history.best"), "worst": t("history.worst"), "trend_up": t("history.trend_up"), "trend_down": t("history.trend_down"), "trend_flat": t("history.trend_flat")} | tojson }}'>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="hist-title" class="text-[17px] font-bold">{{ t('history.title', place=place.name or place.label) }}</h2>
+          <div class="segmented" role="group" aria-label="{{ t('history.range') }}">
+            <button type="button" data-days="7" aria-pressed="true">{{ t('history.d7') }}</button>
+            <button type="button" data-days="30" aria-pressed="false">{{ t('history.d30') }}</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4" data-hist-stats></div>
+        <ol class="flex h-28 items-end gap-1" data-hist-bars aria-label="{{ t('history.bars') }}"></ol>
+        <div class="flex justify-between text-xs text-muted-foreground" data-hist-ticks aria-hidden="true"></div>
       </section>
     </div>
-  </div>
-
-  {# Map: live AQI around you and in major cities. #}
-  <section aria-labelledby="map-title" class="card flex flex-col gap-3 p-5" data-air-map
-           data-lat="{{ place.lat }}" data-lon="{{ place.lon }}" data-you="{{ t('map.you') }}"
-           data-names='{{ us_category_names(t) | tojson }}'>
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 id="map-title" class="text-[17px] font-bold">{{ t('map.title') }}</h2>
-        <p class="text-[13px] text-muted-foreground">{{ t('map.note') }}</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <div class="segmented" role="group" aria-label="{{ t('map.which') }}">
-          <button type="button" data-map-scope="nearby" aria-pressed="true">{{ t('map.nearby') }}</button>
-          <button type="button" data-map-scope="city" aria-pressed="false">{{ t('map.cities') }}</button>
-        </div>
-        <div class="segmented" role="group" aria-label="{{ t('map.sort') }}">
-          <button type="button" data-map-sort="desc" aria-pressed="true">{{ t('map.worst') }}</button>
-          <button type="button" data-map-sort="asc" aria-pressed="false">{{ t('map.cleanest') }}</button>
-        </div>
-      </div>
-    </div>
-    <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
-      <div class="relative h-[380px] overflow-hidden rounded-2xl border border-border bg-muted" data-map-canvas aria-label="{{ t('map.title') }}"></div>
-      <ol class="flex max-h-[380px] flex-col gap-1 overflow-y-auto" data-map-list aria-label="{{ t('map.list') }}">
-        <li class="text-sm text-muted-foreground">{{ t('ai.loading') }}</li>
-      </ol>
-    </div>
-    <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
-      {% for c in us_categories %}<span class="inline-flex items-center gap-1.5"><span class="aqi-pin pin-{{ loop.index0 }} !size-3 !border-0 !shadow-none"></span>{{ t('aqi.us.' ~ c) }}</span>{% endfor %}
-    </div>
-  </section>
-
-  {# History of this city's air. #}
-  <section aria-labelledby="hist-title" class="card flex flex-col gap-3 p-5" data-history
-           data-lat="{{ place.lat }}" data-lon="{{ place.lon }}"
-           data-labels='{{ {"avg": t("history.avg"), "best": t("history.best"), "worst": t("history.worst"), "trend_up": t("history.trend_up"), "trend_down": t("history.trend_down"), "trend_flat": t("history.trend_flat")} | tojson }}'>
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="hist-title" class="text-[17px] font-bold">{{ t('history.title', place=place.name or place.label) }}</h2>
-      <div class="segmented" role="group" aria-label="{{ t('history.range') }}">
-        <button type="button" data-days="7" aria-pressed="true">{{ t('history.d7') }}</button>
-        <button type="button" data-days="30" aria-pressed="false">{{ t('history.d30') }}</button>
-      </div>
-    </div>
-    <div class="grid gap-3 sm:grid-cols-4" data-hist-stats></div>
-    <ol class="flex h-36 items-end gap-1" data-hist-bars aria-label="{{ t('history.bars') }}"></ol>
-    <div class="flex justify-between text-xs text-muted-foreground" data-hist-ticks aria-hidden="true"></div>
-  </section>
-
-  {% if chart %}{% include "partials/pm_chart.html" %}{% endif %}
-
-  <button type="button" popovertarget="emergency" class="flex min-h-11 items-center gap-2.5 rounded-[14px] border border-danger-border bg-danger-muted px-4 py-3 text-start text-sm font-semibold text-danger">
-    {{ icon('activity', 'size-[18px]') }} {{ t('today.emergency') }}
-  </button>
+  </details>
   {% else %}
   {{ page_header(t('nav.dashboard'), place.label) }}
   {{ air_error(error, t, '/dashboard') }}

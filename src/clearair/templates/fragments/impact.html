@@ -14,6 +14,10 @@
       {{ health_meter(health_pct, t('health.title'), t('health.sub')) }}
       {% set tier = 'zero' if health_pct == 0 else 'good' if health_pct < 20 else 'great' if health_pct < 40 else 'amazing' %}
       <p class="pill text-sm">{{ icon('heart', 'size-4') }} {{ t('health.tier.' ~ tier) }}</p>
+      <details class="pop self-start text-xs text-muted-foreground">
+        <summary class="cursor-pointer underline underline-offset-2">{{ t('health.how_title') }}</summary>
+        <p>{{ t('health.how_body') }}</p>
+      </details>
     </section>
     <section aria-labelledby="awards-title" class="card flex flex-col gap-3 p-5">
       <div class="flex items-baseline justify-between gap-2">

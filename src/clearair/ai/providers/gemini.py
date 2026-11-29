@@ -6,7 +6,7 @@ Docs: https://ai.google.dev/gemini-api/docs/openai
 
 import json
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -16,7 +16,7 @@ from clearair.config import Settings
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 TIMEOUT_S = 30.0
 MAX_TOKENS = 3000
-CHAT_MAX_TOKENS = 1500
+CHAT_MAX_TOKENS = 2048
 
 
 class GeminiProvider:
@@ -64,8 +64,35 @@ class GeminiProvider:
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise ProviderError("unexpected response shape") from exc
 
+    async def complete_with_tools(
+        self,
+        *,
+        tier: Tier,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Single OpenAI-compatible completion supporting function calling."""
+        body = self._body(
+            tier,
+            cast(list[Message], messages),
+            tools=tools,
+            tool_choice="auto",
+            temperature=0.4,
+            max_tokens=CHAT_MAX_TOKENS,
+        )
+        try:
+            res = await self._client.post("/chat/completions", json=body)
+        except httpx.HTTPError as exc:
+            raise ProviderError(type(exc).__name__) from exc
+        _check(res)
+        try:
+            msg = res.json()["choices"][0]["message"]
+            return dict(msg) if isinstance(msg, dict) else {}
+        except (KeyError, IndexError, TypeError, ValueError) as exc:
+            raise ProviderError("unexpected response shape") from exc
+
     async def stream_text(self, *, tier: Tier, messages: list[Message]) -> AsyncIterator[str]:
-        body = self._body(tier, messages, temperature=0.5, max_tokens=CHAT_MAX_TOKENS, stream=True)
+        body = self._body(tier, messages, temperature=0.2, max_tokens=CHAT_MAX_TOKENS, stream=True)
         try:
             async with self._client.stream("POST", "/chat/completions", json=body) as res:
                 if res.status_code >= 400:

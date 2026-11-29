@@ -8,17 +8,17 @@
 {% block content %}
 <section class="container-page grid items-center gap-10 py-12 sm:py-20 md:grid-cols-[3fr_2fr]">
   <div class="flex flex-col items-start gap-5">
-    <span class="badge">{{ icon('shield-check', 'size-3.5') }} {{ t('landing.eyebrow') }}</span>
     <h1 class="text-balance text-4xl font-bold tracking-tight sm:text-5xl">{{ t('landing.title') }}</h1>
     <p class="max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">{{ t('landing.lead') }}</p>
-    <div class="flex flex-wrap gap-3">
-      {{ button(t('landing.cta'), href='/onboarding', icon_name='arrow-right') }}
-      {{ button(t('landing.cta_secondary'), href='/dashboard', variant='secondary') }}
-    </div>
+    {% if place and place.source != 'ip' %}
+      {{ button(t('landing.live_cta'), href='/dashboard', icon_name='arrow-right') }}
+    {% else %}
+      {{ button(t('landing.check_city'), href='#live-aqi', icon_name='arrow-right') }}
+    {% endif %}
   </div>
 
   {# Live AQI: saved location > city suggested by the platform's IP geolocation > search. #}
-  <aside id="live-aqi" class="card flex flex-col gap-4 overflow-hidden p-6" aria-labelledby="live-aqi-title">
+  <aside id="live-aqi" tabindex="-1" class="card flex flex-col gap-4 overflow-hidden p-6" aria-labelledby="live-aqi-title">
     <div class="flex items-center gap-2 text-muted-foreground">
       {{ icon('map-pin', 'size-4') }}
       <h2 id="live-aqi-title" class="text-sm font-semibold uppercase tracking-wide">{{ t('landing.live_title') }}</h2>
@@ -47,8 +47,6 @@
           </form>
           <a href="/location" class="btn btn-secondary">{{ t('landing.live_change') }}</a>
         </div>
-      {% else %}
-        <a href="/dashboard" class="btn btn-secondary self-start">{{ t('landing.live_cta') }} {{ icon('arrow-right', 'size-4 rtl:-scale-x-100') }}</a>
       {% endif %}
     {% elif place and error %}
       <p class="font-medium">{{ place.label }}</p>

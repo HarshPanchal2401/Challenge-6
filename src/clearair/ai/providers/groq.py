@@ -45,6 +45,35 @@ class GroqProvider:
             )
         return reply.choices[0].message.content or ""
 
+    async def complete_with_tools(
+        self,
+        *,
+        tier: Tier,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Single completion supporting OpenAI-style function calling."""
+        with _mapped_errors():
+            reply = await self._client.chat.completions.create(
+                model=self._models[tier],
+                messages=cast(list[ChatCompletionMessageParam], messages),
+                tools=cast(Any, tools),
+                tool_choice="auto",
+                temperature=0.4,
+                max_tokens=CHAT_MAX_TOKENS,
+                reasoning_effort=self._effort,
+            )
+        msg = reply.choices[0].message
+        tool_calls = [
+            {
+                "id": tc.id,
+                "type": "function",
+                "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+            }
+            for tc in (msg.tool_calls or [])
+        ]
+        return {"role": "assistant", "content": msg.content or "", "tool_calls": tool_calls}
+
     async def stream_text(self, *, tier: Tier, messages: list[Message]) -> AsyncIterator[str]:
         with _mapped_errors():
             stream = await self._client.chat.completions.create(

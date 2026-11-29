@@ -34,6 +34,7 @@ class Locale:
 LOCALES: dict[str, Locale] = {
     "en": Locale("en", "English"),
     "hi": Locale("hi", "हिन्दी"),
+    "gu": Locale("gu", "ગુજરાતી"),
     "ur": Locale("ur", "اردو", direction="rtl"),
     "zh": Locale("zh", "简体中文", html_lang="zh-Hans"),
     "pl": Locale("pl", "Polski"),

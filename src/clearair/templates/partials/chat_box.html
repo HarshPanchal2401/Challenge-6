@@ -4,20 +4,28 @@
     <div class="max-w-[85%] self-start rounded-[16px_16px_16px_6px] bg-background px-3.5 py-3 text-[15px] leading-normal">{{ t('chat.greeting', place=saved_place.name or saved_place.label) }}</div>
   </div>
 
+  {% set starter_sec = 'settings' if section == 'family' else (section if section in ('dashboard', 'plan', 'indoor', 'alternatives', 'impact', 'community', 'settings') else 'dashboard') %}
   <div class="{{ 'px-5' if compact else 'px-1' }} pb-2" data-starters>
-    <p class="mb-2 text-[13px] font-semibold text-muted-foreground">{{ t('chat.starters_title') }}</p>
-    <div class="flex flex-col items-start gap-2">
+    <p class="mb-2 text-[13px] font-semibold text-muted-foreground" data-starters-title>{{ t('chat.starters_title') }}</p>
+    <div class="flex flex-col items-start gap-2" data-starters-list>
       {% for i in range(1, 4) %}
-      {% set q = t('chat.page_starters.' ~ section ~ '.q' ~ i) %}
+      {% set q = t('chat.page_starters.' ~ starter_sec ~ '.q' ~ i) %}
       <button type="button" class="min-h-11 rounded-full border-[1.5px] border-input bg-card px-3.5 text-start text-sm font-medium hover:bg-muted" data-starter="{{ q }}">{{ q }}</button>
       {% endfor %}
     </div>
   </div>
 
   <div class="flex flex-col gap-2 border-t border-border {{ 'px-4 pb-3.5 pt-3' if compact else 'px-1 pt-3' }}">
+    <div class="hidden items-center gap-2.5 rounded-2xl border border-border bg-muted px-3 py-2" data-chat-preview>
+      <img src="" alt="" class="chat-thumb size-10 shrink-0 rounded-xl" data-preview-img>
+      <span class="min-w-0 flex-1 truncate text-xs font-medium text-body" data-preview-name>Photo attached</span>
+      <button type="button" class="chat-preview-clear text-muted-foreground" data-preview-clear aria-label="Remove photo">{{ icon('x', 'size-4') }}</button>
+    </div>
     <form data-chat-form class="flex items-end gap-2" action="/chat" method="get">
+      <input type="file" accept="image/png,image/jpeg,image/webp" hidden data-chat-file>
+      <button type="button" data-chat-attach class="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-input bg-card text-foreground hover:bg-muted" aria-label="Upload photo" title="Ask about a photo (mask, filter, sky)">{{ icon('camera', 'size-5') }}</button>
       <label for="{{ box_id }}" class="sr-only">{{ t('chat.your_question') }}</label>
-      <textarea id="{{ box_id }}" name="q" rows="1" required minlength="2" maxlength="300" autocomplete="off"
+      <textarea id="{{ box_id }}" name="q" rows="1" maxlength="300" autocomplete="off"
                 placeholder="{{ t('chat.placeholder') }}"
                 class="max-h-40 min-h-12 w-full min-w-0 resize-none rounded-3xl border-[1.5px] border-input bg-card px-4 py-3 text-[15px]"></textarea>
       <button type="submit" class="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-50" aria-label="{{ t('chat.send') }}">{{ icon('send', 'size-5') }}</button>

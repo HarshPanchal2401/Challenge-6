@@ -5,6 +5,7 @@
     <div>
       <h2 id="steps-title" class="text-[17px] font-bold">{{ t('home_steps.title') }}</h2>
       <p class="text-[13px] text-muted-foreground">{{ t('home_steps.subtitle') }}</p>
+      <p class="mt-1 text-xs font-medium text-primary-ink">{{ t('home_steps.estimated_disclaimer') }}</p>
     </div>
     <div class="flex min-w-48 flex-col gap-1.5">
       <span class="text-[13px] font-semibold" data-progress-text>&nbsp;</span>
@@ -40,6 +41,8 @@
       <div class="flex min-w-0 flex-1 flex-col">
         <strong class="text-[15px] leading-snug">{{ loop.index }}. {{ t('home_steps.' ~ s.key ~ '.title') }}</strong>
         <span class="text-[13px] text-muted-foreground">{{ t('home_steps.' ~ s.key ~ '.how') }}</span>
+        {% if s.reason_key %}<span class="text-xs text-body"><strong>{{ t('explain.why') }}:</strong> {{ t(s.reason_key) }}</span>{% endif %}
+        {% if s.benefit_key %}<span class="text-xs text-primary-ink"><strong>{{ t('explain.benefit') }}:</strong> {{ t(s.benefit_key) }}</span>{% endif %}
       </div>
       <span class="hidden rounded-full px-2.5 py-1 text-xs font-bold sm:inline prio-{{ s.priority }}">{{ t('home_steps.priority.' ~ s.priority) }}</span>
       {% if s.aqi_after is not none %}

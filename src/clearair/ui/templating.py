@@ -11,6 +11,7 @@ from clearair import __version__
 from clearair import location as loc
 from clearair.air.aqi_convert import CATEGORIES, Scale
 from clearair.config import get_settings
+from clearair.health.emergency import emergency_guide
 from clearair.i18n import LOCALES, is_available, resolve_locale, translator
 from clearair.i18n.formatting import Formatter
 from clearair.ui.icons import icon
@@ -85,6 +86,7 @@ def _request_context(request: Request) -> dict[str, Any]:
     settings = get_settings()
     locale = resolve_locale(request)
     t = translator(locale.code)
+    saved = loc.from_cookie(request)
     return {
         "locale": locale,
         "t": t,
@@ -92,7 +94,8 @@ def _request_context(request: Request) -> dict[str, Any]:
         "available_locales": [loc for code, loc in LOCALES.items() if is_available(code)],
         "nav": nav_pages(settings),
         "current_path": request.url.path,
-        "saved_place": loc.from_cookie(request),
+        "saved_place": saved,
+        "emergency_guide": emergency_guide(saved.cc if saved else None, saved.country or saved.name if saved else None),
         "settings": settings,
     }
 

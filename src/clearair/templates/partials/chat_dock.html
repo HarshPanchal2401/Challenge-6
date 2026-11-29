@@ -2,7 +2,7 @@
 {% set section = section_of.get(current_path, 'dashboard') %}
 <div data-chat-dock>
   <button type="button" data-dock-open aria-expanded="false" aria-controls="chat-dock-panel"
-          class="fixed bottom-6 end-6 z-30 flex min-h-14 items-center gap-2.5 rounded-full bg-primary pe-[22px] ps-[18px] text-base font-bold text-primary-foreground shadow-[0_8px_24px_rgba(21,32,43,0.22)]">
+          class="chat-fab fixed bottom-6 end-6 z-30 flex min-h-14 items-center gap-2.5 rounded-full bg-primary pe-[22px] ps-[18px] text-base font-bold text-primary-foreground shadow-[0_8px_24px_rgba(21,32,43,0.22)]">
     {{ icon('message-circle', 'size-[22px]') }} {{ t('nav.chat') }}
   </button>
   <section id="chat-dock-panel" role="dialog" aria-label="{{ t('nav.chat') }}" hidden data-dock-panel

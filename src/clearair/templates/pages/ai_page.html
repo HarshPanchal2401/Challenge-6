@@ -11,12 +11,54 @@
   {% endif %}
   {% call page_header(t('pages.' ~ page.key ~ '.title'), t('pages.' ~ page.key ~ '.description')) %}
     {% if kind == 'plan' %}
-    <div class="segmented" role="group" aria-label="{{ t('ai.which_day') }}">
-      <button type="button" data-day="today" aria-pressed="true">{{ t('ai.today') }}</button>
-      <button type="button" data-day="tomorrow" aria-pressed="false">{{ t('ai.tomorrow') }}</button>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="segmented" role="group" aria-label="{{ t('ai.which_day') }}">
+        <button type="button" data-day="today" aria-pressed="true">{{ t('ai.today') }}</button>
+        <button type="button" data-day="tomorrow" aria-pressed="false">{{ t('ai.tomorrow') }}</button>
+      </div>
+      <button type="button" class="btn btn-secondary" data-regenerate>{{ icon('refresh', 'size-4') }} {{ t('ai.regenerate') }}</button>
     </div>
     {% endif %}
   {% endcall %}
+
+  {% if kind == 'plan' %}
+  <details class="card mb-5 p-4" data-schedule-box
+           data-msg-flex="{{ t('schedule.flexible') }}"
+           data-msg-fixed="Fixed"
+           data-msg-min="min"
+           data-msg-remove="Remove">
+    <summary class="flex cursor-pointer items-center justify-between gap-2 text-sm font-bold">
+      <span class="flex items-center gap-2">{{ icon('clock', 'size-4 inline') }} {{ t('schedule.customize_title') }} <span class="badge hidden" data-sched-count>0</span></span>
+      <span class="text-xs font-normal text-muted-foreground">{{ t('schedule.customize_hint') }}</span>
+    </summary>
+    <div class="mt-4 flex flex-col gap-3 border-t border-border pt-4">
+      <div class="flex flex-wrap items-end gap-2">
+        <label class="flex flex-col gap-1 text-xs font-semibold">{{ t('schedule.activity') }}
+          <select class="min-h-11 rounded-xl border border-input bg-card px-3 text-sm font-normal" data-sched-kind>
+            <option value="office_school">{{ t('schedule.kind.office_school') }}</option>
+            <option value="morning_walk">{{ t('schedule.kind.morning_walk') }}</option>
+            <option value="exercise">{{ t('schedule.kind.exercise') }}</option>
+            <option value="outdoor_sports">{{ t('schedule.kind.outdoor_sports') }}</option>
+            <option value="commute">{{ t('schedule.kind.commute') }}</option>
+            <option value="shopping_errands">{{ t('schedule.kind.shopping_errands') }}</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold">{{ t('schedule.time') }}
+          <input type="time" value="07:30" class="min-h-11 rounded-xl border border-input bg-card px-3 text-sm font-normal" data-sched-time>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold">{{ t('schedule.duration') }}
+          <input type="number" min="15" max="720" step="15" value="60" class="min-h-11 w-24 rounded-xl border border-input bg-card px-3 text-sm font-normal" data-sched-dur>
+        </label>
+        <label class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-input px-3 text-xs font-semibold">
+          <input type="checkbox" checked data-sched-flex> {{ t('schedule.flexible') }}
+        </label>
+        <button type="button" class="btn btn-secondary" data-sched-add>{{ icon('plus', 'size-4') }} {{ t('schedule.add') }}</button>
+        <button type="button" class="btn btn-primary hidden" data-sched-apply>{{ icon('refresh', 'size-4') }} {{ t('ai.regenerate') }}</button>
+      </div>
+      <ul class="flex flex-col gap-1.5 text-sm" data-sched-list></ul>
+    </div>
+  </details>
+  {% endif %}
 
   <div class="mb-5 hidden flex-wrap items-center justify-between gap-3 rounded-[18px] bg-primary-soft px-5 py-4 text-primary-ink" data-need-profile>
     <div>
@@ -27,7 +69,16 @@
   </div>
 
   <div data-ai-fragment="{{ kind }}" aria-live="polite" aria-busy="true" class="flex flex-col gap-4">
-    <p class="card p-5 text-muted-foreground" data-loading>{{ t('ai.loading') }}</p>
+    <span class="sr-only" data-loading>{{ t('ai.loading') }}</span>
+    <div class="grid gap-3 md:grid-cols-2" aria-hidden="true">
+      {% for _ in range(4) %}
+      <div class="skeleton-card p-5">
+        <div class="skeleton skeleton-line w-1/3"></div>
+        <div class="skeleton skeleton-line w-3/4"></div>
+        <div class="skeleton skeleton-line w-full"></div>
+      </div>
+      {% endfor %}
+    </div>
   </div>
 
   <p class="hidden text-sm" data-error>{{ t('ai.error') }} <button type="button" class="underline" data-retry>{{ t('ai.retry') }}</button></p>

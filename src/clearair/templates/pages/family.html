@@ -24,11 +24,18 @@
 {% block content %}
 <div class="container-page">
   {% call page_header(t('pages.family.title'), t('pages.family.description')) %}
-    <span class="text-sm font-semibold text-green-ink" role="status" data-saved hidden>{{ t('family.saved') }}</span>
     <button type="submit" form="family" class="btn btn-primary min-h-12 px-6">{{ t('family.save') }}</button>
   {% endcall %}
 
-  <form id="family" data-family novalidate class="grid gap-5 lg:grid-cols-2">
+  <nav aria-label="{{ t('pages.family.title') }}" class="mb-5 flex flex-wrap gap-2">
+    <a href="#f-who" class="section-jump-pill">{{ t('family.who') }}</a>
+    <a href="#f-health" class="section-jump-pill">{{ t('family.health') }}</a>
+    <a href="#f-home" class="section-jump-pill">{{ t('family.home') }}</a>
+    <a href="#f-move" class="section-jump-pill">{{ t('family.getting_around') }}</a>
+    <a href="#f-precautions" class="section-jump-pill">{{ t('family.member_precautions_title') }}</a>
+  </nav>
+
+  <form id="family" data-family data-saved-label="{{ t('family.saved') }}" novalidate class="grid gap-5 lg:grid-cols-2">
     <section aria-labelledby="f-who" class="card flex flex-col p-6">
       <h2 id="f-who" class="mb-2 text-[19px] font-bold">{{ t('family.who') }}</h2>
       {{ stepper('adults', t('wizard.adults'), t('family.adults_hint')) }}
@@ -45,10 +52,31 @@
     <section aria-labelledby="f-home" class="card flex flex-col gap-4 p-6">
       <h2 id="f-home" class="text-[19px] font-bold">{{ t('family.home') }}</h2>
       <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('wizard.q_heating') }}</span>{{ choices('heating', heating, 'heating') }}</div>
-      <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('family.purifier_q') }}</span>
-        <div class="flex flex-wrap gap-2" data-choices="purifier">
-          <button type="button" class="choice" data-value="yes" aria-pressed="false">{{ t('family.yes') }}</button>
-          <button type="button" class="choice" data-value="no" aria-pressed="false">{{ t('family.no') }}</button>
+      <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('wizard.cooking_fuel') }}</span>{{ choices('cooking', cooking, 'cooking') }}</div>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="flex flex-col gap-1 text-sm font-semibold">{{ t('wizard.window_sealing') }}
+          <select id="sealing" class="min-h-11 rounded-[14px] border-[1.5px] border-input bg-card px-3 text-sm font-normal">
+            {% for v in sealing %}<option value="{{ v }}">{{ t('options.sealing.' ~ v) }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-sm font-semibold">{{ t('family.ventilation_q') }}
+          <select id="ventilation" class="min-h-11 rounded-[14px] border-[1.5px] border-input bg-card px-3 text-sm font-normal">
+            {% for v in ventilation %}<option value="{{ v }}">{{ t('options.ventilation.' ~ v) }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="flex flex-wrap gap-6">
+        <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('family.purifier_q') }}</span>
+          <div class="flex flex-wrap gap-2" data-choices="purifier">
+            <button type="button" class="choice" data-value="yes" aria-pressed="false">{{ t('family.yes') }}</button>
+            <button type="button" class="choice" data-value="no" aria-pressed="false">{{ t('family.no') }}</button>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2"><span class="font-semibold">{{ t('family.exhaust_q') }}</span>
+          <div class="flex flex-wrap gap-2" data-choices="exhaust">
+            <button type="button" class="choice" data-value="yes" aria-pressed="false">{{ t('family.yes') }}</button>
+            <button type="button" class="choice" data-value="no" aria-pressed="false">{{ t('family.no') }}</button>
+          </div>
         </div>
       </div>
     </section>
@@ -64,9 +92,59 @@
           <input type="number" id="days" min="0" max="7" step="1" inputmode="numeric" class="min-h-12 w-28 rounded-[14px] border-[1.5px] border-input bg-card px-4 text-base font-normal">
         </label>
       </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-sm font-semibold">{{ t('wizard.day_start') }}
+          <input type="time" id="day-start" value="09:00" class="min-h-11 rounded-[14px] border-[1.5px] border-input bg-card px-3 text-sm font-normal">
+        </label>
+        <label class="flex flex-col gap-1 text-sm font-semibold">{{ t('wizard.day_end') }}
+          <input type="time" id="day-end" value="17:00" class="min-h-11 rounded-[14px] border-[1.5px] border-input bg-card px-3 text-sm font-normal">
+        </label>
+        <label class="flex flex-col gap-1 text-sm font-semibold">{{ t('family.sleep_start') }}
+          <input type="time" id="sleep-start" value="22:30" class="min-h-11 rounded-[14px] border-[1.5px] border-input bg-card px-3 text-sm font-normal">
+        </label>
+        <label class="flex flex-col gap-1 text-sm font-semibold">{{ t('family.sleep_end') }}
+          <input type="time" id="sleep-end" value="06:30" class="min-h-11 rounded-[14px] border-[1.5px] border-input bg-card px-3 text-sm font-normal">
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="flex flex-col gap-1 text-sm font-semibold">{{ t('wizard.exercise') }}
+          <select id="exercise-freq" class="min-h-11 rounded-[14px] border-[1.5px] border-input bg-card px-3 text-sm font-normal">
+            {% for v in exercise_freq %}<option value="{{ v }}">{{ t('options.exercise.' ~ v) }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-sm font-semibold">{{ t('wizard.exercise_time') }}
+          <select id="exercise-time" class="min-h-11 rounded-[14px] border-[1.5px] border-input bg-card px-3 text-sm font-normal">
+            {% for v in exercise_times %}<option value="{{ v }}">{{ t('options.exercise_time.' ~ v) }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-sm font-semibold">{{ t('wizard.budget') }}
+          <select id="budget" class="min-h-11 rounded-[14px] border-[1.5px] border-input bg-card px-3 text-sm font-normal">
+            {% for v in budgets %}<option value="{{ v }}">{{ t('options.budget.' ~ v) }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <label class="inline-flex items-center gap-2 text-sm font-medium">
+        <input type="checkbox" id="burns-waste"> <span>{{ t('wizard.burns') }}</span>
+      </label>
+    </section>
+
+    <section aria-labelledby="f-precautions" class="card flex flex-col gap-3 p-6 lg:col-span-2" data-member-precautions>
+      <h2 id="f-precautions" class="text-[19px] font-bold">{{ t('family.member_precautions_title') }}</h2>
+      <p class="text-sm text-muted-foreground">{{ t('family.member_precautions_hint') }}</p>
+      <div class="grid gap-3 md:grid-cols-3" data-member-precautions-list
+           data-msg-children="{{ t('family.precaution.children') }}"
+           data-msg-elderly="{{ t('family.precaution.elderly') }}"
+           data-msg-lung="{{ t('family.precaution.lung') }}"
+           data-msg-heart="{{ t('family.precaution.heart') }}"
+           data-msg-pregnancy="{{ t('family.precaution.pregnancy') }}"
+           data-msg-adults="{{ t('family.precaution.adults') }}"></div>
     </section>
 
     <p class="hidden text-sm text-danger lg:col-span-2" data-save-error role="alert">{{ t('ai.error') }}</p>
+    <div class="sticky-save-bar lg:col-span-2">
+      <span class="text-sm text-muted-foreground" data-dirty-status>{{ t('family.privacy_body') }}</span>
+      <button type="submit" class="btn btn-primary min-h-11 px-6 ms-auto">{{ t('family.save') }}</button>
+    </div>
   </form>
 </div>
 {% endblock %}

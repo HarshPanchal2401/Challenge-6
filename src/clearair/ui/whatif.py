@@ -31,6 +31,9 @@ class WhatIf:
     co2_high_day: float
     km_day: float  # km not driven per commute day
     start_days: int
+    money_low_day: float = 0.0
+    money_high_day: float = 0.0
+    currency: str = "USD"
 
 
 def build(ctx: Context) -> WhatIf | None:
@@ -51,6 +54,8 @@ def build(ctx: Context) -> WhatIf | None:
     )
     if est.co2e_avoided_kg is None:
         return None
+    amt = est.cost_delta.amount if est.cost_delta else None
+    cur = (est.cost_delta.currency if est.cost_delta and est.cost_delta.currency else "USD")
     return WhatIf(
         mode=mode.value,
         km_one_way=km,
@@ -59,4 +64,7 @@ def build(ctx: Context) -> WhatIf | None:
         co2_high_day=est.co2e_avoided_kg.high,
         km_day=2 * km,
         start_days=3,
+        money_low_day=amt.low if amt else 0.0,
+        money_high_day=amt.high if amt else 0.0,
+        currency=cur,
     )

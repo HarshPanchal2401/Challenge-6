@@ -1,0 +1,21 @@
+{# Weekly AI summary on My impact. Facts come from local logs & Open-Meteo history; LLM only explains them. #}
+<section class="card flex flex-col gap-3 p-5" aria-labelledby="weekly-summary-title">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 id="weekly-summary-title" class="text-[19px] font-bold">{{ t('weekly.title') }}</h2>
+    {% if result.source != 'ai' %}<span class="badge">{{ icon('info', 'size-3.5') }} {{ t('ai.rules') }}</span>{% endif %}
+  </div>
+  {% if result.busy %}
+  <p class="rounded-lg border border-border bg-muted px-3 py-2 text-sm">{{ t('ai.busy') }}</p>
+  {% endif %}
+  <p class="text-base font-semibold leading-snug">{{ out.headline }}</p>
+  <ul class="list-disc space-y-1 ps-5 text-sm leading-relaxed text-body">
+    {% for item in out.highlights %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+  <div class="rounded-2xl bg-primary-soft p-4 text-sm text-primary-ink">
+    <p class="font-semibold">{{ t('weekly.next_week') }}</p>
+    <ul class="mt-1.5 list-disc space-y-1 ps-5">
+      {% for tip in out.next_week_tips %}<li>{{ tip }}</li>{% endfor %}
+    </ul>
+  </div>
+  <p class="text-xs text-muted-foreground">{{ out.data_note }}</p>
+</section>

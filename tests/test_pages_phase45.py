@@ -45,8 +45,8 @@ def test_plan_fragment_renders_rule_based_plan_with_impact_numbers(client: TestC
     res = post_fragment(client, "plan")
     assert res.status_code == 200
     assert "Your top 3 actions" in res.text and "Hour by hour" in res.text
-    assert "built-in guidance" in res.text  # rules banner, no AI configured
-    assert "See how we worked this out" in res.text  # impact chip with assumptions
+    assert "built-in guidance" in res.text.lower()  # rules banner, no AI configured
+    assert "How we estimated this" in res.text  # impact chip with assumptions
 
 
 @pytest.mark.parametrize("kind", ["hacks", "alternatives"])
@@ -140,7 +140,7 @@ def test_worse_options_are_not_shown_as_negative_savings(client: TestClient) -> 
     """Switching to the bus can raise exposure: say "More", never "Less ... -6%"."""
     set_location(client, *DELHI)
     html = post_fragment(client, "plan").text
-    assert "Less smog breathed in:</span> <strong>-" not in html
+    assert "Estimated reduction in PM2.5 exposure:</span> <strong>-" not in html
     assert "Lower-emission option:</strong> Lower-emission option" not in html
     assert re.search(r"(More|Change in) smog breathed in", html)
 
@@ -239,7 +239,7 @@ def test_impact_fragment_lists_actions_and_adds_up_logs(client: TestClient) -> N
     )
     assert "4 actions logged" not in done.text  # plan steps have no impact numbers
     assert "3 actions logged" in done.text and "Done today" in done.text
-    assert "Logged 3 times" in done.text and "Carbon pollution" in done.text
+    assert "Logged 3 times" in done.text and "Estimated CO₂e emissions avoided" in done.text
     assert "3 days in a row" in done.text and "on 3 of 7 days" in done.text
     assert "Walk &lt;b&gt;early&lt;/b&gt;" in done.text  # user labels are escaped
 

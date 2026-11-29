@@ -30,6 +30,8 @@ class TimeBlock(_Schema):
     location: BlockLocation
     risk_level: RiskLevel
     advice: str = Field(min_length=1, max_length=400)
+    reason: str | None = Field(default=None, max_length=300)
+    alternative: str | None = Field(default=None, max_length=300)
     lower_emission_option: str | None = Field(default=None, max_length=300)
     impact_ref: str | None = None
 
@@ -37,6 +39,11 @@ class TimeBlock(_Schema):
 class Action(_Schema):
     title: str = Field(min_length=1, max_length=120)
     detail: str = Field(min_length=1, max_length=400)
+    reason: str | None = Field(default=None, max_length=300)
+    personal_benefit: str | None = Field(default=None, max_length=300)
+    environmental_benefit: str | None = Field(default=None, max_length=300)
+    evidence: str | None = Field(default=None, max_length=300)
+    alternative: str | None = Field(default=None, max_length=300)
     impact_ref: str | None = None
 
 
@@ -52,6 +59,10 @@ class Hack(_Schema):
     tier: HackTier
     steps: list[str] = Field(min_length=1, max_length=8)
     estimated_cost: str = Field(max_length=120)
+    reason: str | None = Field(default=None, max_length=300)
+    personal_benefit: str | None = Field(default=None, max_length=300)
+    evidence: str | None = Field(default=None, max_length=300)
+    alternative: str | None = Field(default=None, max_length=300)
     impact_ref: str | None = None
     caution: str | None = Field(default=None, max_length=300)
 
@@ -65,6 +76,10 @@ class Swap(_Schema):
     current: str = Field(min_length=1, max_length=120)
     alternative: str = Field(min_length=1, max_length=120)
     feasibility_notes: str = Field(max_length=400)
+    personal_benefit: str | None = Field(default=None, max_length=300)
+    environmental_benefit: str | None = Field(default=None, max_length=300)
+    evidence: str | None = Field(default=None, max_length=300)
+    alternative_option: str | None = Field(default=None, max_length=300)
     impact_ref: str | None = None
     first_step: str = Field(min_length=1, max_length=300)
 
@@ -77,7 +92,14 @@ class ChatReply(_Schema):
     answer: str = Field(min_length=1, max_length=900)
 
 
-Output = DailyPlan | IndoorHacks | Alternatives | ChatReply
+class WeeklySummaryOutput(_Schema):
+    headline: str = Field(min_length=1, max_length=300)
+    highlights: list[str] = Field(min_length=1, max_length=5)
+    next_week_tips: list[str] = Field(min_length=1, max_length=4)
+    data_note: str = Field(min_length=1, max_length=300)
+
+
+Output = DailyPlan | IndoorHacks | Alternatives | ChatReply | WeeklySummaryOutput
 
 
 # Fields holding items that may carry an impactRef.

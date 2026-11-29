@@ -56,6 +56,16 @@ class CookingFuel(StrEnum):
 
 
 Goal = Literal["health", "emissions", "money"]
+AqiScalePref = Literal["us", "in", "eu"]
+LangPref = Literal["en", "hi", "gu"]
+ActivityKind = Literal[
+    "office_school",
+    "morning_walk",
+    "exercise",
+    "outdoor_sports",
+    "commute",
+    "shopping_errands",
+]
 
 
 def _default_goals() -> list[Goal]:
@@ -64,6 +74,14 @@ def _default_goals() -> list[Goal]:
 
 class _Model(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class ScheduledActivity(_Model):
+    kind: ActivityKind
+    label: str | None = Field(default=None, max_length=60)
+    preferred_time: str = Field(default="08:00", pattern=r"^\d{2}:\d{2}$")
+    duration_min: int = Field(default=60, ge=15, le=720)
+    flexible: bool = True
 
 
 class Household(_Model):
@@ -82,11 +100,13 @@ class Home(_Model):
     floor: int | None = Field(default=None, ge=-2, le=200)
     size_m2: float | None = Field(default=None, gt=0, le=2000)
     window_sealing: Literal["good", "average", "poor"] = "average"
+    ventilation_habit: Literal["closed", "morning_evening", "often_open"] = "closed"
     heating_fuel: HeatingFuel = HeatingFuel.NONE
     heated_rooms: int = Field(default=1, ge=0, le=20)
     cooking_fuel: CookingFuel = CookingFuel.LPG
     # Optional: lets the engine compute cooking emissions (no published per-meal figure exists).
     cooking_fuel_kg_per_week: float | None = Field(default=None, gt=0, le=500)
+    has_exhaust_fan: bool = False
     has_purifier: bool = False
     purifier_cadr_m3h: float | None = Field(default=None, gt=0, le=5000)
     has_ac_filter: bool = False
@@ -98,12 +118,15 @@ class Lifestyle(_Model):
     commute_days_per_week: int = Field(default=5, ge=0, le=7)
     day_start: str = Field(default="09:00", pattern=r"^\d{2}:\d{2}$")
     day_end: str = Field(default="17:00", pattern=r"^\d{2}:\d{2}$")
+    sleep_start: str = Field(default="22:30", pattern=r"^\d{2}:\d{2}$")
+    sleep_end: str = Field(default="06:30", pattern=r"^\d{2}:\d{2}$")
     outdoor_exercise: Literal["none", "weekly", "daily"] = "none"
     exercise_time: Literal["morning", "afternoon", "evening"] = "morning"
     pets: bool = False
     burns_waste_or_leaves: bool = False
     budget: Literal["tight", "moderate", "comfortable"] = "moderate"
     goals: list[Goal] = Field(default_factory=_default_goals)  # ranked, most important first
+    activities: list[ScheduledActivity] = Field(default_factory=list, max_length=12)
 
 
 class Profile(_Model):
@@ -111,6 +134,12 @@ class Profile(_Model):
     household: Household = Field(default_factory=Household)
     home: Home = Field(default_factory=Home)
     lifestyle: Lifestyle = Field(default_factory=Lifestyle)
+    aqi_scale: AqiScalePref = "us"
+    language: LangPref = "en"
+    notifications_enabled: bool = False
+    alert_aqi_threshold: int = Field(default=151, ge=50, le=500)
+    prefer_low_cost: bool = True
+    feedback_disliked: list[str] = Field(default_factory=list, max_length=30)
 
     @property
     def has_sensitive_member(self) -> bool:
@@ -130,8 +159,10 @@ class Profile(_Model):
             "home": {
                 "type": home.home_type,
                 "windowSealing": home.window_sealing,
+                "ventilationHabit": home.ventilation_habit,
                 "heatingFuel": home.heating_fuel.value,
                 "cookingFuel": home.cooking_fuel.value,
+                "hasExhaustFan": home.has_exhaust_fan,
                 "hasPurifier": home.has_purifier,
                 "hasAcFilter": home.has_ac_filter,
             },
@@ -139,10 +170,25 @@ class Profile(_Model):
                 "commuteMode": life.commute_mode.value,
                 "commuteKmOneWay": round(life.commute_km_one_way),
                 "commuteDaysPerWeek": life.commute_days_per_week,
+                "dayStart": life.day_start,
+                "dayEnd": life.day_end,
+                "sleepStart": life.sleep_start,
+                "sleepEnd": life.sleep_end,
                 "outdoorExercise": life.outdoor_exercise,
                 "exerciseTime": life.exercise_time,
                 "burnsWasteOrLeaves": life.burns_waste_or_leaves,
                 "budget": life.budget,
                 "goals": list(life.goals),
+                "activities": [
+                    {
+                        "kind": a.kind,
+                        "preferredTime": a.preferred_time,
+                        "durationMin": a.duration_min,
+                        "flexible": a.flexible,
+                    }
+                    for a in life.activities
+                ],
+                "preferLowCost": self.prefer_low_cost,
+                "avoidSuggestions": list(self.feedback_disliked[:10]),
             },
         }

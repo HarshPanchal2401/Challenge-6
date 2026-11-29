@@ -298,3 +298,47 @@ def summarize(
         fetched_at=fetched_at,
         stale=stale,
     )
+
+
+def air_drivers(forecast: Forecast, summary: AirSummary) -> dict[str, list[str]]:
+    """Separate verified weather/pollutant facts from possible contributing pollution factors.
+
+    Returns message keys under `drivers.verified.*` and `drivers.possible.*` so UI and AI
+    never state unverified local emission sources as confirmed facts.
+    """
+    cur = summary.current
+    hour = next((h for h in forecast.hours if h.time == cur.time), None)
+    verified: list[str] = []
+    possible: list[str] = []
+
+    if cur.wind_speed_ms is not None:
+        if cur.wind_speed_ms < STAGNANT_WIND_MS:
+            verified.append("low_wind")
+        elif cur.wind_speed_ms >= WIND_PICKUP_MIN_MS:
+            verified.append("breezy")
+
+    if hour and hour.boundary_layer_m is not None and hour.boundary_layer_m < STAGNANT_BLH_M:
+        verified.append("shallow_inversion")
+
+    if cur.pm2_5 is not None and cur.pm2_5 > 35.4:
+        verified.append("high_pm25")
+
+    if hour and hour.pm10 is not None and hour.pm2_5 is not None and hour.pm10 > 0:
+        if hour.pm2_5 / hour.pm10 >= 0.55:
+            possible.append("combustion_smoke")
+        else:
+            possible.append("coarse_dust")
+
+    if cur.us.level >= 2:
+        if cur.dominant in (Pollutant.PM25, Pollutant.NO2, Pollutant.CO):
+            possible.append("traffic_heating")
+        if cur.temperature_c is not None and cur.temperature_c < 18:
+            possible.append("winter_heating_burning")
+        if cur.dominant == Pollutant.O3:
+            possible.append("sunlight_ozone")
+
+    if not verified:
+        verified.append("modelled_cams")
+    if not possible and cur.us.level >= 1:
+        possible.append("urban_mix")
+    return {"verified": verified, "possible": possible}

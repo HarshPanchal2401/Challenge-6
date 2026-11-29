@@ -56,6 +56,7 @@
     "short_disclaimer": "General information about air pollution, not medical advice."
   },
   "landing": {
+    "check_city": "Check air in your city",
     "eyebrow": "Winter smog guide for families",
     "title": "Is the air safe for your family today?",
     "lead": "Tell us where you live. We'll tell you when to go out, when to open windows, and how to keep the air at home clean.",
@@ -176,6 +177,40 @@
     "so2": "Sulphur dioxide",
     "co": "Carbon monoxide"
   },
+  "pollutant_why": {
+    "pm2_5": "Tiny particles (<= 2.5 µm) travel deep into the lungs and bloodstream, driving most winter-smog health risk.",
+    "pm10": "Coarse dust and soot irritate airways, eyes, and throat, especially near roads and construction.",
+    "o3": "Ground-level ozone irritates airways and worsens asthma, especially in sunny afternoon hours.",
+    "no2": "Traffic and combustion gas that inflames airways and increases asthma flare-up risk.",
+    "so2": "Coal and heavy-fuel combustion gas that narrows airways quickly for people with asthma.",
+    "co": "Incomplete-combustion gas that reduces oxygen delivery in the blood; dangerous indoors from unvented heaters."
+  },
+  "drivers": {
+    "title": "Why the air is like this",
+    "verified_title": "Verified weather & data facts",
+    "possible_title": "Possible contributing factors (not locally measured)",
+    "verified": {
+      "low_wind": "Near-calm wind limits how fast local pollution can disperse.",
+      "breezy": "A steady breeze is helping disperse surface pollution.",
+      "shallow_inversion": "A shallow mixing layer (< 500 m) traps pollutants close to street level.",
+      "high_pm25": "Modelled PM2.5 is above the US EPA Moderate threshold (35.4 µg/m³).",
+      "modelled_cams": "Values come from Open-Meteo's CAMS atmospheric model forecast."
+    },
+    "possible": {
+      "combustion_smoke": "High fine-to-coarse particle ratio often points to combustion smoke (vehicles, heating, or open burning).",
+      "coarse_dust": "Higher coarse-particle share can reflect road dust, wind-blown soil, or construction.",
+      "traffic_heating": "Urban traffic exhaust and residential fuel use commonly contribute to elevated PM2.5/NO2.",
+      "winter_heating_burning": "Cooler conditions often increase space heating and winter biomass/waste burning.",
+      "sunlight_ozone": "Warm sunlight drives photochemical ozone formation from traffic and solvent emissions.",
+      "urban_mix": "Everyday urban transport, cooking, and regional background transport can add up."
+    }
+  },
+  "alerts": {
+    "high_aqi": "Alert for {place}: US AQI is {aqi}, above your chosen threshold. Limit outdoor exertion and keep windows shut.",
+    "clean_window": "Relatively cleaner window ahead: {best}. Use this time for brief essential outdoor errands or airing out.",
+    "sensitive_warning": "Sensitive household members (children, older adults, or health conditions) should stay indoors during peaks.",
+    "spike_warning": "Forecast shows a sharp PM2.5 rise over the next 12 hours. Close windows and finish outdoor errands early."
+  },
   "headline": {
     "improving": "{band} now. Cleaner air expected {day}, {range}.",
     "improving_wind": "{band} now. Cleaner air expected {day}, {range}, as the wind picks up.",
@@ -195,6 +230,9 @@
     "other_scales": "Other scales",
     "updated": "Forecast updated {time}",
     "stale": "Live data is temporarily unavailable. Showing the latest forecast we have, from {time}.",
+    "freshness_live": "Current forecast",
+    "freshness_stale": "Cached forecast (stale)",
+    "source_cams": "Open-Meteo CAMS (modelled)",
     "method": "US AQI uses the EPA NowCast (a weighted average of the last 12 hours). India NAQI uses 24-hour PM2.5 and PM10 averages. Data is modelled (CAMS), not from a nearby monitor.",
     "scale_meter": "Where today sits on the US AQI scale"
   },
@@ -235,6 +273,8 @@
     "results_count": "{count} places found",
     "no_results": "No places found for “{query}”. Try another spelling or a nearby city.",
     "change": "Change",
+    "saved_title": "Saved cities",
+    "recent_title": "Recent searches",
     "privacy": "We round your location to about 10 km and use it only to fetch the forecast. It's saved in a cookie on this device."
   },
   "health": {
@@ -274,13 +314,15 @@
       "older_adults": "older family members"
     },
     "personal": "For {who}: {advice}",
-    "title": "Health meter",
-    "sub": "less smog breathed today",
+    "title": "Daily precaution score",
+    "sub": "estimated precaution score (not medical)",
+    "how_title": "How this score is calculated",
+    "how_body": "This is a non-medical indicator of how many protective indoor and outdoor precautions you logged today (combining modelled indoor/outdoor exposure ratios for actions with verified factors plus fixed weights for basic precautions like kitchen ventilation). It is not a medical assessment or measured health improvement.",
     "tier": {
-      "zero": "Tick an action to fill your meter",
+      "zero": "Tick an action to build today's score",
       "good": "Good start!",
-      "great": "Great job, keep going!",
-      "amazing": "Amazing. Your lungs are happy!"
+      "great": "Great precaution routine!",
+      "amazing": "Strong daily protection routine!"
     }
   },
   "quick": {
@@ -333,6 +375,8 @@
     "kitchen_air_unknown": "We have no measured kitchen-air data for this fuel change.",
     "cooking_fuel_use": "Uses {kg} kg of {fuel} per week, as you entered.",
     "cooking_fuel_unknown": "Add how much fuel you use per week to see emissions and savings for cooking.",
+    "commute_cost": "Estimated savings use indicative per-km fuel and transit fare benchmarks in {currency}; actual costs vary by vehicle and route.",
+    "severe_active_commute": "Warning: outdoor walking or cycling during unhealthy or severe smog increases breathing rate and PM2.5 inhalation. Consider metro/bus or a well-fitted N95/KN95.",
     "per_10kg": "Per 10 kg burned.",
     "burning_leaves": "Open leaf burning; the range reflects different leaf types.",
     "burning_garbage": "Open burning of household garbage also releases toxic gases from plastics."
@@ -396,50 +440,113 @@
     "lower_commute": "Try {to} instead.",
     "lower_cooking": "Cleaner cooking option: {to}.",
     "lower_night": "A bedroom purifier lowers overnight exposure.",
+    "reason": {
+      "fixed": "Scheduled as a fixed commitment at {time}.",
+      "rescheduled": "Moved from {from_time} to {to_time} to avoid higher pollution hours.",
+      "kept": "Kept near your preferred time ({time}) based on the forecast.",
+      "best_window": "Lowest daytime PM2.5 window in today's forecast.",
+      "vent_window": "Outdoor PM2.5 drops meaningfully below estimated indoor levels with enough wind to air out.",
+      "morning": "Morning air is often trapped under a shallow night-time boundary layer.",
+      "commute": "Roadside air typically carries higher traffic PM2.5 than background levels.",
+      "work": "Staying indoors with closed windows lowers infiltration of outdoor particles.",
+      "evening": "Indoor cooking and heating can spike indoor PM2.5 if unvented.",
+      "night": "Sleeping hours are 7-9 hours in one room, making overnight clean air high-impact.",
+      "outdoor": "Chosen during the lowest daytime PM2.5 window.",
+      "exercise": "Faster breathing during exercise increases particle intake, so cleaner hours matter.",
+      "ventilate": "Short cross-ventilation swaps stale indoor air for cleaner outdoor air."
+    },
+    "alt": {
+      "indoor_or_mask": "If outdoor air feels harsh, shorten the trip or wear a well-fitted N95/KN95.",
+      "indoor_move": "Move exercise or outdoor plans indoors if symptoms appear."
+    },
     "action": {
       "respirator": {
         "title": "Wear a well-fitted respirator outside",
-        "detail": "An N95, KN95 or FFP2 that seals to your face cuts what you breathe in while you wear it. Cloth masks don't."
+        "detail": "An N95, KN95 or FFP2 that seals to your face cuts what you breathe in while you wear it. Cloth masks don't.",
+        "reason": "Outdoor PM2.5 is elevated; a fitted respirator cuts inhaled fine particles.",
+        "personal": "Reduces inhaled PM2.5 during outdoor and transit hours.",
+        "env": "Personal protection only (no emission change).",
+        "alt": "Shorten outdoor trips and walk along quieter streets."
       },
       "purifier": {
         "title": "Clean the bedroom air overnight",
-        "detail": "Run a purifier in the bedroom while you sleep, or build a box-fan filter. Keep the door and windows closed."
+        "detail": "Run a purifier in the bedroom while you sleep, or build a box-fan filter. Keep the door and windows closed.",
+        "reason": "Night-time sleep is the longest continuous block spent in one room.",
+        "personal": "Cuts overnight indoor PM2.5 exposure substantially in a closed bedroom.",
+        "env": "Uses modest electricity; personal protection focus.",
+        "alt": "Close bedroom doors/windows and seal obvious door gaps with a rolled towel."
       },
       "exercise": {
         "title": "Move exercise to the cleanest hour",
-        "detail": "Exercising in the best window instead of your usual time lowers what you breathe in."
+        "detail": "Exercising in the best window instead of your usual time lowers what you breathe in.",
+        "reason": "Exercise increases breathing rate, so timing it to lower PM2.5 helps.",
+        "personal": "Lowers outdoor PM2.5 exposure compared with peak-hour exercise.",
+        "env": "No emission change.",
+        "alt": "Do light stretching or indoor movement instead."
       },
       "car": {
         "title": "Use recirculation in the car",
-        "detail": "Close the windows and set the air to recirculate so less smog gets into the cabin."
+        "detail": "Close the windows and set the air to recirculate so less smog gets into the cabin.",
+        "reason": "Open-window driving pulls concentrated roadside exhaust into the cabin.",
+        "personal": "Cuts in-cabin PM2.5 roughly in half compared with open windows.",
+        "env": "No emission change.",
+        "alt": "Switch to metro/train where practical, or wear a fitted N95 in heavy traffic."
       },
       "seal": {
         "title": "Seal the draughts at home",
-        "detail": "Gaps around doors and windows let smog in. Sealing them is free or low cost and works all winter."
+        "detail": "Gaps around doors and windows let smog in. Sealing them is free or low cost and works all winter.",
+        "reason": "Drafty frames increase indoor infiltration of outdoor smog.",
+        "personal": "Lowers baseline indoor PM2.5 during polluted hours.",
+        "env": "Also reduces heat loss in winter.",
+        "alt": "Focus first on sealing the bedroom door and windows."
       },
       "commute": {
         "title": "Try {to} for your commute",
-        "detail": "Switching your commute to {to} on some days cuts emissions and changes how much smog you breathe on the way."
+        "detail": "Switching your commute to {to} on some days cuts emissions and changes how much smog you breathe on the way.",
+        "reason": "Private motor trips add street-level exhaust and CO2e per km.",
+        "personal": "Changes transit PM2.5 exposure depending on mode and cabin filtration.",
+        "env": "Avoids tailpipe CO2e and local PM2.5 emissions.",
+        "alt": "Carpool or keep car windows closed on recirculation mode."
       },
       "cooking": {
         "title": "Cook with {to}",
-        "detail": "A cleaner cooking fuel or stove greatly reduces smoke in the kitchen."
+        "detail": "A cleaner cooking fuel or stove greatly reduces smoke in the kitchen.",
+        "reason": "Solid fuels and kerosene release heavy indoor PM2.5 and carbon monoxide.",
+        "personal": "Dramatically lowers 24-hour kitchen PM2.5 levels.",
+        "env": "Cuts residential PM2.5 and climate-warming emissions.",
+        "alt": "Always run an exhaust fan or vent briefly while cooking, and cover pots with lids."
       },
       "heating": {
         "title": "Heat with {to}",
-        "detail": "Switching how you heat cuts the smoke you add to the neighbourhood's air. Check safety and cost first."
+        "detail": "Switching how you heat cuts the smoke you add to the neighbourhood's air. Check safety and cost first.",
+        "reason": "Wood, coal, and kerosene heaters emit high fine-particle smoke.",
+        "personal": "Eliminates indoor combustion smoke hazards.",
+        "env": "Substantially reduces winter PM2.5 emissions (check local grid CO2e trade-offs).",
+        "alt": "Heat only one well-sealed family room and wear warm layers."
       },
       "stop_burning": {
         "title": "Skip burning waste or leaves",
-        "detail": "Open burning is a big source of local smog. Compost leaves or use your municipal pickup instead."
+        "detail": "Open burning is a big source of local smog. Compost leaves or use your municipal pickup instead.",
+        "reason": "Open burning releases dense PM2.5 and toxic smoke right at ground level.",
+        "personal": "Prevents acute smoke exposure near your home.",
+        "env": "Avoids direct local PM2.5 emissions.",
+        "alt": "Bag green waste for municipal collection or start a small compost pile."
       },
       "windows": {
         "title": "Keep windows closed in smoggy hours",
-        "detail": "Open them only in the cleaner windows shown on your dashboard."
+        "detail": "Open them only in the cleaner windows shown on your dashboard.",
+        "reason": "Closed windows cut outdoor particle infiltration roughly in half.",
+        "personal": "Prevents indoor air from matching peak outdoor smog.",
+        "env": "No emission change.",
+        "alt": "Air out briefly (10-15 min) only during the cleanest daytime window."
       },
       "check_air": {
         "title": "Check the air before you go out",
-        "detail": "Look at today's forecast and pick the cleanest hours for outdoor time."
+        "detail": "Look at today's forecast and pick the cleanest hours for outdoor time.",
+        "reason": "Pollution varies widely across the day due to wind and mixing height.",
+        "personal": "Helps you schedule errands during cleaner hours.",
+        "env": "No emission change.",
+        "alt": "Enable smart AQI alerts in Settings for automatic reminders."
       }
     },
     "name": {
@@ -471,6 +578,10 @@
       "seal_gaps": {
         "title": "Find and close air leaks",
         "cost": "Free",
+        "reason": "Drafts around doors and windows let outdoor fine particles seep indoors.",
+        "benefit": "Reduces indoor infiltration closer to a tight closed home.",
+        "evidence": "NASEM 2024 / NCCEH 2026 indoor infiltration review",
+        "alt": "Prioritize sealing one main bedroom first.",
         "step1": "On a windy day, hold a tissue near door and window edges to feel for draughts.",
         "step2": "Close the gaps with rolled towels, spare cloth or tape.",
         "step3": "Keep trickle vents and unused rooms closed during smoggy days."
@@ -478,6 +589,10 @@
       "cooking_vent": {
         "title": "Vent cooking smoke",
         "cost": "Free",
+        "reason": "Cooking releases short, intense indoor PM2.5 bursts.",
+        "benefit": "Clears kitchen smoke before it spreads to living and sleeping rooms.",
+        "evidence": "WHO Indoor Air Quality Guidelines & NCCEH 2026",
+        "alt": "Cover pans with lids and avoid high-smoke frying during severe smog.",
         "step1": "Turn on the extractor fan, or crack a window only while cooking.",
         "step2": "Use the back burners and lids to cut smoke.",
         "step3": "Close the window again as soon as you finish."
@@ -485,6 +600,10 @@
       "avoid_smoke": {
         "title": "Cut indoor smoke sources",
         "cost": "Free",
+        "reason": "Indoor burning adds particles directly into trapped room air.",
+        "benefit": "Avoids sharp indoor PM2.5 spikes and CO risk.",
+        "evidence": "WHO Household Fuel Combustion Guidelines",
+        "alt": "Use electric coils/screens for mosquitoes instead of smoky coils.",
         "step1": "Skip incense, candles and mosquito coils on smoggy days.",
         "step2": "Avoid frying at high heat and burning anything indoors.",
         "step3": "If you must heat with fuel, do it in a ventilated space away from sleepers.",
@@ -493,6 +612,10 @@
       "air_out_smart": {
         "title": "Air out only at the right time",
         "cost": "Free",
+        "reason": "Opening windows during peak smog raises indoor PM2.5 immediately.",
+        "benefit": "Refreshes indoor air only when outside air is cleaner and breezy.",
+        "evidence": "ClearAir ventilation model (NCCEH 0.6 infiltration baseline)",
+        "alt": "If no clean window appears, keep windows closed and vent kitchen briefly only when cooking.",
         "step1": "Open windows only in the 'air out' windows shown on your dashboard.",
         "step2": "Open two windows on opposite sides for a short, strong draught.",
         "step3": "Close them again when the air gets worse."
@@ -500,12 +623,20 @@
       "plants_myth": {
         "title": "Myth: houseplants clean smoggy air",
         "cost": "Free",
+        "reason": "Common advice overstates what houseplants can remove.",
+        "benefit": "Helps focus effort on sealing and true HEPA/MERV-13 filtration.",
+        "evidence": "Peer-reviewed indoor chamber & field filtration reviews",
+        "alt": "Use a Corsi-Rosenthal box-fan filter or HEPA purifier for real PM2.5 removal.",
         "step1": "Houseplants don't meaningfully clean smoggy air. You would need an impractical number of them.",
         "step2": "Keep plants for how they look, and use sealing and filtering for air quality."
       },
       "box_fan_filter": {
         "title": "Build a box-fan air filter (Corsi-Rosenthal box)",
         "cost": "Low cost: a box fan, four furnace filters and tape",
+        "reason": "Commercial purifiers can be costly for tight budgets.",
+        "benefit": "Delivers substantial particle filtration in one room at a fraction of the price.",
+        "evidence": "NCCEH 2026 & Ebrahimifakhar et al. 2024 field filtration meta-analysis",
+        "alt": "A single MERV-13 filter taped securely to the back of a box fan also helps.",
         "step1": "Get a 20-inch box fan and four matching MERV 13 furnace filters.",
         "step2": "Tape the filters into a cube with the fan on top, blowing air out.",
         "step3": "Place it in the room you use most and run it on low or medium.",
@@ -514,6 +645,10 @@
       "weatherstrip": {
         "title": "Weatherstrip doors and windows",
         "cost": "Low cost: foam tape or draught strips",
+        "reason": "Permanent foam strips block continuous particle leakage better than towels.",
+        "benefit": "Keeps indoor air cleaner all winter and saves heating energy.",
+        "evidence": "NASEM 2024 / NCCEH 2026 infiltration studies",
+        "alt": "Use masking tape or rolled cloths temporarily during severe smog spikes.",
         "step1": "Measure the gaps around doors and windows.",
         "step2": "Stick foam tape or draught strips along them.",
         "step3": "Pay most attention to the bedroom."
@@ -521,6 +656,10 @@
       "respirator": {
         "title": "Keep a few N95, KN95 or FFP2 respirators",
         "cost": "Low cost: a few respirators",
+        "reason": "Going outdoors is sometimes unavoidable even on polluted days.",
+        "benefit": "Well-fitted respirators filter fine PM2.5 far better than cloth masks.",
+        "evidence": "OSHA 29 CFR 1910.134 & Cherrie et al. 2018",
+        "alt": "Reschedule non-essential errands to the cleanest daytime window.",
         "step1": "Choose a respirator that seals around the nose and chin.",
         "step2": "Wear it for the time you are outside or in busy traffic.",
         "step3": "Cloth and surgical masks don't filter fine smog particles."
@@ -528,6 +667,10 @@
       "purifier": {
         "title": "Buy a HEPA purifier for the bedroom",
         "cost": "Investment: depends on size and brand",
+        "reason": "Consistent overnight filtration protects during sleeping hours.",
+        "benefit": "Targets 4-5 air changes per hour to lower bedroom PM2.5.",
+        "evidence": "AHAM 2/3 CADR sizing guidance & Ebrahimifakhar et al. 2024",
+        "alt": "Build a DIY box-fan MERV-13 filter as a low-cost alternative.",
         "step1": "Look for a HEPA purifier with its CADR (clean air delivery rate) listed.",
         "step2": "For your room you need about {cadr} m³/h ({cfm} CFM) to change the air 4 to 5 times an hour.",
         "step2_generic": "Aim for a CADR of room volume (m³) x 5 per hour; use the sizing calculator on this page.",
@@ -538,24 +681,39 @@
     "swap": {
       "transport": {
         "feasibility": "Works on days and routes where {to} is practical; even a few days a week helps.",
+        "personal": "Changes your in-transit exposure; check the chip above for exposure & cost estimates.",
+        "env": "Avoids tailpipe CO2e and street-level PM2.5 emissions.",
+        "alt_opt": "Combine driving with metro park-and-ride or carpooling.",
         "first_step": "Try {to} once this week."
       },
       "heating": {
         "feasibility": "Depends on your budget, electricity supply and safety needs.",
+        "personal": "Removes indoor combustion smoke from solid/liquid fuels.",
+        "env": "Cuts direct PM2.5 smoke; CO2e depends on the local electricity grid.",
+        "alt_opt": "Heat only one sealed room and insulate windows.",
         "first_step": "Ask a local supplier or neighbour about the cost of {to}, and heat only the rooms you use."
       },
       "cooking": {
         "feasibility": "Cleaner cooking depends on fuel availability and cost.",
+        "personal": "Sharply reduces 24-hour kitchen PM2.5 concentration.",
+        "env": "Lowers household combustion emissions.",
+        "alt_opt": "Use an improved stove with an exhaust hood or chimney.",
         "first_step": "Find out where to get {to} locally, or ask about community or subsidy schemes."
       },
       "waste": {
         "feasibility": "Burning is avoidable almost everywhere with a pickup or a compost heap.",
+        "personal": "Prevents heavy nearby smoke and toxic fumes around your home.",
+        "env": "Directly avoids dense local PM2.5 emissions.",
+        "alt_opt": "Coordinate with neighbours for shared green-waste collection.",
         "first_step": "Set up a compost heap or ask your municipality or neighbourhood association about waste pickup."
       },
       "generic": {
         "current": "Heating several rooms",
         "alternative": "Heating one sealed room",
         "feasibility": "Costs nothing and works with any heater you already use safely.",
+        "personal": "Focuses clean/filtered air in the room where your family spends the most time.",
+        "env": "Cuts overall heating energy demand.",
+        "alt_opt": "Use warm layers and draft stoppers under doors.",
         "first_step": "Close doors to rooms you don't use and heat just the one where the family gathers."
       }
     }
@@ -626,6 +784,11 @@
       "good": "Well sealed",
       "average": "Average",
       "poor": "Drafty"
+    },
+    "ventilation": {
+      "closed": "Mostly closed on smoggy days",
+      "morning_evening": "Open morning & evening",
+      "often_open": "Windows often kept open"
     },
     "heating": {
       "none": "No heating",
@@ -739,13 +902,131 @@
       "alternatives": "Greener swaps"
     },
     "which_day": "Which day",
+    "regenerate": "Regenerate plan",
     "now": "Now",
     "tier_label": "Kind of fix"
   },
+  "schedule": {
+    "customize_title": "Customize your daily activities",
+    "customize_hint": "Add fixed or flexible routines to adapt your plan",
+    "activity": "Activity",
+    "time": "Preferred time",
+    "duration": "Minutes",
+    "flexible": "Flexible timing",
+    "add": "Add activity",
+    "kind": {
+      "office_school": "Office or school",
+      "morning_walk": "Morning walk",
+      "exercise": "Exercise",
+      "outdoor_sports": "Outdoor sports",
+      "commute": "Daily commute",
+      "shopping_errands": "Shopping & errands"
+    }
+  },
+  "explain": {
+    "why": "Reason",
+    "personal": "Personal exposure benefit",
+    "environmental": "Environmental benefit",
+    "evidence": "Evidence",
+    "alternative": "Alternative option",
+    "benefit": "Expected benefit"
+  },
+  "feedback": {
+    "helpful": "Helpful",
+    "not_helpful": "Not helpful",
+    "skip": "Skip",
+    "alternative": "See alternative"
+  },
+  "checklist": {
+    "details": "Details",
+    "mark_done": "Mark done",
+    "priority_title": "Your priorities today",
+    "more_suggestions": "More suggestions from ClearAir",
+    "title": "Personalized daily checklist",
+    "evidence_forecast": "Live Open-Meteo forecast (US AQI {aqi})",
+    "evidence_indoor": "NCCEH / NASEM indoor infiltration & filtration reviews",
+    "evidence_factors": "DESNZ / EMEP-EEA / Goel et al. transport factors",
+    "evidence_osha": "US OSHA / Cherrie et al. respirator fit guidance",
+    "exercise": {
+      "forecast": "Lowest forecast PM2.5 today: {window}, averaging {pm} µg/m³.",
+      "no_window": "There is no remaining lower-pollution window in today’s forecast.",
+      "elevated": "Pollution is still elevated during that window.",
+      "indoors": "Move outdoor activity indoors today",
+      "kids": "Plan outdoor play around the forecast",
+      "title": "Move outdoor exercise to cleaner hours",
+      "reason": "Current US AQI is {aqi}; cleanest outdoor window is {window}.",
+      "personal": "Lowers outdoor PM2.5 inhaled during heavy breathing.",
+      "alt": "Do light stretching or indoor bodyweight exercise instead."
+    },
+    "exhaust": {
+      "title": "Run kitchen exhaust fan while cooking",
+      "reason": "Cooking with {fuel} adds fine particles indoors if smoke isn't vented.",
+      "personal": "Prevents indoor PM2.5 spikes in the kitchen and living area.",
+      "alt": "Crack a kitchen window briefly while cooking, then shut it right after."
+    },
+    "cook_vent": {
+      "reduce_smoke": "Reduce smoke while cooking",
+      "title": "Vent cooking smoke briefly then close",
+      "reason": "Without an exhaust fan, cooking with {fuel} raises indoor PM2.5 quickly.",
+      "personal": "Keeps peak cooking particles from lingering indoors.",
+      "alt": "Use lids on pots and back burners to reduce smoke."
+    },
+    "commute": {
+      "comparison": "Commute comparison: {target} versus your usual mode ({current})",
+      "title": "Try {to} for today's commute",
+      "reason": "Your regular commute is {km} km each way.",
+      "personal": "Changes in-transit smog exposure compared with open-window driving.",
+      "env": "Cuts tailpipe CO2e and street-level PM2.5 emissions.",
+      "alt": "Keep car windows shut with air recirculation on, and avoid idling."
+    },
+    "no_idle": {
+      "title": "Avoid unnecessary vehicle idling",
+      "reason": "Idling near homes and school gates concentrates exhaust at breathing height.",
+      "personal": "Reduces immediate kerbside exhaust exposure for children and passers-by.",
+      "env": "Saves fuel and avoids pointless tailpipe CO2e and PM2.5.",
+      "alt": "Turn off the engine if stopped for more than 30 seconds."
+    },
+    "mask": {
+      "title": "Keep a well-fitted N95/KN95 ready outdoors",
+      "reason": "US AQI is {aqi} or someone at home is sensitive to fine particles.",
+      "personal": "A tight seal filters fine PM2.5 far better than cloth or surgical masks.",
+      "alt": "Shorten outdoor trips and walk along quieter streets away from traffic."
+    },
+    "purifier": {
+      "title": "Run bedroom air filtration overnight",
+      "reason": "Sleeping hours are 7-9 continuous hours where clean air helps recovery.",
+      "personal": "Substantially lowers overnight indoor PM2.5 exposure.",
+      "alt": "Keep bedroom door and windows shut and seal obvious door gaps with a towel."
+    },
+    "seal": {
+      "title": "Seal gaps around windows and doors",
+      "reason": "Drafty frames let outdoor smog leak indoors even with windows closed.",
+      "personal": "Brings indoor levels closer to a well-sealed room.",
+      "alt": "Use rolled cloths or inexpensive foam tape on the main bedroom door first."
+    }
+  },
+  "weekly": {
+    "title": "Weekly summary",
+    "next_week": "Focus for next week",
+    "empty_headline": "No actions logged yet this week",
+    "empty_h1": "Log completed actions on Today, Home air, or Greener choices to track your weekly progress.",
+    "empty_h2": "Only confirmed actions count toward totals—nothing is guessed.",
+    "tip_start": "Start with one quick win tomorrow, like running the kitchen fan or closing windows during peaks.",
+    "tip_windows": "Check Today's cleanest window before scheduling outdoor walks or errands.",
+    "tip_commute": "Try one public-transit or carpool trip next week to build your CO2e savings.",
+    "tip_indoor": "Keep one sleeping room closed and filtered during smoky nights.",
+    "data_note": "Summary uses your locally saved action log and Open-Meteo's 7-day AQI history. Numbers are deterministic engine estimates.",
+    "headline": "You completed {count} protective or greener actions across {days} days this week.",
+    "h_actions": "{count} confirmed actions logged across {days} active days.",
+    "h_streak": "Current streak: {streak} days.",
+    "h_co2": "Estimated CO2e avoided: {low} to {high} kg.",
+    "h_pm25": "Estimated PM2.5 emissions avoided: {low} to {high} g.",
+    "h_aqi": "City 7-day average US AQI: {avg}."
+  },
   "impact_chip": {
-    "exposure": "Less smog breathed in",
+    "exposure": "Estimated reduction in PM2.5 exposure",
     "pm25": "Smoke particles not released",
-    "co2e": "Carbon pollution avoided",
+    "co2e": "Estimated CO₂e emissions avoided",
     "range": "{low} to {high}",
     "per": {
       "day": "per day",
@@ -754,15 +1035,18 @@
       "season": "per season",
       "once": "one-off"
     },
-    "details": "See how we worked this out",
+    "details": "How we estimated this",
     "sources": "Sources",
     "confidence": {
       "low": "Confidence: low",
       "medium": "Confidence: medium",
       "high": "Confidence: high"
     },
-    "note": "Ranges reflect uncertainty in published emission factors.",
+    "note": "Ranges reflect uncertainty in the published factors used for this estimate.",
     "upfront": "Upfront cost",
+    "money": "Money",
+    "money_more": "Extra cost",
+    "money_mixed": "Net cost change",
     "exposure_more": "More smog breathed in",
     "exposure_mixed": "Change in smog breathed in",
     "pm25_more": "More smoke particles released",
@@ -778,7 +1062,15 @@
     "edit": "Edit household",
     "location": "Location",
     "language": "Language",
-    "language_body": "English is the only language available so far. More are on the way.",
+    "language_body": "Choose your preferred language for the interface, advisories, and ClearAir answers.",
+    "aqi_scale": "Preferred AQI scale",
+    "alerts_title": "Smart AQI alerts",
+    "alerts_enable": "Show in-app AQI, spike, and cleanest-window alerts",
+    "alerts_threshold": "Alert at US AQI",
+    "browser_notif": "Enable browser notifications",
+    "alerts_note": "Browser notifications work only while ClearAir is open; background push when the browser is closed is not sent.",
+    "rec_prefs": "Recommendation preferences",
+    "prefer_low_cost": "Prioritize free and low-cost actions first",
     "data": "Your data",
     "data_body": "Remove your profile from this browser and forget your location.",
     "clear": "Clear all my data",
@@ -815,6 +1107,8 @@
     "your_question": "Your question",
     "footnote": "Not medical advice. Chest pain or hard to breathe? Get emergency help now.",
     "uses_air": "Uses today's air in {place}",
+    "stale_notice": "using cached forecast data",
+    "sources_prefix": "Sources",
     "close": "Close chat",
     "page_starters": {
       "dashboard": {
@@ -905,6 +1199,12 @@
     "unwell": "Feeling unwell? Get help"
   },
   "today": {
+    "outdoor_alert": "Lower-pollution outdoor window: {best}.",
+    "explore": "Explore air data",
+    "explore_description": "Hourly forecast, local map, and recent trends",
+    "load_error": "Today’s priorities couldn’t load. You can still check the air quality above.",
+    "retry": "Try again",
+    "personalize": "Personalize for my family",
     "subtitle": "{place} · updated {time}",
     "see_day": "My day, hour by hour",
     "air_now": "Air right now · {time}",
@@ -960,7 +1260,7 @@
       "afternoon": "Good afternoon",
       "evening": "Good evening"
     },
-    "all_done": "All 3 done today. Your lungs say thank you!"
+    "all_done": "Today’s priorities are complete."
   },
   "whatif": {
     "title": "What if I took the metro instead?",
@@ -972,6 +1272,8 @@
     "days_week": "days a week on the metro",
     "co2": "CO₂ you avoid",
     "km": "Distance not driven",
+    "money": "Est. money saved",
+    "money_note": "a month (indicative)",
     "per_month": "a month",
     "trips": "Trips off the road",
     "trips_note": "a month, less exhaust on your street",
@@ -998,14 +1300,34 @@
     "no": "No",
     "getting_around": "Getting around",
     "km": "How far is it, one way?",
+    "ventilation_q": "How do you usually ventilate?",
+    "exhaust_q": "Do you have a kitchen exhaust fan?",
+    "sleep_start": "Usual bedtime",
+    "sleep_end": "Usual wake-up time",
+    "member_precautions_title": "Member-specific precautions preview",
+    "member_precautions_hint": "Tailored reminders based on who lives in your home.",
+    "precaution": {
+      "children": "Children: limit strenuous outdoor play during Unhealthy+ hours; move school sports to cleaner windows or indoors.",
+      "elderly": "Older adults: keep walks to cleaner daytime hours on quieter streets and rest in a closed, filtered room.",
+      "lung": "Asthma / COPD: keep quick-relief inhalers accessible, follow your clinician action plan, and wear a fitted N95 outdoors in smog.",
+      "heart": "Heart condition: avoid heavy outdoor exertion on polluted days and seek care promptly for palpitations or chest tightness.",
+      "pregnancy": "Pregnancy: treat high-smog days as high-risk—prefer clean indoor air and fitted respirators outdoors.",
+      "adults": "Adults: schedule runs or errands during the cleanest window and wear an N95/KN95 along busy roads."
+    },
     "settings": "Settings",
     "privacy": "Your privacy",
     "privacy_body": "Your details stay on this device. When we ask the AI for suggestions, we send only counts and yes or no answers, never names."
   },
   "community": {
+    "school_brief": "School air-quality update for {city} ({date})\nCurrent US AQI: {aqi}\n{status}\nCheck air quality again before outdoor activities.",
+    "school_window": "Lowest forecast PM2.5 today: {time}, averaging {pm} µg/m³.",
+    "school_elevated": "Pollution is still elevated. Consider moving strenuous activities indoors.",
+    "school_no_window": "No lower-pollution window is available for the rest of today.",
     "your_city": "your city",
     "check_app": "check ClearAir each morning",
     "today_line": "Cleanest time to be outside in {city}: {best}. Share it with your group.",
+    "generated_on": "Generated on {date}",
+    "refs_title": "Verified references behind these advisories",
     "copy": "Copy text",
     "copied": "Copied",
     "download": "Save to print",
@@ -1014,7 +1336,7 @@
       "title": "Share a family guide",
       "body": "A one-page smog season guide for {city}. Print it for your building or send it to your class group.",
       "cta": "Open the guide",
-      "text": "Smog season guide for {city}\n\nToday's cleanest time to be outside: {best}.\n\nEvery day\n- Check the air each morning. Plan walks, errands and the school run for the cleanest hours.\n- Keep windows shut while the air is bad. Open them for about 15 minutes in the cleanest hours.\n- Make one clean room: keep its door shut and run a purifier or a box-fan filter there, especially at night.\n- Use the kitchen fan while cooking. Skip incense, candles and mosquito coils on smoggy days.\n\nGoing out\n- A well-fitted N95, KN95 or FFP2 mask blocks fine smog. Cloth and surgical masks do not.\n- Walk on quieter streets, away from heavy traffic.\n\nSafety\n- Never use a charcoal or unvented heater in a closed room (carbon monoxide).\n- Chest pain, severe breathlessness, blue lips or confusion: call emergency services now."
+      "text": "Smog season guide for {city} ({date})\nCurrent air: {aqi}\n\nToday's cleanest time to be outside: {best}.\n\nEvery day\n- Check the air each morning. Plan walks, errands and the school run for the cleanest hours.\n- Keep windows shut while the air is bad. Open them for about 15 minutes in the cleanest hours.\n- Make one clean room: keep its door shut and run a purifier or a box-fan filter there, especially at night.\n- Use the kitchen fan while cooking. Skip incense, candles and mosquito coils on smoggy days.\n\nGoing out\n- A well-fitted N95, KN95 or FFP2 mask blocks fine smog. Cloth and surgical masks do not.\n- Walk on quieter streets, away from heavy traffic.\n\nSafety\n- Never use a charcoal or unvented heater in a closed room (carbon monoxide).\n- Chest pain, severe breathlessness, blue lips or confusion: call emergency services now.\n\nReferences: WHO 2021 Air Quality Guidelines; US EPA AQI TAD 2024; CPCB India NAQI."
     },
     "walking_bus": {
       "title": "Start a walking bus",
@@ -1063,6 +1385,7 @@
   "home_steps": {
     "title": "Your home, step by step",
     "subtitle": "Each step lowers the air you breathe inside. Tick them off as you go.",
+    "estimated_disclaimer": "Note: Indoor AQI values below are modelled estimates from outdoor PM2.5 and published indoor/outdoor ratios — not measured by an indoor sensor.",
     "progress": "{done} of {total} steps done",
     "ladder": "Indoor air after each step",
     "outside": "Outside",
@@ -1079,19 +1402,30 @@
     },
     "close": {
       "title": "Close windows and doors",
-      "how": "Keep them shut while the air outside is bad."
+      "how": "Keep them shut while the air outside is bad.",
+      "reason": "Outdoor PM2.5 enters rapidly through open windows.",
+      "reason_open": "You currently keep windows open often, which lets outdoor smog indoors.",
+      "benefit": "Cuts indoor particle infiltration roughly in half."
     },
     "seal": {
       "title": "Seal the gaps",
-      "how": "Foam tape or a rolled towel where you feel a draft."
+      "how": "Foam tape or a rolled towel where you feel a draft.",
+      "reason": "Your home has gaps or drafty window frames.",
+      "benefit": "Brings indoor levels closer to a well-sealed room."
     },
     "smoke": {
       "title": "No smoke indoors",
-      "how": "Skip incense, candles and coils. Use the kitchen fan."
+      "how": "Skip incense, candles and coils. Use the kitchen fan.",
+      "reason_exhaust": "Using your kitchen exhaust fan stops cooking spikes from lingering indoors.",
+      "reason_no_exhaust": "Without an exhaust fan, brief window venting and covered pans prevent indoor smoke spikes.",
+      "benefit": "Prevents sharp indoor PM2.5 peaks during cooking and evening hours."
     },
     "purifier": {
       "title": "Clean one room's air",
-      "how": "Run a purifier or box-fan filter with the door shut."
+      "how": "Run a purifier or box-fan filter with the door shut.",
+      "reason": "Run your existing purifier overnight in the closed bedroom for maximum protection.",
+      "reason_own": "Run your existing purifier overnight in the closed bedroom for maximum protection.",
+      "benefit": "Lowers bedroom PM2.5 substantially compared with an unfiltered room."
     }
   },
   "care": {

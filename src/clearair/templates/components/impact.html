@@ -22,6 +22,7 @@
     {% if est.exposure_reduction_pct %}{{ line('wind', 'exposure', est.exposure_reduction_pct, 0, '%') }}{% endif %}
     {% if est.co2e_avoided_kg %}{{ line('leaf', 'co2e', est.co2e_avoided_kg, 1, ' kg', est.period) }}{% endif %}
     {% if est.pm25_avoided_g %}{{ line('flame', 'pm25', est.pm25_avoided_g, 1, ' g', est.period) }}{% endif %}
+    {% if est.cost_delta and est.cost_delta.amount %}{{ line('sliders', 'money', est.cost_delta.amount, 0 if est.cost_delta.currency == 'INR' else 2, ' ' ~ (est.cost_delta.currency or ''), est.cost_delta.period) }}{% endif %}
     <span class="ms-auto text-xs underline underline-offset-2">{{ t('impact_chip.details') }}</span>
   </summary>
   <div class="flex flex-col gap-2">
