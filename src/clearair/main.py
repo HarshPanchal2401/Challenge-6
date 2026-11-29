@@ -1,5 +1,6 @@
 """FastAPI application factory. Run with `uv run clearair-dev`."""
 
+import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -62,7 +63,12 @@ def create_app(transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
                 settings.upstash_redis_rest_token.get_secret_value()
                 if settings.upstash_redis_rest_token
                 else None,
-                persist_path=None if transport else Path(".cache/clearair.db"),
+                # The deployed function bundle is read-only, so keep the cache in memory.
+                persist_path=(
+                    Path(".cache/clearair.db")
+                    if transport is None and os.getenv("VERCEL") != "1"
+                    else None
+                ),
             )
             app.state.provider = provider_for(settings)
             app.state.throttle = Throttle()
