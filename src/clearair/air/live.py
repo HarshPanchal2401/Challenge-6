@@ -6,6 +6,7 @@ history uses `past_days`. Results are cached briefly so the map stays cheap.
 """
 
 import json
+import logging
 import math
 from collections import defaultdict
 from datetime import UTC, date, datetime
@@ -18,6 +19,8 @@ import httpx
 from clearair.air.openmeteo import AIR_QUALITY_URL, GEOCODING_URL, UpstreamError, _get_json
 from clearair.air.service import round_coord
 from clearair.cache import Cache
+
+log = logging.getLogger(__name__)
 
 MAP_TTL_S = 30 * 60
 HISTORY_TTL_S = 3 * 60 * 60
@@ -62,6 +65,7 @@ CITIES: tuple[tuple[str, float, float], ...] = (
     ("Sydney", -33.87, 151.21),
 )
 
+
 def _km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Approximate great-circle distance in km."""
     r = 6371.0
@@ -90,7 +94,9 @@ def _load_gazetteer() -> tuple[tuple[str, float, float], ...]:
 GAZETTEER = _load_gazetteer()
 
 
-async def _live_region_places(http: httpx.AsyncClient, lat: float, lon: float) -> list[tuple[str, float, float]]:
+async def _live_region_places(
+    http: httpx.AsyncClient, lat: float, lon: float
+) -> list[tuple[str, float, float]]:
     """Best-effort lookup of real nearby towns/cities when sparse in the built-in gazetteer."""
     queries: list[str] = []
     try:
@@ -105,8 +111,8 @@ async def _live_region_places(http: httpx.AsyncClient, lat: float, lon: float) -
             for val in (d.get("principalSubdivision"), d.get("city"), d.get("locality")):
                 if isinstance(val, str) and len(val.strip()) >= 2 and val.strip() not in queries:
                     queries.append(val.strip())
-    except Exception:
-        pass
+    except (httpx.HTTPError, ValueError, AttributeError):
+        log.debug("Reverse geocoding unavailable for the nearby-air map")
     out: list[tuple[str, float, float]] = []
     for q in queries[:2]:
         try:
@@ -115,10 +121,16 @@ async def _live_region_places(http: httpx.AsyncClient, lat: float, lon: float) -
             )
             if geo.status_code == 200:
                 for row in geo.json().get("results") or []:
-                    if row.get("name") and row.get("latitude") is not None and row.get("longitude") is not None:
-                        out.append((str(row["name"]), float(row["latitude"]), float(row["longitude"])))
-        except Exception:
-            pass
+                    if (
+                        row.get("name")
+                        and row.get("latitude") is not None
+                        and row.get("longitude") is not None
+                    ):
+                        out.append(
+                            (str(row["name"]), float(row["latitude"]), float(row["longitude"]))
+                        )
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError):
+            log.debug("Town geocoding unavailable for the nearby-air map")
     return out
 
 

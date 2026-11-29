@@ -383,8 +383,12 @@ def _compact_live_context(ctx: Context, place: str, t: Translator) -> str:
         weather.append(f"Wind {round(cur.wind_speed_ms * 3.6)} km/h")
     if cur.temperature_c is not None:
         weather.append(f"Temp {round(cur.temperature_c)}°C")
-    out_wins = [f"{_local(w.start, ctx)}-{_local(w.end, ctx)}" for w in s.windows if w.kind == "outdoor"][:2]
-    win_open = [f"{_local(w.start, ctx)}-{_local(w.end, ctx)}" for w in s.windows if w.kind == "windows"][:2]
+    out_wins = [
+        f"{_local(w.start, ctx)}-{_local(w.end, ctx)}" for w in s.windows if w.kind == "outdoor"
+    ][:2]
+    win_open = [
+        f"{_local(w.start, ctx)}-{_local(w.end, ctx)}" for w in s.windows if w.kind == "ventilate"
+    ][:2]
     next_12h = [
         f"{_local(p.time, ctx)}: {round(p.pm2_5)} µg/m³"
         for p in s.chart[1:13:3]
@@ -398,7 +402,9 @@ def _compact_live_context(ctx: Context, place: str, t: Translator) -> str:
         f"{hh['adults']} adults",
         f"{hh['children']} children" if hh.get("children") else None,
         f"{hh['elderly']} elderly" if hh.get("elderly") else None,
-        f"sensitivities: {', '.join(hh['conditions'])}" if hh.get("conditions") else "sensitivities: none",
+        f"sensitivities: {', '.join(hh['conditions'])}"
+        if hh.get("conditions")
+        else "sensitivities: none",
         f"cooking: {hm.get('cookingFuel', 'unknown')}",
         f"heating: {hm.get('heatingFuel', 'none')}",
         f"exhaust fan: {'YES' if hm.get('hasExhaustFan') else 'NO'}",
@@ -409,7 +415,8 @@ def _compact_live_context(ctx: Context, place: str, t: Translator) -> str:
     ]
     lines = [
         f"Place: {place} | Now: {_local(cur.time, ctx)}" + (" (cached)" if s.stale else ""),
-        f"Air: {' | '.join(scales)} | Main: {dom} ({pm25})" + (f" | {' | '.join(weather)}" if weather else ""),
+        f"Air: {' | '.join(scales)} | Main: {dom} ({pm25})"
+        + (f" | {' | '.join(weather)}" if weather else ""),
         f"Cleanest outdoor windows: {', '.join(out_wins) if out_wins else 'none soon'}",
         f"Open-windows periods: {', '.join(win_open) if win_open else 'keep closed for now'}",
         f"Next 12h PM2.5: {'; '.join(next_12h) if next_12h else 'n/a'}",

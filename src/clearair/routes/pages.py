@@ -343,16 +343,12 @@ async def community(request: Request, http: Http, cache: CacheDep, now: Now) -> 
         if summary:
             best = today_view.build(summary, now, False, fmt.t, fmt).best
             generated_date = fmt.local_date(now, summary.timezone)
-            school_window = next(
-                (
-                    w for w in summary.windows
-                    if w.kind == "outdoor" and w.end > now
-                    and fmt.local_date(w.start, summary.timezone) == generated_date
-                ),
-                None,
-            )
+            school_window = today_view.outdoor_window_today(summary, now)
     country = place.cc.upper() if place and place.cc else None
-    refs = [r.to_citation() for r in retrieve("school outdoor burning family smog", country_code=country, limit=3)]
+    refs = [
+        r.to_citation()
+        for r in retrieve("school outdoor burning family smog", country_code=country, limit=3)
+    ]
     return templates.TemplateResponse(
         request,
         "pages/community.html",

@@ -2,7 +2,8 @@
 
 import json
 from collections.abc import AsyncIterator
-from datetime import datetime
+from dataclasses import replace
+from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
@@ -10,7 +11,7 @@ import pytest
 from clearair.ai import chat
 from clearair.ai.provider import Message, ProviderError, RateLimited, Tier
 from clearair.ai.providers import MockProvider
-from clearair.air.summary import summarize
+from clearair.air.summary import WindowOut, summarize
 from clearair.config import Settings
 from clearair.i18n import translator
 from clearair.i18n.formatting import Formatter
@@ -84,6 +85,26 @@ def test_messages_carry_live_data_and_trimmed_history(ctx: Context) -> None:
     assert msgs[0]["role"] == "system" and "LIVE DATA" in msgs[0]["content"]
     assert str(ctx.summary.current.us.value) in msgs[0]["content"]
     assert len(msgs) == 1 + chat.MAX_TURNS and msgs[-1]["content"] == "message 18"
+
+
+def test_chat_prompt_uses_forecast_ventilation_window(ctx: Context) -> None:
+    window = WindowOut(
+        kind="ventilate",
+        start=NOW,
+        end=NOW + timedelta(hours=1),
+        mean_pm2_5=15.0,
+        level=1,
+    )
+    summary = ctx.summary.model_copy(update={"windows": [window]})
+    messages = chat.build_messages(
+        _turns("Can I open a window?"), replace(ctx, summary=summary), "Delhi", t
+    )
+    ventilation = next(
+        line
+        for line in messages[0]["content"].splitlines()
+        if line.startswith("Open-windows periods:")
+    )
+    assert "15:20" in ventilation and "16:20" in ventilation
 
 
 @pytest.mark.anyio

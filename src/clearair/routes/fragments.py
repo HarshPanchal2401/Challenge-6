@@ -23,6 +23,7 @@ from clearair.ai import fallback as ai_fallback
 from clearair.ai import service as ai
 from clearair.ai.fallback import action_for
 from clearair.ai.provider import Kind, LLMProvider
+from clearair.ai.schemas import WeeklySummaryOutput
 from clearair.ai.throttle import Throttle, client_id
 from clearair.air import live, service
 from clearair.air.openmeteo import UpstreamError
@@ -34,7 +35,8 @@ from clearair.i18n.formatting import Formatter
 from clearair.impact import tracker
 from clearair.impact.scenarios import Context, compute_impacts, context_for
 from clearair.profile import Profile
-from clearair.ui import home_steps, today as today_view, whatif
+from clearair.ui import home_steps, whatif
+from clearair.ui import today as today_view
 from clearair.ui.templating import templates
 
 log = logging.getLogger(__name__)
@@ -156,10 +158,12 @@ def _effective_locale(request: Request, profile: Profile) -> tuple[str, str]:
     cookie = request.cookies.get(LOCALE_COOKIE, "")
     if cookie in LOCALES and cookie in ("en", "hi", "gu"):
         return cookie, LOCALES[cookie].lang
-    if profile.language in LOCALES and request.cookies.get(LOCALE_COOKIE) is None:
-        # Respect explicit profile preference if no locale cookie overrides it
-        if profile.language != "en":
-            return profile.language, LOCALES[profile.language].lang
+    if (
+        profile.language in LOCALES
+        and profile.language != "en"
+        and request.cookies.get(LOCALE_COOKIE) is None
+    ):
+        return profile.language, LOCALES[profile.language].lang
     loc_obj = resolve_locale(request)
     return loc_obj.code, loc_obj.lang
 
@@ -246,7 +250,11 @@ async def impact(
             green = bool(est.co2e_avoided_kg or est.pm25_avoided_g)
             return (action.title, green) if action else None
         label = body.labels.get(action_id)
-        return (label, action_id.startswith("swap:") or action_id == "check:no_idle") if label else None
+        return (
+            (label, action_id.startswith("swap:") or action_id == "check:no_idle")
+            if label
+            else None
+        )
 
     span = {d for d, _ in week.days}
     entries = []
@@ -353,7 +361,9 @@ async def weekly_summary(
         except UpstreamError:
             history_days = []
 
-    rules_fn = lambda: ai_fallback.fallback_weekly_summary(week, week_totals, history_days, t, fmt)
+    def rules_fn() -> WeeklySummaryOutput:
+        return ai_fallback.fallback_weekly_summary(week, week_totals, history_days, t, fmt)
+
     if not throttle.allow(client_id(request)):
         result = ai.Result(rules_fn(), "rules", busy=True)
     else:
@@ -405,12 +415,7 @@ async def fragment(
         ai_kind, ctx, impacts, t, loc_code, provider, cache, force_refresh=body.refresh
     )
     checklist = (
-        today_view.build_checklist(ctx.summary, ctx.profile, list(impacts), t, fmt, now)
-        if kind == "today"
-        else None
-    )
-    quick = (
-        today_view.build(ctx.summary, now, ctx.profile.has_sensitive_member, t, fmt).quick
+        today_view.build_checklist(ctx.summary, ctx.profile, impacts, t, fmt, now)
         if kind == "today"
         else None
     )
@@ -423,7 +428,6 @@ async def fragment(
             if kind == "hacks" and (pm := ctx.summary.current.pm2_5) is not None
             else None,
             "checklist": checklist,
-            "quick": quick,
             "result": result,
             "out": result.output,
             "impacts": {e.id: e for e in impacts},

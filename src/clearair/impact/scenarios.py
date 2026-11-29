@@ -16,7 +16,6 @@ from clearair.air.summary import AirSummary
 from clearair.impact import emissions as em
 from clearair.impact.emissions import Emission, Tri
 from clearair.impact.exposure import Block, Micro, outdoor_lookup, reduction_pct
-from clearair.impact.financial import commute_cost_delta
 from clearair.impact.factors import (
     COOKING_EFFICIENCY,
     EXPOSURE_RATIOS,
@@ -32,6 +31,7 @@ from clearair.impact.factors import (
     grid_intensity,
     times,
 )
+from clearair.impact.financial import commute_cost_delta
 from clearair.impact.models import (
     Assumption,
     Confidence,

@@ -3,7 +3,6 @@ precaution score, weekly summary, alerts/preferences, multilingual (en/hi/gu), a
 
 import json
 import re
-from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -61,7 +60,12 @@ def test_financial_savings_computed_deterministically() -> None:
     in_saving = commute_cost_delta("car_petrol", "metro", 100, "IN")
     us_saving = commute_cost_delta("car_petrol", "metro", 100, "US")
     assert in_saving is not None and in_saving[1] == "INR" and in_saving[0].low > 0
-    assert us_saving is not None and us_saving[1] == "USD" and us_saving[0].low >= 0 and us_saving[0].high > 0
+    assert (
+        us_saving is not None
+        and us_saving[1] == "USD"
+        and us_saving[0].low >= 0
+        and us_saving[0].high > 0
+    )
     assert commute_cost_delta("car_petrol", "metro", 0, "IN") is None
 
 
@@ -99,7 +103,9 @@ def test_custom_schedule_respects_fixed_and_moves_flexible_outdoor_activity() ->
 
 
 def test_home_steps_personalizes_for_exhaust_fan_and_ventilation() -> None:
-    p_open = Profile.model_validate({"home": {"ventilationHabit": "often_open", "hasExhaustFan": True}})
+    p_open = Profile.model_validate(
+        {"home": {"ventilationHabit": "often_open", "hasExhaustFan": True}}
+    )
     plan = home_steps.build(110.0, p_open)
     assert plan.steps[0].priority == "now"
     assert plan.steps[0].reason_key == "home_steps.close.reason_open"
@@ -126,10 +132,13 @@ def test_today_checklist_and_feedback_filtering(client: TestClient) -> None:
     assert 'data-feedback="helpful"' in res.text
     assert "data-skip=" in res.text
 
-    # Disliking an impact ID suppresses it when other options exist
+    # Disliking this recommendation suppresses it from the personalized checklist.
+    commute_item = 'data-checklist-item="commute_car_petrol_to_bus"'
+    assert commute_item in res.text
     disliked = {**FULL_PROFILE, "feedbackDisliked": ["commute_car_petrol_to_bus"]}
     res2 = client.post("/fragments/today", json={"profile": disliked})
     assert res2.status_code == 200
+    assert commute_item not in res2.text
 
 
 def test_impact_precaution_score_dedup_and_weekly_summary(client: TestClient) -> None:
@@ -195,13 +204,17 @@ def test_multilingual_hi_and_gu_catalogs_and_locale_switch(client: TestClient) -
                 assert set(re.findall(r"\{[a-z_]+\}", v)) <= set(re.findall(r"\{[a-z_]+\}", en[k]))
 
     set_location(client, *DELHI)
-    resp = client.post("/settings/locale", data={"lang": "hi", "next": "/dashboard"}, follow_redirects=False)
+    resp = client.post(
+        "/settings/locale", data={"lang": "hi", "next": "/dashboard"}, follow_redirects=False
+    )
     assert resp.status_code == 303
     dash_hi = client.get("/dashboard").text
     assert '<html lang="hi" dir="ltr"' in dash_hi
     assert "त्वरित उत्तर" in dash_hi
 
-    client.post("/settings/locale", data={"lang": "gu", "next": "/community"}, follow_redirects=False)
+    client.post(
+        "/settings/locale", data={"lang": "gu", "next": "/community"}, follow_redirects=False
+    )
     comm_gu = client.get("/community").text
     assert '<html lang="gu" dir="ltr"' in comm_gu
     assert "સમુદાય" in comm_gu
@@ -223,8 +236,8 @@ def test_dashboard_family_settings_and_location_ui_features(client: TestClient) 
     assert 'name="name"' not in fam
 
     settings = client.get("/settings").text
-    assert 'data-scale-choices' in settings
-    assert 'data-pref-alerts' in settings
+    assert "data-scale-choices" in settings
+    assert "data-pref-alerts" in settings
     assert "/settings/locale" in settings
 
     loc_html = client.get("/location").text
@@ -269,7 +282,9 @@ def test_ui_ux_polish_elements_present(client: TestClient) -> None:
 
 def test_air_map_returns_real_nearby_places_and_ctrl_zoom(client: TestClient) -> None:
     import asyncio
+
     import httpx
+
     from clearair.air.live import _nearby_real_places
 
     async def _run() -> list[tuple[str, float, float, int]]:
@@ -282,7 +297,9 @@ def test_air_map_returns_real_nearby_places_and_ctrl_zoom(client: TestClient) ->
     assert not any("15 km " in n or "40 km " in n for n in names)
     assert any(n in names for n in ("Ahmedabad", "Kalol", "Mehsana", "Nadiad", "Sanand", "Anand"))
 
-    map_js = (Path(__file__).resolve().parents[1] / "src" / "clearair" / "static" / "js" / "map.js").read_text(encoding="utf-8")
+    map_js = (
+        Path(__file__).resolve().parents[1] / "src" / "clearair" / "static" / "js" / "map.js"
+    ).read_text(encoding="utf-8")
     assert "ctrlKey" in map_js
     assert "setZoomAround" in map_js
 
@@ -291,7 +308,10 @@ def test_chat_citations_only_when_necessary_and_photo_upload(client: TestClient)
     set_location(client, *DELHI)
     casual = client.post(
         "/fragments/chat",
-        json={"profile": FULL_PROFILE, "messages": [{"role": "user", "content": "what are the current aqi on my place"}]},
+        json={
+            "profile": FULL_PROFILE,
+            "messages": [{"role": "user", "content": "what are the current aqi on my place"}],
+        },
     )
     assert casual.status_code == 200
     assert json.loads(casual.headers["x-clearair-citations"]) == []
@@ -349,7 +369,13 @@ def test_chat_streams_chunks_incrementally() -> None:
         return [
             chunk
             async for chunk in chat_ai.stream_reply(
-                turns, ctx, "Delhi, India", translator("en"), None, StreamingProvider(), NOW  # type: ignore[arg-type]
+                turns,
+                ctx,
+                "Delhi, India",
+                translator("en"),
+                None,
+                StreamingProvider(),
+                NOW,  # type: ignore[arg-type]
             )
         ]
 
@@ -369,7 +395,12 @@ def test_chat_compact_context_and_no_canned_default(client: TestClient) -> None:
     forecast = fixture_forecast("delhi")
     summary = summarize(forecast, NOW, fetched_at=NOW)
     ctx = context_for(Profile.model_validate(FULL_PROFILE), forecast, summary, "IN")
-    msgs = chat_ai.build_messages([chat_ai.Turn(role="user", content="What is the wind speed?")], ctx, "Delhi, India", translator("en"))
+    msgs = chat_ai.build_messages(
+        [chat_ai.Turn(role="user", content="What is the wind speed?")],
+        ctx,
+        "Delhi, India",
+        translator("en"),
+    )
     sys_msg = str(msgs[0]["content"])
     assert "LIVE DATA:" in sys_msg
     assert "NO MATCHING VERIFIED DOCUMENTS" not in sys_msg
@@ -379,7 +410,9 @@ def test_chat_compact_context_and_no_canned_default(client: TestClient) -> None:
     assert "exhaust fan: NO" in sys_msg or "exhaust fan: YES" in sys_msg
     assert len(sys_msg) < 2500
 
-    chat_js = (Path(__file__).resolve().parents[1] / "src" / "clearair" / "static" / "js" / "chat.js").read_text(encoding="utf-8")
+    chat_js = (
+        Path(__file__).resolve().parents[1] / "src" / "clearair" / "static" / "js" / "chat.js"
+    ).read_text(encoding="utf-8")
     assert "renderFormatted" in chat_js
     assert "chat-list" in chat_js
     assert "syncStarters" in chat_js
@@ -400,6 +433,7 @@ def test_chat_compact_context_and_no_canned_default(client: TestClient) -> None:
 
 def test_location_based_emergency_and_sqlite_cache(client: TestClient, tmp_path: Path) -> None:
     import asyncio
+
     from clearair.cache import SQLiteCache
 
     client.post(
@@ -415,7 +449,13 @@ def test_location_based_emergency_and_sqlite_cache(client: TestClient, tmp_path:
 
     client.post(
         "/location",
-        data={"lat": 40.7, "lon": -74.0, "name": "New York", "country": "United States", "cc": "US"},
+        data={
+            "lat": 40.7,
+            "lon": -74.0,
+            "name": "New York",
+            "country": "United States",
+            "cc": "US",
+        },
         follow_redirects=False,
     )
     us_html = client.get("/dashboard").text

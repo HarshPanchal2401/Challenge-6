@@ -4,6 +4,7 @@ Every string is chosen in code from the forecast and the verified health bands; 
 written by the AI.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -12,6 +13,8 @@ from clearair.air.summary import AirSummary, WindowOut
 from clearair.health import quick_answers as qa
 from clearair.i18n import Translator
 from clearair.i18n.formatting import Formatter
+from clearair.impact.models import ImpactEstimate
+from clearair.profile import Profile
 
 BAR_HOURS = 18
 
@@ -140,33 +143,39 @@ class ChecklistItem:
     evidence: str
     alternative: str
     impact_ref: str | None = None
-    greener: bool = False
     comparison: str | None = None
+
+
+def outdoor_window_today(summary: AirSummary, now: datetime) -> WindowOut | None:
+    """Find the remaining outdoor window for the forecast location's calendar day."""
+    zone = ZoneInfo(summary.timezone)
+    today = now.astimezone(zone).date()
+    return next(
+        (
+            window
+            for window in summary.windows
+            if window.kind == "outdoor"
+            and window.end > now
+            and window.start.astimezone(zone).date() == today
+        ),
+        None,
+    )
 
 
 def build_checklist(
     summary: AirSummary,
-    profile: object,
-    impacts: list[object],
+    profile: Profile,
+    impacts: Sequence[ImpactEstimate],
     t: Translator,
     fmt: Formatter,
     now: datetime,
 ) -> list[ChecklistItem]:
-    """Build 3-5 personalized daily checklist actions grounded in forecast, profile & impacts."""
-    from clearair.impact.models import ImpactEstimate
-    from clearair.profile import Profile
-
-    assert isinstance(profile, Profile)
-    typed_impacts = [e for e in impacts if isinstance(e, ImpactEstimate)]
-    by_id = {e.id: e for e in typed_impacts}
+    """Build up to five daily actions grounded in the forecast, profile and estimates."""
+    impact_ids = {estimate.id for estimate in impacts}
     level = summary.current.us.level
     tz = summary.timezone
     today = fmt.local_date(now, tz)
-    outdoor = next(
-        (w for w in summary.windows if w.kind == "outdoor" and w.end > now
-         and fmt.local_date(w.start, tz) == today),
-        None,
-    )
+    outdoor = outdoor_window_today(summary, now)
     win_str = (
         f"{fmt.day(outdoor.start, tz, today)}, {fmt.hour_range(outdoor.start, outdoor.end, tz)}"
         if outdoor
@@ -178,7 +187,7 @@ def build_checklist(
     if outdoor or level >= 2 or profile.lifestyle.outdoor_exercise != "none":
         exercise_ref = (
             "exercise_best_window"
-            if outdoor and outdoor.level < 3 and "exercise_best_window" in by_id
+            if outdoor and outdoor.level < 3 and "exercise_best_window" in impact_ids
             else None
         )
         outdoor_reason = (
@@ -195,8 +204,10 @@ def build_checklist(
             ChecklistItem(
                 id=exercise_ref or "check:outdoor_window",
                 title=t(
-                    "checklist.exercise.indoors" if indoor_activity
-                    else "checklist.exercise.kids" if profile.household.children
+                    "checklist.exercise.indoors"
+                    if indoor_activity
+                    else "checklist.exercise.kids"
+                    if profile.household.children
                     else "checklist.exercise.title"
                 ),
                 reason=outdoor_reason,
@@ -212,8 +223,13 @@ def build_checklist(
     items.append(
         ChecklistItem(
             id="check:kitchen_exhaust",
-            title=t("checklist.exhaust.title") if profile.home.has_exhaust_fan else t("checklist.cook_vent.reduce_smoke"),
-            reason=t("checklist.exhaust.reason", fuel=t(f"options.cooking.{profile.home.cooking_fuel.value}")),
+            title=t("checklist.exhaust.title")
+            if profile.home.has_exhaust_fan
+            else t("checklist.cook_vent.reduce_smoke"),
+            reason=t(
+                "checklist.exhaust.reason",
+                fuel=t(f"options.cooking.{profile.home.cooking_fuel.value}"),
+            ),
             personal_benefit=t("checklist.exhaust.personal"),
             environmental_benefit=None,
             evidence=t("checklist.evidence_indoor"),
@@ -223,9 +239,14 @@ def build_checklist(
 
     # 3. Commute / no idling / low-emission swap
     commute_est = next(
-        (e for e in typed_impacts if e.id.startswith("commute_")
-         and e.co2e_avoided_kg is not None and e.co2e_avoided_kg.low > 0
-         and (level < 3 or not e.id.endswith(("_to_walk", "_to_cycle")))),
+        (
+            e
+            for e in impacts
+            if e.id.startswith("commute_")
+            and e.co2e_avoided_kg is not None
+            and e.co2e_avoided_kg.low > 0
+            and (level < 3 or not e.id.endswith(("_to_walk", "_to_cycle")))
+        ),
         None,
     )
     if commute_est is not None:
@@ -235,21 +256,27 @@ def build_checklist(
             ChecklistItem(
                 id=commute_est.id,
                 title=t("checklist.commute.title", to=to_name),
-                reason=t("checklist.commute.reason", km=round(profile.lifestyle.commute_km_one_way)),
+                reason=t(
+                    "checklist.commute.reason", km=round(profile.lifestyle.commute_km_one_way)
+                ),
                 personal_benefit=t("checklist.commute.personal"),
                 environmental_benefit=t("checklist.commute.env"),
                 evidence=t("checklist.evidence_factors"),
                 alternative=t("checklist.commute.alt"),
                 impact_ref=commute_est.id,
                 comparison=t(
-                    "checklist.commute.comparison", target=t(f"options.commute.{to}"),
+                    "checklist.commute.comparison",
+                    target=t(f"options.commute.{to}"),
                     current=t(f"options.commute.{profile.lifestyle.commute_mode.value}"),
                 ),
-                greener=True,
             )
         )
     elif profile.lifestyle.commute_mode.value in {
-        "car_petrol", "car_diesel", "car_cng", "two_wheeler", "auto_rickshaw",
+        "car_petrol",
+        "car_diesel",
+        "car_cng",
+        "two_wheeler",
+        "auto_rickshaw",
     }:
         items.append(
             ChecklistItem(
@@ -260,13 +287,12 @@ def build_checklist(
                 environmental_benefit=t("checklist.no_idle.env"),
                 evidence=t("checklist.evidence_factors"),
                 alternative=t("checklist.no_idle.alt"),
-                greener=True,
             )
         )
 
     # 4. Mask / respirator or sealing / purifier
     if level >= 2 or profile.has_sensitive_member:
-        ref = "respirator_outside" if "respirator_outside" in by_id and level >= 2 else None
+        ref = "respirator_outside" if "respirator_outside" in impact_ids and level >= 2 else None
         items.append(
             ChecklistItem(
                 id=ref or "check:mask",
@@ -281,8 +307,8 @@ def build_checklist(
         )
 
     # 5. Bedroom clean air / sealing
-    if "purifier_bedroom" in by_id or profile.home.has_purifier:
-        ref = "purifier_bedroom" if "purifier_bedroom" in by_id else "home:purifier"
+    if "purifier_bedroom" in impact_ids or profile.home.has_purifier:
+        ref = "purifier_bedroom" if "purifier_bedroom" in impact_ids else "home:purifier"
         items.append(
             ChecklistItem(
                 id=ref,
@@ -292,10 +318,10 @@ def build_checklist(
                 environmental_benefit=None,
                 evidence=t("checklist.evidence_indoor"),
                 alternative=t("checklist.purifier.alt"),
-                impact_ref="purifier_bedroom" if "purifier_bedroom" in by_id else None,
+                impact_ref="purifier_bedroom" if "purifier_bedroom" in impact_ids else None,
             )
         )
-    elif "seal_gaps" in by_id:
+    elif "seal_gaps" in impact_ids:
         items.append(
             ChecklistItem(
                 id="seal_gaps",
